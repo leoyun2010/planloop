@@ -15,7 +15,7 @@
 <body>
 <!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
 <div class="wf-meta">
-  <strong>SCR-028 그룹 상세</strong> · v0.8 · 상태: 초안 · 정의서: <a href="SCR-028-그룹상세.md">SCR-028-그룹상세.md</a>
+  <strong>SCR-028 그룹 상세</strong> · v0.9 · 상태: 초안 · 정의서: <a href="SCR-028-그룹상세.md">SCR-028-그룹상세.md</a>
   <div class="tags">REQ-002, REQ-006, REQ-030, REQ-033, REQ-052 · POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-039, POL-040, POL-043, POL-064, POL-065, POL-073 · /admin/groups/:id · PC 틀(1280px)</div>
 </div>
 <div class="pinbar">
@@ -38,6 +38,7 @@
   <button data-s="disable-confirm" onclick="setState('disable-confirm')">창: 사용 중지</button>
   <button data-s="err-status" onclick="setState('err-status')">에러: 상태 바꿀 수 없음</button>
   <button data-s="unlink-confirm" onclick="setState('unlink-confirm')">창: 텔레그램 연결 해제 확인</button>
+  <button data-s="unlink-memo" onclick="setState('unlink-memo')">창: 확인 메모 입력</button>
   <button data-s="unlinked" onclick="setState('unlinked')">완료: 텔레그램 연결 해제</button>
   <button data-s="edit" onclick="setState('edit')">창: 이름·번호 고치기</button>
   <button data-s="err-group" onclick="setState('err-group')">에러: 그룹 정보</button>
@@ -89,19 +90,19 @@
   <div class="main">
     <!-- [2] 페이지 머리 -->
     <div class="pagehead"><span class="n abs">2</span><span class="wf-btn sm" data-go="SCR-023-그룹관리.html">← 그룹 목록</span>
-      <h1 style="display:inline" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved loading err-load dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">안성1구역</h1><h1 style="display:inline" data-state="empty">안양</h1>
-      <span class="wf-text sm" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved loading err-load dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"> · 지역 안성</span><span class="wf-text sm" data-state="empty"> · 지역 안양</span></div>
+      <h1 style="display:inline" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved loading err-load dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo">안성1구역</h1><h1 style="display:inline" data-state="empty">안양</h1>
+      <span class="wf-text sm" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved loading err-load dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo"> · 지역 안성</span><span class="wf-text sm" data-state="empty"> · 지역 안양</span></div>
 
     <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><div style="margin-top:10px"><span class="wf-btn" data-go="#default">다시 시도</span> <span class="wf-btn" data-go="SCR-023-그룹관리.html">← 그룹 목록</span></div></div>
     <div class="banner" data-state="err-status"><span class="wf-text err">이 계정 상태에서는 바꿀 수 없습니다.</span></div>
 
     <!-- [3] 그룹 정보 — 표 형태 폼 -->
-    <div class="wf-box solid sform" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="n abs">3</span>
+    <div class="wf-box solid sform" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo"><span class="n abs">3</span>
       <table class="form">
         <colgroup><col style="width:170px"><col><col style="width:170px"><col></colgroup>
         <tr class="vtop">
-          <th><span class="req">그룹 이름</span></th><td><span data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="wf-input full val">안성1구역</span></span><span data-state="empty"><span class="wf-input full val">안양</span></span><div class="wf-text err hint" data-state="err-group">같은 이름의 그룹이 있습니다.</div></td>
-          <th><span class="req">지역</span></th><td><span data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="wf-input full val">안성</span></span><span data-state="empty"><span class="wf-input full val">안양</span></span></td>
+          <th><span class="req">그룹 이름</span></th><td><span data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo"><span class="wf-input full val">안성1구역</span></span><span data-state="empty"><span class="wf-input full val">안양</span></span><div class="wf-text err hint" data-state="err-group">같은 이름의 그룹이 있습니다.</div></td>
+          <th><span class="req">지역</span></th><td><span data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo"><span class="wf-input full val">안성</span></span><span data-state="empty"><span class="wf-input full val">안양</span></span></td>
         </tr>
       </table>
       <div class="hint">그룹 이름을 바꿔도 이미 제출된 주문에는 제출 때의 그룹 이름이 남습니다.</div>
@@ -109,8 +110,8 @@
     </div>
 
     <!-- [4] 그룹 요약 -->
-    <div class="wf-box" style="padding:8px 12px" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="n abs">4</span>
-      <span data-state="default row-sel act-open add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">담당자(사용) 3/10 · 텔레그램 연결 2명 · 수령인 214 · 주문 38</span>
+    <div class="wf-box" style="padding:8px 12px" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo"><span class="n abs">4</span>
+      <span data-state="default row-sel act-open add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo">담당자(사용) 3/10 · 텔레그램 연결 2명 · 수령인 214 · 주문 38</span>
       <span data-state="unlinked">담당자(사용) 3/10 · 텔레그램 연결 1명 · 수령인 214 · 주문 38</span>
       <span data-state="full">담당자(사용) <b>10/10</b> · 텔레그램 연결 6명 · 수령인 214 · 주문 38</span>
       <span data-state="empty">담당자(사용) 0/10 · 텔레그램 연결 0명 · 수령인 0 · 주문 0</span>
@@ -118,14 +119,14 @@
     <div class="wf-box" data-state="loading"><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div></div>
 
     <!-- [5] 담당자 표 -->
-    <div class="wf-box solid" style="padding:8px" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="n abs">5</span>
+    <div class="wf-box solid" style="padding:8px" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo"><span class="n abs">5</span>
       <!-- 목록 머리 줄: 제목 + [21] 「작업」 메뉴(D-82, design-rules 4-7) + [담당자 등록]. 「작업」은 담당자가 없으면(빈 상태) 보이지 않는다 -->
       <div class="row"><span class="sec-title grow">담당자</span>
         <span data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span style="position:relative"><span class="n abs">21</span><span class="act-menu" data-for="members"><span class="wf-btn act-btn">작업</span><span class="act-list"><span class="act-item" data-act="그룹 바꾸기" data-go="#move">그룹 바꾸기</span><span class="act-item danger" data-act="사용 중지" data-go="#disable-confirm">사용 중지</span><span class="act-item" data-act="다시 사용" data-go="#saved">다시 사용</span><span class="act-item" data-act="텔레그램 연결 해제" data-go="#unlink-confirm">텔레그램 연결 해제</span><span class="act-item" data-act="이름·번호 고치기" data-go="#edit">이름·번호 고치기</span></span></span></span></span>
-        <span data-state="row-sel move err-move-full disable-confirm err-status unlink-confirm edit"><span style="position:relative"><span class="n abs">21</span><span class="act-menu" data-for="members-sel"><span class="wf-btn act-btn">작업</span><span class="act-list"><span class="act-item" data-act="그룹 바꾸기" data-go="#move">그룹 바꾸기</span><span class="act-item danger" data-act="사용 중지" data-go="#disable-confirm">사용 중지</span><span class="act-item" data-act="다시 사용" data-go="#saved">다시 사용</span><span class="act-item" data-act="텔레그램 연결 해제" data-go="#unlink-confirm">텔레그램 연결 해제</span><span class="act-item" data-act="이름·번호 고치기" data-go="#edit">이름·번호 고치기</span></span></span></span></span>
+        <span data-state="row-sel move err-move-full disable-confirm err-status unlink-confirm edit unlink-memo"><span style="position:relative"><span class="n abs">21</span><span class="act-menu" data-for="members-sel"><span class="wf-btn act-btn">작업</span><span class="act-list"><span class="act-item" data-act="그룹 바꾸기" data-go="#move">그룹 바꾸기</span><span class="act-item danger" data-act="사용 중지" data-go="#disable-confirm">사용 중지</span><span class="act-item" data-act="다시 사용" data-go="#saved">다시 사용</span><span class="act-item" data-act="텔레그램 연결 해제" data-go="#unlink-confirm">텔레그램 연결 해제</span><span class="act-item" data-act="이름·번호 고치기" data-go="#edit">이름·번호 고치기</span></span></span></span></span>
         <span data-state="unlinked"><span style="position:relative"><span class="n abs">21</span><span class="act-menu" data-for="members-unl"><span class="wf-btn act-btn">작업</span><span class="act-list"><span class="act-item" data-act="그룹 바꾸기" data-go="#move">그룹 바꾸기</span><span class="act-item danger" data-act="사용 중지" data-go="#disable-confirm">사용 중지</span><span class="act-item" data-act="다시 사용" data-go="#saved">다시 사용</span><span class="act-item" data-act="텔레그램 연결 해제" data-go="#unlink-confirm">텔레그램 연결 해제</span><span class="act-item" data-act="이름·번호 고치기" data-go="#edit">이름·번호 고치기</span></span></span></span></span>
         <span data-state="act-open"><span style="position:relative"><span class="n abs">21</span><span class="act-menu open" data-for="members-open"><span class="wf-btn act-btn">작업</span><span class="act-list"><span class="act-item" data-act="그룹 바꾸기" data-go="#move">그룹 바꾸기</span><span class="act-item danger" data-act="사용 중지" data-go="#disable-confirm">사용 중지</span><span class="act-item" data-act="다시 사용" data-go="#saved">다시 사용</span><span class="act-item" data-act="텔레그램 연결 해제" data-go="#unlink-confirm">텔레그램 연결 해제</span><span class="act-item" data-act="이름·번호 고치기" data-go="#edit">이름·번호 고치기</span></span></span></span></span>
-        <span data-state="default row-sel act-open add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="wf-btn primary sec-btn" data-go="#add">담당자 등록</span></span>
+        <span data-state="default row-sel act-open add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo"><span class="wf-btn primary sec-btn" data-go="#add">담당자 등록</span></span>
         <span data-state="full"><span class="wf-btn primary dis sec-btn" title="한 그룹에는 담당자를 10명까지 둘 수 있습니다. 쓰지 않는 담당자의 사용 중지를 관리자에게 요청해 주세요.">담당자 등록</span></span></div>
       <!-- 고른 줄 없음: 「작업」 비활성 -->
       <table class="wf pick" id="members" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">
@@ -137,7 +138,7 @@
         <tr data-state="full"><td colspan="6" class="wf-text sm">… (사용 담당자 10명 — 목업은 4행만 표시)</td></tr>
       </table>
       <!-- 줄을 고름(메뉴 닫힘): 홍길동 — 그룹 바꾸기·사용 중지·텔레그램 연결 해제·이름·번호 고치기 창의 대상 -->
-      <table class="wf pick" id="members-sel" data-state="row-sel move err-move-full disable-confirm err-status unlink-confirm edit">
+      <table class="wf pick" id="members-sel" data-state="row-sel move err-move-full disable-confirm err-status unlink-confirm edit unlink-memo">
         <tr><th class="sel"></th><th>이름</th><th>휴대폰번호</th><th>상태</th><th>텔레그램</th><th>등록</th></tr>
         <tr class="sel-on" data-acts="그룹 바꾸기|사용 중지|텔레그램 연결 해제|이름·번호 고치기"><td class="sel"><span class="radio on"></span></td><td>홍길동</td><td>010-2222-3333</td><td><span class="st ok">사용</span></td><td>연결</td><td>11월 20일 · 김관리</td></tr>
         <tr data-acts="그룹 바꾸기|사용 중지|이름·번호 고치기"><td class="sel"><span class="radio"></span></td><td>이영희</td><td>010-3333-4444</td><td><span class="st ok">사용</span></td><td>—</td><td>11월 20일 · 엑셀(김관리)</td></tr>
@@ -161,16 +162,16 @@
         <tr class="dim" data-acts="그룹 바꾸기|다시 사용"><td class="sel"><span class="radio"></span></td><td>최○○</td><td>010-7777-1111</td><td><span class="st cancel" style="text-decoration:none">사용 중지</span></td><td>—</td><td>11월 20일 · 김관리</td></tr>
       </table>
       <div class="center" data-state="empty"><div class="ic"></div>이 그룹에 담당자가 없습니다. [담당자 등록]으로 담당자를 등록해 주세요.</div>
-      <div class="wf-text sm" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">정렬: 사용 → 사용 중지, 이름순 · 휴대폰번호는 가리지 않음(POL-037 예외) · 텔레그램은 연결 여부만(연결/—) · 「텔레그램 연결 해제」는 연결된 줄에서만 누를 수 있다(POL-073)</div>
+      <div class="wf-text sm" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo">정렬: 사용 → 사용 중지, 이름순 · 휴대폰번호는 가리지 않음(POL-037 예외) · 텔레그램은 연결 여부만(연결/—) · 「텔레그램 연결 해제」는 연결된 줄에서만 누를 수 있다(POL-073)</div>
     </div>
 
     <!-- [16] 예치금 (POL-064) -->
-    <div class="wf-box solid" style="padding:8px" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="n abs">16</span>
+    <div class="wf-box solid" style="padding:8px" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo"><span class="n abs">16</span>
       <div class="row"><span class="sec-title grow">예치금</span>
-        <span>잔액 <b data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm" style="font-size:18px">120,000원</b><b data-state="dep-saved" style="font-size:18px">170,000원</b><b data-state="dep-adjusted" style="font-size:18px">110,000원</b><b data-state="empty" style="font-size:18px">0원</b></span>
+        <span>잔액 <b data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm unlink-memo" style="font-size:18px">120,000원</b><b data-state="dep-saved" style="font-size:18px">170,000원</b><b data-state="dep-adjusted" style="font-size:18px">110,000원</b><b data-state="empty" style="font-size:18px">0원</b></span>
         <span class="wf-btn primary sec-btn" data-go="#dep-charge">충전 기록</span> <span class="wf-btn sec-btn" data-go="#dep-adjust">정정</span></div>
       <div class="wf-text sm">담당자가 결제할 때 [예치금으로 결제]로 씁니다. 돈은 시스템 밖에서 받고 여기에는 기록만 합니다. 기록은 지우거나 고칠 수 없고, 잘못 넣었으면 [정정]으로 바로잡습니다.</div>
-      <table class="wf" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">
+      <table class="wf" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo">
         <tr><th>일시</th><th>구분</th><th class="num">금액</th><th class="num">잔액</th><th>주문번호</th><th>처리자</th><th>받은 날</th><th>메모·사유</th></tr>
         <tr data-state="dep-saved" class="hl"><td>11월 26일(목) 오전 11:10</td><td>충전</td><td class="num">+50,000원</td><td class="num">170,000원</td><td>—</td><td>김관리</td><td>11월 26일(목)</td><td>11월분 계란 선입금</td></tr>
         <tr data-state="dep-adjusted" class="hl"><td>11월 26일(목) 오전 11:10</td><td>정정</td><td class="num">−10,000원</td><td class="num">110,000원</td><td>—</td><td>김관리</td><td>—</td><td>현금 반환</td></tr>
@@ -180,13 +181,13 @@
         <tr><td>11월 24일(화) 오전 11:30</td><td>충전</td><td class="num">+130,000원</td><td class="num">130,000원</td><td>—</td><td>김관리</td><td>11월 23일(월)</td><td>이관</td></tr>
       </table>
       <div class="center" data-state="empty">예치금 내역이 없습니다.</div>
-      <div class="wf-text sm" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">최근 것부터 · 구분 충전 · 정정 · 주문 사용 · 주문 취소 반환 · 잔액 = 내역 금액의 합 (POL-064) · 주문번호를 누르면 SCR-018</div>
+      <div class="wf-text sm" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo">최근 것부터 · 구분 충전 · 정정 · 주문 사용 · 주문 취소 반환 · 잔액 = 내역 금액의 합 (POL-064) · 주문번호를 누르면 SCR-018</div>
     </div>
 
     <!-- [13] 담당자 등록 이력 -->
-    <div class="wf-box solid" style="padding:8px" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="n abs">13</span>
+    <div class="wf-box solid" style="padding:8px" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo"><span class="n abs">13</span>
       <span class="sec-title">담당자 등록 이력</span>
-      <table class="wf" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">
+      <table class="wf" data-state="default row-sel act-open full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status unlink-confirm unlinked edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted unlink-memo">
         <tr><th>일시</th><th>등록한 사람</th><th>대상</th><th>방법</th></tr>
         <tr><td>11월 22일(일) 오후 8:10</td><td>홍길동(담당자)</td><td>박민수</td><td>담당자 추가(내 정보)</td></tr>
         <tr><td>11월 20일(금) 오후 3:00</td><td>김관리(관리자)</td><td>이영희 외 1명</td><td>엑셀 일괄</td></tr>
@@ -201,7 +202,7 @@
     </div>
   </div>
 
-  <div class="dim-bg" data-state="add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm unlink-confirm edit dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm"></div>
+  <div class="dim-bg" data-state="add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm unlink-confirm edit dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm unlink-memo"></div>
 
   <!-- [6] 담당자 등록 창 -->
   <div class="modal" data-state="add err-add-name err-add-phone err-add-dup err-add-full"><span class="n abs">6</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
@@ -244,11 +245,15 @@
   <!-- [10]·[11] 결번 — 담당자 임시 비밀번호 창. D-119로 담당자 비밀번호가 없어짐 -->
 
   <!-- [22] 텔레그램 연결 해제 확인 창 (POL-073, D-123) -->
-  <div class="modal" data-state="unlink-confirm"><span class="n abs">22</span><span class="x-close" data-go="#row-sel" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+  <div class="modal" data-state="unlink-confirm unlink-memo"><span class="n abs">22</span><span class="x-close" data-go="#row-sel" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
     <h2>텔레그램 연결 해제</h2>
     <div class="wf-text">홍길동 님의 텔레그램 연결을 해제할까요? 모든 기기에서 로그아웃되고, 다음에 텔레그램으로 로그인할 때 등록된 휴대폰번호(010-2222-3333)로 다시 연결됩니다.</div>
-    <div class="note">DELETE /api/admin/members/{id}/telegram → 텔레그램 사용자 ID·텔레그램 이름·알림 채팅 ID 삭제, 그 담당자의 모든 세션 끝냄, 처리 기록 TELEGRAM_UNLINKED</div>
-    <div class="foot"><span class="wf-btn" data-go="#row-sel">취소</span><span class="wf-btn primary" data-go="#unlinked">해제</span></div>
+    <div class="fld" style="margin-top:10px"><label class="req">확인 메모</label>
+      <span class="wf-input full" data-state="unlink-confirm">본인 확인 방법 (예: 같은 그룹 담당자에게 확인)</span>
+      <span class="wf-input full val" data-state="unlink-memo">같은 그룹 박민수 담당자에게 전화로 확인</span></div>
+    <div class="note">확인 메모 필수, 1~200자(「제안값」) — 비어 있으면 [해제] 비활성. 본인 확인 방법은 관리자 재량(D-129). API를 직접 부르며 메모가 비면 HTTP 400 MEMO_REQUIRED 「확인 메모를 입력해 주세요.」</div>
+    <div class="note">DELETE /api/admin/members/{id}/telegram, 본문 { "memo": "…" } → 텔레그램 사용자 ID·텔레그램 이름·알림 채팅 ID 삭제, 그 담당자의 모든 세션 끝냄, 처리 기록 TELEGRAM_UNLINKED(관리자 ID·확인 메모)</div>
+    <div class="foot"><span class="wf-btn" data-go="#row-sel">취소</span><span class="wf-btn dis" data-state="unlink-confirm">해제</span><span class="wf-btn primary" data-state="unlink-memo" data-go="#unlinked">해제</span></div>
   </div>
 
   <!-- [12] 이름·번호 고치기 창 -->

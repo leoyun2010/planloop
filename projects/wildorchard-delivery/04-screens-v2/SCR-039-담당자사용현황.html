@@ -21,7 +21,7 @@
 <body>
 <!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
 <div class="wf-meta">
-  <strong>SCR-039 담당자 사용 현황</strong> · v0.6 · 상태: 초안 · 정의서: <a href="SCR-039-담당자사용현황.md">SCR-039-담당자사용현황.md</a>
+  <strong>SCR-039 담당자 사용 현황</strong> · v0.7 · 상태: 초안 · 정의서: <a href="SCR-039-담당자사용현황.md">SCR-039-담당자사용현황.md</a>
   <div class="tags">REQ-048 · POL-001, POL-005, POL-033, POL-037, POL-043, POL-057, POL-073 · /admin/users/activity · PC 틀(1280px)</div>
 </div>
 <div class="pinbar">
@@ -34,6 +34,7 @@
   <button data-s="row-sel" onclick="setState('row-sel')">행 선택됨</button>
   <button data-s="act-open" onclick="setState('act-open')">작업 메뉴 열림</button>
   <button data-s="unlink-confirm" onclick="setState('unlink-confirm')">창: 텔레그램 연결 해제 확인</button>
+  <button data-s="unlink-memo" onclick="setState('unlink-memo')">창: 확인 메모 입력</button>
   <button data-s="unlink-fail" onclick="setState('unlink-fail')">에러: 해제 실패</button>
   <button data-s="unlinked" onclick="setState('unlinked')">완료: 텔레그램 연결 해제</button>
 </div>
@@ -79,7 +80,7 @@
 
     <!-- [3] 요약 카드 -->
     <div class="wf-box none"><span class="n abs">3</span>
-      <div class="cells" data-state="default row-sel act-open tab-before empty unlink-confirm unlink-fail unlinked">
+      <div class="cells" data-state="default row-sel act-open tab-before empty unlink-confirm unlink-fail unlinked unlink-memo">
         <div class="cell"><div class="lb">사용 중 담당자</div><div class="v">176명</div></div>
         <div class="cell"><div class="lb">첫 로그인 완료</div><div class="v">132명 (75%)</div></div>
         <div class="cell"><div class="lb">결제 1번 이상</div><div class="v">88명 (50%)</div></div>
@@ -93,20 +94,20 @@
         <div class="cell"><div class="lb">장기 미접속</div><div class="v">…</div></div>
         <div class="cell"><div class="lb">담당자 없는 그룹</div><div class="v">…</div></div>
       </div>
-      <div class="note" style="margin-top:6px">모두 지금 기준. %는 사용 중 담당자 대비 정수 % (POL-057). 첫 로그인 완료 = 첫 로그인 동의 완료(SCR-049)</div>
+      <div class="note" style="margin-top:6px">모두 지금 기준. %는 사용 중 담당자 대비 정수 % (POL-057). 사용 중 담당자가 0명이면 비율 자리는 「—」(예: 「0명 (—)」, spec-review #37). 첫 로그인 완료 = 첫 로그인 동의 완료(SCR-049)</div>
     </div>
 
     <!-- [4] 필터 — 구분 3가지(첫 로그인 전 · 장기 미접속 · 정상), 「초기 비밀번호 만료」 없앰 (D-119, POL-057) -->
     <div class="wf-box none"><span class="n abs">4</span>
       <div class="tabs">
-        <div class="cur" data-state="default row-sel act-open loading empty err-load unlink-confirm unlink-fail unlinked">전체 176</div><div data-state="tab-before" data-go="#default">전체 176</div>
-        <div class="cur" data-state="tab-before">첫 로그인 전 44</div><div data-state="default row-sel act-open loading empty err-load unlink-confirm unlink-fail unlinked" data-go="#tab-before">첫 로그인 전 44</div>
+        <div class="cur" data-state="default row-sel act-open loading empty err-load unlink-confirm unlink-fail unlinked unlink-memo">전체 176</div><div data-state="tab-before" data-go="#default">전체 176</div>
+        <div class="cur" data-state="tab-before">첫 로그인 전 44</div><div data-state="default row-sel act-open loading empty err-load unlink-confirm unlink-fail unlinked unlink-memo" data-go="#tab-before">첫 로그인 전 44</div>
         <div>장기 미접속 7</div>
         <div>정상 125</div>
       </div>
       <div class="filterbar" style="margin:0">
         그룹 <span class="wf-input wf-sel val">전체</span>
-        <span class="wf-input" style="min-width:200px" data-state="default row-sel act-open tab-before loading err-load unlink-confirm unlink-fail unlinked">이름·휴대폰번호 검색</span>
+        <span class="wf-input" style="min-width:200px" data-state="default row-sel act-open tab-before loading err-load unlink-confirm unlink-fail unlinked unlink-memo">이름·휴대폰번호 검색</span>
         <span class="wf-input val" style="min-width:200px" data-state="empty">홍길순</span>
         <span class="wf-btn sm" data-go="#loading">검색</span>
         <span class="wf-btn" data-go="#default">필터 초기화</span>
@@ -114,7 +115,7 @@
     </div>
 
     <!-- [5] 담당자 표 -->
-    <div class="wf-box none" data-state="default row-sel act-open tab-before unlink-confirm unlink-fail unlinked"><span class="n abs">5</span>
+    <div class="wf-box none" data-state="default row-sel act-open tab-before unlink-confirm unlink-fail unlinked unlink-memo"><span class="n abs">5</span>
       <!-- 고른 줄 없음: 「작업」 비활성. 「첫 로그인 전」 탭에서는 최영수·정미숙·한지민 3줄 -->
       <div data-state="default tab-before">
         <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span style="position:relative"><span class="n abs">10</span><span class="act-menu" data-for="activity"><span class="wf-btn act-btn">작업</span><span class="act-list"><span class="act-item" data-act="텔레그램 연결 해제" data-go="#unlink-confirm">텔레그램 연결 해제</span><span class="act-sep"></span><span class="act-item" data-act="그룹 상세" data-go="SCR-028-그룹상세.html">그룹 상세</span></span></span></span></span></div>
@@ -130,7 +131,7 @@
         </table>
       </div>
       <!-- 줄을 고름(메뉴 닫힘): 서영자(장기 미접속, 텔레그램 연결) -->
-      <div data-state="row-sel unlink-confirm unlink-fail">
+      <div data-state="row-sel unlink-confirm unlink-fail unlink-memo">
         <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span style="position:relative"><span class="n abs">10</span><span class="act-menu" data-for="activity-sel"><span class="wf-btn act-btn">작업</span><span class="act-list"><span class="act-item" data-act="텔레그램 연결 해제" data-go="#unlink-confirm">텔레그램 연결 해제</span><span class="act-sep"></span><span class="act-item" data-act="그룹 상세" data-go="SCR-028-그룹상세.html">그룹 상세</span></span></span></span></span></div>
         <table class="wf pick" id="activity-sel" data-total="176|tab-before:44" data-per="50">
           <thead><tr><th class="sel"></th><th>그룹</th><th>이름</th><th>휴대폰번호</th><th>구분</th><th>등록일</th><th>첫 로그인</th><th>마지막 접속</th><th>마지막 결제일</th><th>텔레그램</th></tr></thead>
@@ -181,7 +182,7 @@
 
     <!-- [8] 페이지 이동 -->
     <div class="pager"><span class="n abs">8</span>
-      <span data-state="default row-sel act-open unlink-confirm unlink-fail unlinked"><span class="wf-btn pg-nav dis">‹ 이전</span><span class="pg-num on">1</span><span class="pg-num">2</span><span class="pg-num">3</span><span class="pg-num">4</span><span class="wf-btn pg-nav">다음 ›</span></span>
+      <span data-state="default row-sel act-open unlink-confirm unlink-fail unlinked unlink-memo"><span class="wf-btn pg-nav dis">‹ 이전</span><span class="pg-num on">1</span><span class="pg-num">2</span><span class="pg-num">3</span><span class="pg-num">4</span><span class="wf-btn pg-nav">다음 ›</span></span>
       <span data-state="tab-before"><span class="wf-btn pg-nav dis">‹ 이전</span><span class="pg-num on">1</span><span class="wf-btn pg-nav dis">다음 ›</span></span>
     </div>
 
@@ -192,17 +193,21 @@
   </div>
 
   <!-- ================= 창 ================= -->
-  <div class="dim-bg" data-state="unlink-confirm unlink-fail"></div>
+  <div class="dim-bg" data-state="unlink-confirm unlink-fail unlink-memo"></div>
 
   <!-- [6]·[7] 결번 — 옛 임시 비밀번호 발급 확인·결과 창. D-119로 담당자 비밀번호가 없어짐 -->
 
   <!-- [11] 텔레그램 연결 해제 확인 창 (SCR-024 [15]·SCR-028 [22]와 같음, POL-073, D-123) -->
-  <div class="modal" data-state="unlink-confirm unlink-fail"><span class="n abs">11</span><span class="x-close" data-go="#row-sel" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+  <div class="modal" data-state="unlink-confirm unlink-fail unlink-memo"><span class="n abs">11</span><span class="x-close" data-go="#row-sel" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
     <h2>텔레그램 연결 해제</h2>
     <div class="wf-text">서영자 님의 텔레그램 연결을 해제할까요? 모든 기기에서 로그아웃되고, 다음에 텔레그램으로 로그인할 때 등록된 휴대폰번호(010-6666-7777)로 다시 연결됩니다.</div>
     <div class="wf-text err" data-state="unlink-fail" style="margin-top:8px">잠시 후 다시 시도해 주세요.</div>
-    <div class="note">DELETE /api/admin/members/{id}/telegram → 텔레그램 사용자 ID·텔레그램 이름·알림 채팅 ID 삭제, 그 담당자의 모든 세션 끝냄, 처리 기록 TELEGRAM_UNLINKED</div>
-    <div class="foot"><span class="wf-btn" data-go="#row-sel">취소</span><span class="wf-btn primary" data-go="#unlinked">해제</span></div>
+    <div class="fld" style="margin-top:10px"><label class="req">확인 메모</label>
+      <span class="wf-input full" data-state="unlink-confirm">본인 확인 방법 (예: 같은 그룹 담당자에게 확인)</span>
+      <span class="wf-input full val" data-state="unlink-memo unlink-fail">같은 그룹 박민수 담당자에게 전화로 확인</span></div>
+    <div class="note">확인 메모 필수, 1~200자(「제안값」) — 비어 있으면 [해제] 비활성. 본인 확인 방법은 관리자 재량(D-129). API를 직접 부르며 메모가 비면 HTTP 400 MEMO_REQUIRED 「확인 메모를 입력해 주세요.」</div>
+    <div class="note">DELETE /api/admin/members/{id}/telegram, 본문 { "memo": "…" } → 텔레그램 사용자 ID·텔레그램 이름·알림 채팅 ID 삭제, 그 담당자의 모든 세션 끝냄, 처리 기록 TELEGRAM_UNLINKED(관리자 ID·확인 메모)</div>
+    <div class="foot"><span class="wf-btn" data-go="#row-sel">취소</span><span class="wf-btn dis" data-state="unlink-confirm">해제</span><span class="wf-btn primary" data-state="unlink-memo unlink-fail" data-go="#unlinked">해제</span></div>
   </div>
 
   <!-- [12] 토스트 -->

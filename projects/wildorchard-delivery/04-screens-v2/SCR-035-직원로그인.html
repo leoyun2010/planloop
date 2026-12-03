@@ -18,7 +18,7 @@
 <body>
 <!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
 <div class="wf-meta">
-  <strong>SCR-035 직원 로그인</strong> · v0.5 · 상태: 초안 · 정의서: <a href="SCR-035-직원로그인.md">SCR-035-직원로그인.md</a>
+  <strong>SCR-035 직원 로그인</strong> · v0.6 · 상태: 초안 · 정의서: <a href="SCR-035-직원로그인.md">SCR-035-직원로그인.md</a>
   <div class="tags">REQ-043, REQ-005, REQ-034 · POL-052, POL-001, POL-002, POL-004, POL-005, POL-008, POL-033, POL-035, POL-043, POL-073 · /admin/login(관리자 전용) · PC 틀(1280px), 사이드바 없음</div>
 </div>
 <div class="pinbar">
@@ -78,7 +78,7 @@
         <span class="wf-btn primary block" style="margin-top:6px" data-state="default empty err-fail err-expired err-issued err-disabled err-net" data-go="SCR-036-대시보드.html">로그인</span>
         <span class="wf-btn dis block" style="margin-top:6px" data-state="loading">로그인 중…</span>
         <span class="wf-btn dis block" style="margin-top:6px" data-state="err-lock">로그인</span>
-        <div class="wf-text sm" style="margin-top:6px">성공 → <a href="SCR-036-대시보드.html">SCR-036 대시보드</a>(직원은 관리자뿐, D-89) · 초기·임시 비밀번호 <a href="SCR-005-새비밀번호설정.html">SCR-005</a> · 담당자 번호는 <a href="#err-fail">로그인 실패</a>와 같음(계정 종류 숨김, D-119, POL-052)</div>
+        <div class="wf-text sm" style="margin-top:6px">성공 → <a href="SCR-036-대시보드.html">SCR-036 대시보드</a>(직원은 관리자뿐, D-89) · 초기·임시 비밀번호 <a href="SCR-005-새비밀번호설정.html">SCR-005</a> · 직원 계정이 없는 번호(담당자 계정만 있는 번호 포함)는 <a href="#err-fail">로그인 실패</a>와 같음(계정 종류 숨김, D-119, D-126, POL-052) · 담당자 도메인 세션과 서로 영향 없음(D-128)</div>
       </div>
 
       <!-- [6] 비밀번호 분실 안내 -->

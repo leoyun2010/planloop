@@ -15,7 +15,7 @@
 <body>
 <!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
 <div class="wf-meta">
-  <strong>SCR-049 첫 로그인 동의</strong> · v0.1 · 상태: 초안 · 정의서: <a href="SCR-049-첫로그인동의.md">SCR-049-첫로그인동의.md</a>
+  <strong>SCR-049 첫 로그인 동의</strong> · v0.2 · 상태: 초안 · 정의서: <a href="SCR-049-첫로그인동의.md">SCR-049-첫로그인동의.md</a>
   <div class="tags">REQ-005, NFR-001, NFR-002 · POL-001, POL-036, POL-043, POL-057, POL-073 · /consent(담당자 동의 전 세션만, D-119) · 반응형 담당자 틀 — 모바일 360px(아래 탭·뒤로 없음) / 데스크톱 1280px(상단 바 사이트 이름만)</div>
 </div>
 <div class="pinbar">
@@ -25,6 +25,7 @@
   <button data-s="loading" onclick="setState('loading')">로딩</button>
   <button data-s="empty" onclick="setState('empty')">빈 상태(해당 없음)</button>
   <button data-s="err-save" onclick="setState('err-save')">에러: 저장 실패</button>
+  <button data-s="err-consent" onclick="setState('err-consent')">에러: 동의 누락</button>
   <button data-s="err-session" onclick="setState('err-session')">에러: 세션 만료</button>
   <button data-s="done" onclick="setState('done')">완료</button>
 </div>
@@ -39,13 +40,15 @@
       <span class="n abs">2</span>
       <div class="wf-text" style="font-size:16px;color:#222">안성3구역 담당자로 로그인했습니다. 처음 한 번만 개인정보 수집·이용에 동의해 주세요.</div>
       <div class="wf-text err" style="margin-top:6px" data-state="err-save">저장하지 못했습니다. 다시 눌러 주세요.</div>
+      <div class="wf-text err" style="margin-top:6px" data-state="err-consent">동의 항목을 확인해 주세요.</div>
+      <div class="note" data-state="err-consent">POST /api/auth/consent가 동의 값 없이 와서 HTTP 400 CONSENT_REQUIRED (POL-036, spec-review #26)</div>
     </div>
 
     <!-- [3] 본인 동의 체크 (필수, POL-036 — SCR-005 [5]와 같은 문구) -->
     <div class="wf-box" style="margin-top:12px">
       <span class="n abs">3</span>
       <div class="row top" style="flex-wrap:nowrap">
-        <span class="check" data-state="default empty"></span>
+        <span class="check" data-state="default empty err-consent"></span>
         <span class="check on" data-state="checked loading err-save err-session done"></span>
         <span class="wf-text" style="font-size:15px">(필수) 주문·배송·결제 알림 처리를 위해 이름·휴대폰번호·소속 그룹을 수집·이용하는 데 동의합니다.
           <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">자세히 보기</span></span>
@@ -55,7 +58,7 @@
     <!-- [4] 시작하기 -->
     <div class="wf-box none" style="margin-top:18px">
       <span class="n">4</span>
-      <span class="wf-btn dis block" style="margin-top:6px" data-state="default empty loading err-session done">시작하기</span>
+      <span class="wf-btn dis block" style="margin-top:6px" data-state="default empty loading err-consent err-session done">시작하기</span>
       <span class="wf-btn primary block" style="margin-top:6px" data-state="checked err-save" data-go="#done">시작하기</span>
       <div class="wf-text sm" style="margin-top:6px" data-state="default empty">[3]을 체크하면 활성 → <a href="#checked" onclick="setState('checked');return false">체크함</a></div>
       <div class="note" data-state="loading">POST /api/auth/consent 요청 중 — [4] 비활성, [3]·[5] 잠금</div>
@@ -66,9 +69,9 @@
       <span class="n">5</span><span class="wf-btn link" data-go="SCR-001-로그인.html">로그아웃</span> <span class="wf-text sm">→ <a href="SCR-001-로그인.html">SCR-001</a></span>
     </div>
 
-    <div class="note" style="margin-top:14px" data-state="default">동의 전 세션은 /consent · POST /api/auth/consent · POST /api/auth/logout 밖으로 갈 수 없다. 다른 화면은 이 화면으로 돌아오고, API는 403 CONSENT_PENDING 「개인정보 수집·이용 동의를 먼저 해 주세요.」 (POL-073)</div>
+    <div class="note" style="margin-top:14px" data-state="default">동의 전 허용 목록: /consent · GET /api/me · POST /api/auth/consent · POST /api/auth/logout + 공개 경로(POL-001). 그 밖의 화면은 이 화면으로 돌아오고, API는 403 CONSENT_PENDING 「개인정보 수집·이용 동의를 먼저 해 주세요.」 (POL-073). [1] 이름·[2] 그룹은 GET /api/me. 이미 동의한 담당자가 /consent에 오면 /orders/new로, 직원 세션은 403 FORBIDDEN (spec-review #24·#25·#27)</div>
     <div class="note" style="margin-top:14px" data-state="err-session">401 → 「로그인 시간이 지났습니다. 다시 로그인해 주세요.」 후 <a href="SCR-001-로그인.html#err-expired">SCR-001</a></div>
-    <div class="note" style="margin-top:14px" data-state="done">동의 기록 + 첫 로그인 완료 시각 저장(POL-036, POL-057) → returnTo 또는 <a href="SCR-008-주문서.html">SCR-008 주문하기</a> /orders/new</div>
+    <div class="note" style="margin-top:14px" data-state="done">동의 기록 + 첫 로그인 완료 시각 저장(POL-036, POL-057) + 세션 ID 새로 발급(spec-review #7) → returnTo 또는 <a href="SCR-008-주문서.html">SCR-008 주문하기</a> /orders/new</div>
 
     <!-- [6] 하단 사업자 정보 (공통, POL-043) -->
     <div class="wf-box none" style="margin-top:28px;border-top:1px solid #ddd;padding-top:10px">

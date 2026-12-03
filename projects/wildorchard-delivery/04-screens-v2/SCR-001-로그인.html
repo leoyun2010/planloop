@@ -15,7 +15,7 @@
 <body>
 <!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
 <div class="wf-meta">
-  <strong>SCR-001 로그인</strong> · v0.8 · 상태: 초안 · 정의서: <a href="SCR-001-로그인.md">SCR-001-로그인.md</a>
+  <strong>SCR-001 로그인</strong> · v0.9 · 상태: 초안 · 정의서: <a href="SCR-001-로그인.md">SCR-001-로그인.md</a>
   <div class="tags">REQ-001, REQ-005, REQ-034, REQ-043, NFR-001, NFR-002 · POL-001, POL-002, POL-004, POL-008, POL-033, POL-034, POL-036, POL-043, POL-052, POL-073 · /login(담당자 전용, 텔레그램 로그인 D-119) · 반응형 담당자 틀 — 모바일 360px / 데스크톱 1280px(D-72, 상단 바 사이트 이름만)</div>
 </div>
 <div class="pinbar">
@@ -27,7 +27,7 @@
   <button data-s="err-unreg" onclick="setState('err-unreg')">에러: 등록되지 않은 번호</button>
   <button data-s="err-phone" onclick="setState('err-phone')">에러: 번호 제공 거부</button>
   <button data-s="err-linked" onclick="setState('err-linked')">에러: 다른 텔레그램 계정에 연결됨</button>
-  <button data-s="err-taken" onclick="setState('err-taken')">에러: 번호가 다른 계정에 등록됨</button>
+  <button data-s="err-taken" onclick="setState('err-taken')">에러: 번호가 다른 담당자 계정에 등록됨</button>
   <button data-s="err-auth" onclick="setState('err-auth')">에러: 시간 지남·인증 실패</button>
   <button data-s="err-staff" onclick="setState('err-staff')">에러: 직원 번호</button>
   <button data-s="err-disabled" onclick="setState('err-disabled')">에러: 사용 중지</button>
@@ -55,11 +55,13 @@
       <div class="wf-text err" data-state="err-phone">휴대폰번호 제공에 동의해야 로그인할 수 있습니다. 다시 시도해 주세요.</div>
       <div class="wf-text err" data-state="err-linked">이 휴대폰번호는 다른 텔레그램 계정에 연결되어 있습니다. 관리자에게 문의해 주세요.</div>
       <div class="wf-text err" data-state="err-taken">텔레그램의 휴대폰번호가 다른 계정에 등록되어 있습니다. 관리자에게 문의해 주세요.</div>
+      <div class="note" data-state="err-taken">바뀐 번호를 다른 담당자 계정이 쓸 때만. 직원 계정만 쓰는 번호면 번호가 갱신되고 로그인된다 (D-126, spec-review #12)</div>
       <div class="wf-text err" data-state="err-auth">로그인 시간이 지났습니다. 다시 시도해 주세요.</div>
-      <div class="note" data-state="err-auth">위는 TG_STATE_EXPIRED(state 없음·10분 지남). ID 토큰 검증 실패(TG_AUTH_FAILED)면 아래 문구</div>
+      <div class="note" data-state="err-auth">위는 TG_STATE_EXPIRED(state 없음·10분 지남·쿠키 tg_state와 다름 — 다른 브라우저로 옮긴 콜백 포함). 로그인 시작·토큰 교환·JWKS 조회 실패, ID 토큰 검증 실패, id가 양의 정수가 아님(TG_AUTH_FAILED)이면 아래 문구 (spec-review #2·#20·#31)</div>
       <div class="wf-text err" data-state="err-auth">텔레그램 로그인에 실패했습니다. 잠시 뒤 다시 시도해 주세요.</div>
       <div class="wf-text err" data-state="err-staff">직원 계정은 직원 로그인 화면에서 로그인해 주세요. <a href="SCR-035-직원로그인.html">직원 로그인으로</a></div>
       <div class="wf-text err" data-state="err-disabled">사용이 중지된 계정입니다. 관리자에게 문의해 주세요.</div>
+      <div class="note" data-state="err-disabled">/login?error=ACCOUNT_DISABLED (HTTP 302, POL-008, spec-review #19)</div>
       <div class="wf-text err" data-state="err-expired">로그인 시간이 지났습니다. 다시 로그인해 주세요.</div>
     </div>
 
@@ -69,6 +71,7 @@
       <span class="wf-btn primary block" style="margin-top:6px;min-height:56px;font-size:17px" data-state="default default-pc empty err-unreg err-phone err-linked err-taken err-auth err-staff err-disabled err-expired" data-go="#loading">텔레그램으로 로그인</span>
       <span class="wf-btn dis block" style="margin-top:6px;min-height:56px;font-size:17px" data-state="loading">텔레그램으로 이동하고 있습니다…</span>
       <div class="wf-text sm" style="margin-top:6px">→ GET /api/auth/telegram/start?remember=1|0&amp;returnTo= → 텔레그램 인증 → 성공: 첫 로그인 <a href="SCR-049-첫로그인동의.html">SCR-049 동의</a> · 그 밖 <a href="SCR-008-주문서.html">SCR-008 주문하기</a> (POL-073)</div>
+      <div class="note" data-state="err-unreg err-phone err-linked err-taken err-auth err-staff err-disabled err-expired">에러 상태에서도 [3]은 활성 — 다시 누를 때마다 새 state로 처음부터 (spec-review #31)</div>
     </div>
 
     <!-- [4] 이 기기에서 로그인 유지 (D-121) -->
@@ -79,7 +82,7 @@
         <span class="check" data-state="default-pc"></span>
         <span class="wf-text" style="font-size:15px">이 기기에서 로그인 유지</span>
       </div>
-      <div class="note" data-state="default">휴대폰(User-Agent에 Mobi)은 기본 켬 → 30일. PC는 기본 끔 → 브라우저를 닫으면 로그아웃(서버 12시간) (D-121)</div>
+      <div class="note" data-state="default">휴대폰(User-Agent에 Mobi)은 기본 켬 → 30일. 끔 → 만료 시각 없는 세션 쿠키 + 서버 만료 12시간. 브라우저가 세션 복원을 켜 두면 닫았다 열어도 남을 수 있고, 이때도 12시간이 지나면 끝난다 (D-121, spec-review #15)</div>
       <div class="note" data-state="default-pc">PC(User-Agent에 Mobi 없음) 기본값 끔 — 공용 PC 보호 (D-121)</div>
     </div>
 

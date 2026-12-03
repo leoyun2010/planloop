@@ -2,11 +2,11 @@
 
 | 항목 | 내용 |
 |---|---|
-| 문서 버전 | v0.17 |
+| 문서 버전 | v0.18 |
 | 상태 | 초안 |
 | 작성일 | 2026-11-10 |
 | 최종 수정일 | 2026-12-03 |
-| 근거 회의록 | [개발정리 원문](minutes/2026-11-10-개발정리-원문.md) · [2026-11-10 결정사항](minutes/2026-11-10-결정사항.md) (D-01 ~ D-44) · [2026-11-18 2회차 기획회의](minutes/2026-11-18-2회차-기획회의.md) · [2026-11-23 정례회의(토스 PG)](minutes/2026-11-23-정례회의-토스PG.md) — D-32 ~ D-44는 두 회의와 2026-11-24 사용자 판정 · 사용자 요청(2026-11-24) D-45 ~ D-49 (상품 상세·쇼핑 편의 기능) · 사용자 요청(2026-11-24) D-50 ~ D-56 (관리 기능 개선) · [2026-11-25 3회차 기획회의](minutes/2026-11-25-3회차-기획회의.md) D-59 ~ D-71 (선교비·할인가·예치금·배송비·출고 6단계·주문서 재설계, 2026-11-26 사용자 판정 포함) · [2026-11-30 정례회의 와이어프레임 리뷰](minutes/2026-11-30-밑그림스-정례회의-와이어프레임리뷰.md) D-73 ~ D-79 (2026-12-01 사용자 판정) · 사용자 요청(2026-12-01) D-80 ~ D-82 (관리자 메뉴·목록 정리) · [2026-12-02 4회차 기획회의](minutes/2026-12-02-4회차-기획회의.md) (D-83 ~ D-89, D-90은 2026-12-03 사용자 판정) · 사용자 지시·판정(2026-12-03) D-119 ~ D-125 (담당자 텔레그램 로그인) |
+| 근거 회의록 | [개발정리 원문](minutes/2026-11-10-개발정리-원문.md) · [2026-11-10 결정사항](minutes/2026-11-10-결정사항.md) (D-01 ~ D-44) · [2026-11-18 2회차 기획회의](minutes/2026-11-18-2회차-기획회의.md) · [2026-11-23 정례회의(토스 PG)](minutes/2026-11-23-정례회의-토스PG.md) — D-32 ~ D-44는 두 회의와 2026-11-24 사용자 판정 · 사용자 요청(2026-11-24) D-45 ~ D-49 (상품 상세·쇼핑 편의 기능) · 사용자 요청(2026-11-24) D-50 ~ D-56 (관리 기능 개선) · [2026-11-25 3회차 기획회의](minutes/2026-11-25-3회차-기획회의.md) D-59 ~ D-71 (선교비·할인가·예치금·배송비·출고 6단계·주문서 재설계, 2026-11-26 사용자 판정 포함) · [2026-11-30 정례회의 와이어프레임 리뷰](minutes/2026-11-30-밑그림스-정례회의-와이어프레임리뷰.md) D-73 ~ D-79 (2026-12-01 사용자 판정) · 사용자 요청(2026-12-01) D-80 ~ D-82 (관리자 메뉴·목록 정리) · [2026-12-02 4회차 기획회의](minutes/2026-12-02-4회차-기획회의.md) (D-83 ~ D-89, D-90은 2026-12-03 사용자 판정) · 사용자 지시·판정(2026-12-03) D-119 ~ D-125 (담당자 텔레그램 로그인) · 사용자 판정(2026-12-03) D-128 ~ D-131 (spec-review 텔레그램 로그인) |
 | 관련 문서 | [01-prd.md](01-prd.md), [00-brief.md](00-brief.md), [03-ia.md](03-ia.md), [04-screens/](04-screens/), [04-screens-v2/design-rules.md](04-screens-v2/design-rules.md)(디자인 규칙 v1.0), [05-qa-tc.md](05-qa-tc.md) |
 
 > 정책서는 "시스템이 어떤 규칙으로 검증하는가"를 정의한다.
@@ -138,18 +138,20 @@
 
 ### POL-001 접근 통제·로그인 유지
 
-- **규칙** (한 문장): 공개 경로를 뺀 모든 화면과 `/api/*`는 유효한 세션이 있어야 쓸 수 있고, 세션은 로그인 후 **담당자 — 로그인 유지 켬 30일 · 끔 12시간(브라우저 세션 쿠키), 관리자 12시간**이 지나면 만료된다 (D-25, D-121).
+- **규칙** (한 문장): 공개 경로를 뺀 모든 화면과 `/api/*`는 유효한 세션이 있어야 쓸 수 있고, 세션은 로그인 후 **담당자 — 로그인 유지 켬 30일 · 끔 12시간(만료 시각이 없는 세션 쿠키), 관리자 12시간**이 지나면 만료된다 (D-25, D-121).
 - **적용 시점**: 모든 화면 진입, 모든 `/api/*` 요청, 담당자 텔레그램 로그인 `GET /api/auth/telegram/start`·`GET /api/auth/telegram/callback`(POL-073), 직원 로그인 `POST /api/auth/staff-login`(POL-052), 로그아웃 `POST /api/auth/logout`
 - **위반/실패 시 처리**
   - 세션 없이 화면에 들어오면 차단한다. 요청한 경로를 `returnTo`로 보존하고 로그인 화면으로 보낸다 — `/admin/*`·`/logistics/*` 화면이면 직원 로그인 `/admin/login`, 그 밖의 화면이면 담당자 로그인 `/login`(POL-052). 문구는 없다.
   - 세션 없이 API를 호출하면 차단한다. HTTP 401, `{"code":"AUTH_REQUIRED","message":"로그인이 필요합니다."}`. 데이터는 돌려주지 않는다.
   - 사용 중 세션이 만료되면(화면이 401을 받으면) 「로그인 시간이 지났습니다. 다시 로그인해 주세요.」를 보여 준 뒤 로그인 화면으로 보낸다(관리자는 `/admin/login`, 담당자는 `/login`, POL-052).
   - 주문서(REQ-018)를 쓰던 중 만료되면 다시 로그인해 주문서로 돌아왔을 때 서버에 저장된 그룹 주문서를 불러온다(POL-051). 브라우저 `sessionStorage` 복원은 하지 않는다(POL-051로 대체). 만료 직전 1초 안의 입력은 저장되지 않았을 수 있다.
+  - **세션 발급** (spec-review 2026-12-03 #7): 시스템은 로그인 성공(텔레그램·직원)과 첫 로그인 동의 완료 때 세션 ID를 **반드시** 새로 발급하고 이전 ID를 무효로 해야 한다. 세션 쿠키 속성: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, Domain 속성 없음.
+  - **도메인별 세션** (D-128 — D-126의 「한 브라우저에 세션 1개」를 없앰): 세션 쿠키는 도메인마다 따로다(Domain 속성 없음 = host-only). 시스템은 한 도메인의 로그인·로그아웃으로 다른 도메인의 세션을 **절대** 끝내서는 안 된다. 담당자(`market.…`)·관리자(`market-admin.…`)는 같은 브라우저에서 둘 다 로그인해 동시에 쓸 수 있다.
 - **예외**
   - 공개 경로: 화면 `/login`, `/admin/login`(직원 로그인, POL-052), `/login-help`(로그인 도움말), `/policies`(약관·정책, POL-043)와 API `GET /api/auth/telegram/start`, `GET /api/auth/telegram/callback`(POL-073), `POST /api/auth/staff-login`, `GET /api/public/contact`(관리자 연락처), `GET /api/public/business-info`(하단 사업자 정보), `GET /api/public/policies`(약관·정책 본문), `GET /healthz`(데이터 없음), 정적 파일.
   - 외부 호출 경로(세션 대신 다른 방법으로 검증): `POST /api/payments/webhook`(토스 웹훅 — 받은 내용을 믿지 않고 토스 결제 조회로 다시 확인한다, POL-029), `POST /api/telegram/webhook`(텔레그램 봇 — 봇 등록 때 정한 비밀 토큰이 `X-Telegram-Bot-Api-Secret-Token` 헤더와 같을 때만 처리, 다르면 HTTP 401, POL-040).
   - 카드 결제창이 돌려보내는 결과 화면 `/orders/{id}/pay/result`는 공개 경로가 아니다. 같은 브라우저의 세션으로 들어온다. 세션이 없으면 로그인 뒤 그 경로로 돌아와 결제 승인을 이어 한다(POL-041).
-  - `returnTo`는 `/`로 시작하고 `//`로 시작하지 않는 상대 경로일 때만 쓴다. 그렇지 않으면 무시하고 역할별 첫 화면으로 보낸다(외부 주소 리다이렉트 방지).
+  - 시스템은 `returnTo`(p)를 p가 문자열이고, `/`로 시작하고, `//`로 시작하지 않고, `\`를 포함하지 않고, 제어 문자(U+0000 ~ U+001F, U+007F)를 포함하지 않고, `new URL(p, 현재 출처).origin`이 현재 출처와 같을 때만 **반드시** 써야 한다. 그렇지 않으면 시스템은 `returnTo`를 무시하고 역할별 첫 화면으로 보낸다(외부 주소 리다이렉트 방지, spec-review 2026-12-03 #1).
   - 역할 변경, 사용 중지·그룹 이동(POL-008), 임시 비밀번호 발급(POL-005, 직원 계정), 텔레그램 연결 해제(POL-073, D-123), 관리자의 연결된 담당자 휴대폰번호 수정(POL-073)이 일어나면 그 사용자의 모든 세션을 즉시 만료한다(「제안값」). 관리자 내 정보 비밀번호 변경(POL-003, D-124)이 성공하면 요청을 보낸 세션만 남기고 나머지 세션을 즉시 만료한다(D-97). 만료된 세션의 처리는 이 정책의 사용 중 만료와 같다.
   - 모든 응답에 `X-Robots-Tag: noindex, nofollow`를 붙이고, `robots.txt`는 `Disallow: /`이다(REQ-001). 단 `/policies`는 PG 심사를 위해 로그인 없이 열리지만 검색엔진 수집은 막는다.
 - **검증 의사코드**:
@@ -164,7 +166,7 @@
     if (PUBLIC.includes(req.path) || req.isStatic) return ok();
     if (EXTERNAL[req.path]) return EXTERNAL[req.path](req);
     const s = req.session;
-    const expired = !s || now() - s.loginAt > hours(sessionHours(s)) || s.revokedAt;   // 로그인 유지 끔은 브라우저 세션 쿠키라 브라우저를 닫아도 끝남
+    const expired = !s || now() - s.loginAt > hours(sessionHours(s)) || s.revokedAt;   // 로그인 유지 끔은 만료 시각 없는 세션 쿠키 + 서버 만료 12시간(#15) — 브라우저 세션 복원으로 쿠키가 남아도 12시간에 끝남
     if (expired) {
       return req.isApi ? block("AUTH_REQUIRED", { status: 401 })
                        : redirect(loginPathFor(req.path) + "?returnTo=" + encodeURIComponent(req.fullPath));   // POL-052
@@ -174,8 +176,17 @@
         ?? (s.role === "담당자" ? checkConsentSession(s, req)          // 담당자: 첫 로그인 동의(POL-073)
                                 : checkPol005Session(s, req));         // 관리자: 비밀번호 변경 필요(POL-005)
   }
-  function safeReturnTo(p, role) {
-    return typeof p === "string" && p.startsWith("/") && !p.startsWith("//") ? p : homeOf(role);
+  function safeReturnTo(p, role, origin = currentOrigin()) {        // spec-review 2026-12-03 #1 — `/\evil.example.com` 거부
+    if (typeof p !== "string" || !p.startsWith("/") || p.startsWith("//") || p.includes("\\")
+        || /[\u0000-\u001F\u007F]/.test(p)) return homeOf(role);
+    try { return new URL(p, origin).origin === origin ? p : homeOf(role); } catch { return homeOf(role); }
+  }
+  const SESSION_COOKIE = { httpOnly: true, secure: true, sameSite: "Lax", path: "/" };   // Domain 속성 없음 = host-only — 도메인마다 따로(D-128, #7)
+  function createSession(u, opts = {}, req = currentReq()) {         // 로그인 성공(텔레그램·직원)·첫 로그인 동의 완료 때(#7)
+    if (req.session) sessions.invalidate(req.session.id);           // 이전 세션 ID 무효 — 이 도메인의 세션만(D-128)
+    const s = sessions.create(u, opts);                              // 새 세션 ID
+    setCookie("sid", s.id, opts.cookie === "persistent" ? { ...SESSION_COOKIE, maxAge: opts.hours * 3600 } : SESSION_COOKIE);   // 끔: 만료 시각 없는 세션 쿠키(#15)
+    return s;
   }
   ```
 
@@ -272,7 +283,7 @@
     const phone = normPhone(phoneInput);
     const c = failCounter.get(phone);
     if (c?.lockedUntil > now()) return block("LOGIN_LOCKED", { status: 429, until: c.lockedUntil });
-    const u = users.findByPhone(phone);
+    const u = users.findByPhone(phone, "관리자");                 // 직원 계정만 찾음 — 같은 번호의 담당자 계정은 무시(D-126, spec-review 2026-12-03 #9)
     if (!u || !verifyHash(pw, u.pwHash)) {
       const n = (c?.count ?? 0) + 1;
       failCounter.set(phone, n >= MAX_FAIL ? { count: 0, lockedUntil: now() + LOCK_MIN * 60e3 } : { count: n });
@@ -301,7 +312,7 @@
   - 만료된 초기·임시 비밀번호로 로그인하면 차단한다. HTTP 401, 문구: 「받은 비밀번호의 유효 시간이 지났습니다. 관리자에게 다시 요청해 주세요.」
   - 관리자가 자기 계정에 임시 비밀번호를 발급하려 하면 차단한다. HTTP 400, 문구: 「자기 계정에는 임시 비밀번호를 발급할 수 없습니다. 비밀번호는 내 정보에서 바꿔 주세요.」
   - 담당자는 임시 비밀번호를 발급할 수 없다(D-16, 관리자만). 담당자 화면에는 버튼이 없고 API는 HTTP 403 `FORBIDDEN`(POL-033).
-  - 시스템은 담당자 계정에 초기·임시 비밀번호를 **절대** 발급해서는 안 된다 (D-119). 담당자 계정에 임시 비밀번호 발급을 요청하면 차단한다. HTTP 400 `NO_PASSWORD_MEMBER`, 문구: 「담당자는 비밀번호 없이 텔레그램으로 로그인합니다. 로그인이 안 되면 텔레그램 연결을 해제해 주세요.」 화면에는 담당자 행에 [임시 비밀번호 발급] 버튼 자체가 없다 (D-123 — 담당자는 [텔레그램 연결 해제], POL-073).
+  - 시스템은 담당자 계정에 초기·임시 비밀번호를 **절대** 발급해서는 안 된다 (D-119). 담당자 계정에 임시 비밀번호 발급을 요청하면 차단한다. HTTP 400 `NO_PASSWORD_MEMBER`, 문구: 「담당자는 비밀번호 없이 텔레그램으로 로그인합니다. 로그인이 안 되면 텔레그램 연결을 해제해 주세요.」 시스템은 작업 메뉴의 [임시 비밀번호 발급]을 담당자 줄에서 흐리게(누를 수 없음, D-82 관례) **반드시** 보여야 한다 (spec-review 2026-12-03 #29, D-123 — 담당자는 [텔레그램 연결 해제], POL-073).
 - **예외**: 혼동하기 쉬운 문자 `0 o 1 l i`는 쓰지 않는다. 직원이 초기 비밀번호로 처음 로그인할 때는 새 비밀번호 설정과 함께 본인 개인정보 동의를 받는다(POL-036). 초기 비밀번호 만료 전에 첫 로그인을 못 했으면 다른 관리자가 임시 비밀번호를 발급한다(같은 흐름). 직원(관리자)이 초기·임시 비밀번호로 직원 로그인(POL-052)하면 새 비밀번호 설정 화면을 거치고, 설정 후 관리자 대시보드 `/admin`으로 간다(직원 역할은 관리자 하나, D-89). 담당자의 첫 로그인 완료 시각은 첫 로그인 동의를 마친 시각이다(POL-073, POL-057).
 - **검증 의사코드**:
 
@@ -335,112 +346,144 @@
 ### POL-073 담당자 텔레그램 로그인
 
 - **규칙** (한 문장): 담당자는 `/login`의 [텔레그램으로 로그인]으로만 로그인하고, 시스템은 텔레그램이 준 휴대폰번호가 `사용` 담당자 계정의 휴대폰번호와 같을 때만 세션을 **반드시** 만들어야 한다 (D-119, D-120).
-- **적용 시점**: 로그인 시작 `GET /api/auth/telegram/start?remember=1|0&returnTo=`, 콜백 `GET /api/auth/telegram/callback?code=&state=`, 동의 `POST /api/auth/consent`, 관리자 연결 해제 `DELETE /api/admin/members/{id}/telegram`, 관리자 번호 수정 `PUT /api/admin/users/{id}`, 동의 기록이 없는 담당자 세션의 모든 요청(POL-001·POL-008 다음)
+- **적용 시점**: 로그인 시작 `GET /api/auth/telegram/start?remember=1|0&returnTo=`, 콜백 `GET /api/auth/telegram/callback?code=&state=`, 동의 `POST /api/auth/consent`, 관리자 연결 해제 `DELETE /api/admin/members/{id}/telegram`(본문 `{ "memo": "…" }`, D-129), 관리자 번호 수정 `PUT /api/admin/users/{id}`, 동의 기록이 없는 담당자 세션의 모든 요청(POL-001·POL-008 다음), 직원 세션의 `/consent`·`POST /api/auth/consent`
 - **위반/실패 시 처리**
   - **로그인 흐름**
-    1. [텔레그램으로 로그인] → start: 시스템은 `state`(10분 유효, 「제안값」)와 PKCE(S256) 값을 만들고 `remember`·`returnTo`와 함께 저장한 뒤 `https://oauth.telegram.org/auth`로 보낸다. scope = `openid profile phone telegram:bot_access`.
-    2. callback: 시스템은 `state`를 **반드시** 확인해야 한다. `state`가 없으면 `/login`으로 보내고 문구 「로그인 시간이 지났습니다. 다시 시도해 주세요.」를 보여 준다(`TG_STATE_EXPIRED`). `state`를 만든 지 10분이 지났을 때도 같다.
-    3. 사용자가 텔레그램 화면에서 취소했으면(`error=access_denied`) 시스템은 `/login`으로 보낸다. 문구는 없다.
-    4. 시스템은 code를 토큰으로 바꾸고 ID 토큰을 검증한다: 서명(텔레그램 JWKS, RS256), `iss` = `https://oauth.telegram.org`, `aud` = 봇 Client ID, `exp`. 시스템은 검증에 실패한 토큰으로 세션을 **절대** 만들어서는 안 된다. 실패하면 문구 「텔레그램 로그인에 실패했습니다. 잠시 뒤 다시 시도해 주세요.」를 보여 주고(`TG_AUTH_FAILED`) 처리 기록(POL-035)에 남긴다.
+    1. [텔레그램으로 로그인] → start: 시스템은 누를 때마다 새 `state`(10분 유효, 「제안값」)와 PKCE(S256) 값을 만들고 `remember`·`returnTo`와 함께 서버에 저장한다. 시스템은 같은 `state` 값을 쿠키 `tg_state`(`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/auth/telegram`, `Max-Age=600`)로도 **반드시** 줘야 한다 (spec-review 2026-12-03 #2). 그 뒤 시스템은 `https://oauth.telegram.org/auth`로 보낸다. scope = `openid profile phone telegram:bot_access`. 시작이 실패하면 시스템은 `/login?error=TG_AUTH_FAILED`로 **반드시** 보내야 한다 (#31).
+    2. callback: 시스템은 쿼리 `state`가 쿠키 `tg_state`와 같고 서버 기록이 10분 안일 때만 **반드시** 처리해야 한다 (#2). 다르거나 없으면 시스템은 `/login`으로 **반드시** 보내야 한다. 문구는 「로그인 시간이 지났습니다. 다시 시도해 주세요.」다(`TG_STATE_EXPIRED`). `state`를 만든 지 10분이 지났을 때도 같다. 다른 브라우저로 옮긴 콜백 주소는 쿠키 `tg_state`가 없으므로 `TG_STATE_EXPIRED`다. 시스템은 처리 결과와 관계없이 `tg_state` 쿠키와 서버 기록을 **반드시** 지워야 한다 (#2).
+    3. 사용자가 텔레그램 화면에서 취소했으면(`error=access_denied`) 시스템은 `/login`으로 **반드시** 보내야 한다. 문구는 없다 (#38).
+    4. 시스템은 code를 토큰으로 바꾸고 ID 토큰을 검증한다: 서명(텔레그램 JWKS, RS256), `iss` = `https://oauth.telegram.org`, `aud` = 봇 Client ID, `exp`. 시스템은 검증에 실패한 토큰으로 세션을 **절대** 만들어서는 안 된다. ID 토큰의 `id`가 양의 정수가 아니면 시스템은 `TG_AUTH_FAILED`로 **반드시** 거부해야 한다 (#20). 토큰 교환·JWKS 조회가 실패해도 `TG_AUTH_FAILED`다 (#31). 실패하면 시스템은 `/login`으로 **반드시** 보내야 한다. 문구 「텔레그램 로그인에 실패했습니다. 잠시 뒤 다시 시도해 주세요.」를 보여 주고(`TG_AUTH_FAILED`) 처리 기록(POL-035)에 남긴다.
     5. ID 토큰에 `phone_number`가 없으면(휴대폰번호 제공에 동의하지 않음) 문구 「휴대폰번호 제공에 동의해야 로그인할 수 있습니다. 다시 시도해 주세요.」를 보여 준다(`TG_PHONE_REQUIRED`).
     6. 번호 정규화: 숫자만 남기고, `82`로 시작하면 `82`를 `0`으로 바꾼다(예: `821012345678` → `01012345678`). 결과가 POL-002 계정 형식(010 + 8자리)이 아니면 「등록되지 않은 휴대폰번호입니다.」와 같이 처리한다.
-    7. 시스템은 텔레그램 사용자 ID(`id`)로 연결된 계정을 먼저 찾는다.
+    7. 시스템은 텔레그램 사용자 ID(`id`)로 연결된 계정을 먼저 찾는다. 판단 순서: 텔레그램 ID로 찾기 → (찾으면) 상태 검사(8단계) → 번호 갱신 / 번호로 담당자 찾기 → (찾으면) 상태 검사(8단계) → 연결 (#18).
        - 연결된 계정이 있고 정규화한 번호가 그 계정 번호와 다를 때(D-122):
-         - 다른 **담당자** 계정이 그 번호를 쓰면 `TG_PHONE_TAKEN`, 문구 「텔레그램의 휴대폰번호가 다른 계정에 등록되어 있습니다. 관리자에게 문의해 주세요.」. 시스템은 이때 세션을 **절대** 만들어서는 안 된다. 처리 기록에 남긴다.
-         - 그 번호를 쓰는 다른 계정이 없으면 시스템은 계정 번호를 새 번호로 **반드시** 바꿔야 한다. 처리 기록 `PHONE_CHANGED_BY_TELEGRAM`(대상 계정만, 휴대폰번호는 기록에 남기지 않는다 — REQ-046)을 남긴다.
+         - 다른 **담당자** 계정이 그 번호를 쓰면 `TG_PHONE_TAKEN`, 문구 「텔레그램의 휴대폰번호가 다른 계정에 등록되어 있습니다. 관리자에게 문의해 주세요.」. 시스템은 이때 세션을 **절대** 만들어서는 안 된다. 처리 기록에 대상 계정 ID와 함께 남긴다 (#17).
+         - 그 번호를 쓰는 다른 담당자 계정이 없으면(직원 계정만 쓰는 번호도 포함, D-126) 시스템은 계정 번호를 새 번호로 **반드시** 바꿔야 한다. 처리 기록 `PHONE_CHANGED_BY_TELEGRAM`(대상 계정만, 휴대폰번호는 기록에 남기지 않는다 — REQ-046)을 남긴다.
        - 연결된 계정이 없으면 시스템은 번호로 **담당자** 계정을 찾는다. 같은 번호의 직원 계정은 이 단계에서 찾지 않는다 (D-126).
          - 담당자 계정도 직원 계정도 없음 → `PHONE_NOT_REGISTERED`, 문구 「등록되지 않은 휴대폰번호입니다.」 (D-120). 처리 기록에 남긴다.
          - 담당자 계정은 없고 같은 번호의 직원(관리자) 계정만 있음 → `STAFF_LOGIN_ONLY`, 문구 「직원 계정은 직원 로그인 화면에서 로그인해 주세요.」 + [직원 로그인으로] → `/admin/login` (POL-052).
-         - 다른 텔레그램 사용자 ID가 이미 연결된 담당자 → `TG_ALREADY_LINKED`, 문구 「이 휴대폰번호는 다른 텔레그램 계정에 연결되어 있습니다. 관리자에게 문의해 주세요.」. 처리 기록에 남긴다.
-         - 연결되지 않은 담당자 → 시스템은 텔레그램 사용자 ID·텔레그램 이름(`name`)을 저장해 연결한다. 처리 기록 `TELEGRAM_LINKED`.
-    8. 계정 상태 검사: 시스템은 7단계에서 계정을 찾은 직후, 번호를 바꾸거나 텔레그램을 연결하기 **전에** 이 검사를 **반드시** 해야 한다. `사용 중지` 계정이면 POL-008 `ACCOUNT_DISABLED` 문구 「사용이 중지된 계정입니다. 관리자에게 문의해 주세요.」 그대로 차단한다.
-    9. 시스템은 텔레그램 사용자 ID를 알림 채팅 ID로 **반드시** 저장해야 한다 (D-125, POL-040).
-    10. 세션 생성(아래 로그인 유지). 본인 개인정보 동의 기록이 없으면 `/consent`(SCR-049)로, 있으면 `returnTo`(POL-001 `safeReturnTo`) 또는 주문하기 `/orders/new`로 보낸다.
+         - 다른 텔레그램 사용자 ID가 이미 연결된 담당자 → `TG_ALREADY_LINKED`, 문구 「이 휴대폰번호는 다른 텔레그램 계정에 연결되어 있습니다. 관리자에게 문의해 주세요.」. 처리 기록에 대상 계정 ID와 함께 남긴다 (#17).
+         - 연결되지 않은 담당자 → 시스템은 텔레그램 사용자 ID·텔레그램 이름(`name`)을 저장해 연결한다. 처리 기록 `TELEGRAM_LINKED`. 텔레그램 이름은 앞뒤 공백을 지우고 64자까지 저장한다(「제안값」, 넘으면 64자에서 자름). 비어 있으면 화면에 「텔레그램」으로 보인다 (#35).
+    8. 계정 상태 검사: 시스템은 7단계에서 계정을 찾은 직후, 번호를 바꾸거나 텔레그램을 연결하기 **전에** 이 검사를 **반드시** 해야 한다. `사용 중지` 계정이면 시스템은 `/login?error=ACCOUNT_DISABLED`(HTTP 302)로 **반드시** 보내야 한다. 문구는 POL-008 「사용이 중지된 계정입니다. 관리자에게 문의해 주세요.」 그대로다. 직원 로그인 `POST /api/auth/staff-login`의 사용 중지는 HTTP 403 `ACCOUNT_DISABLED` 그대로다 (#19).
+    9. 시스템은 토큰 응답의 `scope`에 `telegram:bot_access`가 있을 때만 텔레그램 사용자 ID를 알림 채팅 ID로 **반드시** 저장해야 한다 (D-125, D-131, POL-040). 없으면 시스템은 알림 채팅 ID를 **반드시** 비워야 한다. 이때도 로그인은 그대로 진행한다 (D-131).
+    10. 세션 생성(아래 로그인 유지, 세션 ID 새로 발급 — POL-001). 본인 개인정보 동의 기록이 없으면 `/consent`(SCR-049)로, 있으면 `returnTo`(POL-001 `safeReturnTo`) 또는 주문하기 `/orders/new`로 보낸다.
+    11. **동시 처리** (#6): 시스템은 7 ~ 10단계(계정 조회 ~ 연결·번호 갱신 ~ 세션 생성)를 한 트랜잭션에서 계정 행을 잠그고(`SELECT … FOR UPDATE`) **반드시** 처리해야 한다. 관리자 연결 해제·번호 수정도 같은 행을 잠근다. 먼저 잠근 쪽이 끝난 뒤 나머지가 바뀐 상태로 다시 검사한다(해제가 먼저면 콜백은 연결되지 않은 계정으로 처리).
   - **로그인 유지** (D-121)
     - SCR-001에 체크 「이 기기에서 로그인 유지」를 둔다. 기본값: User-Agent에 `Mobi`가 있으면 켬, 없으면 끔(「제안값」 기기 판정 기준).
-    - 켬 → 만료 30일 영구 쿠키(D-25). 끔 → 브라우저 세션 쿠키(브라우저를 닫으면 사라짐) + 서버 만료 12시간(「제안값」).
-  - 콜백은 브라우저 이동이라 HTTP 상태로 거부를 알리지 않는다. 시스템은 거부할 때 `/login?error={오류 코드}`로 **반드시** 보내야 한다(HTTP 302). SCR-001은 `error` 값의 문구를 [5] 오류 영역에 보이고, 위 목록에 없는 값은 무시한다. 위반 처리 문구는 모두 SCR-001 버튼 위 오류 영역에 보인다. 시스템은 텔레그램 로그인 거부를 로그인 실패 잠금(POL-004)에 **절대** 세어서는 안 된다 — 담당자 계정에는 비밀번호가 없다 (D-119).
-  - **첫 로그인 동의** (POL-036): 동의 기록이 없는 담당자 세션은 `/consent`, `POST /api/auth/consent`, `POST /api/auth/logout` 밖의 화면·API에 **절대** 들어가서는 안 된다. 화면은 `/consent`로 보내고, API는 HTTP 403 `{"code":"CONSENT_PENDING","message":"개인정보 수집·이용 동의를 먼저 해 주세요."}`. 담당자가 동의하면 시스템은 첫 로그인 완료 시각을 저장한다(POL-057).
-  - **관리자 [텔레그램 연결 해제]** (D-123): SCR-028 그룹 상세·SCR-024 사용자 관리·SCR-039 담당자 사용 현황의 **연결된 담당자** 행에만 보인다(연결되지 않았으면 버튼 없음).
-    - 확인 창 「{이름} 님의 텔레그램 연결을 해제할까요? 모든 기기에서 로그아웃되고, 다음에 텔레그램으로 로그인할 때 등록된 휴대폰번호({휴대폰번호})로 다시 연결됩니다.」 [취소] [해제](화면 관례 순서). 완료 토스트 「텔레그램 연결을 해제했습니다.」
-    - 시스템은 해제할 때 텔레그램 사용자 ID·텔레그램 이름·알림 채팅 ID를 지우고 그 담당자의 모든 세션을 **반드시** 끝내야 한다. 처리 기록 `TELEGRAM_UNLINKED`(관리자 ID).
+    - 켬 → 만료 30일 영구 쿠키(D-25). 끔 → 시스템은 만료 시각이 없는 세션 쿠키로 발급하고 서버 만료를 12시간(「제안값」)으로 **반드시** 둬야 한다 (#15). 브라우저가 세션 복원을 켜 두면 닫았다 열어도 남을 수 있고, 이때도 12시간이 지나면 끝난다.
+  - 콜백은 브라우저 이동이라 HTTP 상태로 거부를 알리지 않는다. 시스템은 거부할 때 `/login?error={오류 코드}`로 **반드시** 보내야 한다(HTTP 302). SCR-001은 `error` 값의 문구를 [5] 오류 영역에 보이고, 위 목록에 없는 값은 무시한다. 위반 처리 문구는 모두 SCR-001 버튼 위 오류 영역에 보인다. 시스템은 텔레그램 로그인 거부를 로그인 실패 잠금(POL-004)에 **절대** 세어서는 안 된다 — 담당자 계정에는 비밀번호가 없다 (D-119). 거부·장애로 `/login`에 돌아오면 [텔레그램으로 로그인](SCR-001 [3])을 다시 누를 수 있고, 시스템은 누를 때마다 새 `state`를 **반드시** 만들어야 한다 (#31).
+  - **첫 로그인 동의** (POL-036): 동의 기록이 없는 담당자 세션은 동의 전 허용 목록 밖의 화면·API에 **절대** 들어가서는 안 된다. 동의 전 허용 목록 = `/consent`, `GET /api/me`, `POST /api/auth/consent`, `POST /api/auth/logout` + 공개 경로(POL-001 목록). 공개 경로는 동의 전에도 열린다 (#24·#25). 시스템은 화면 요청을 `/consent`로 **반드시** 보내야 하고, API는 HTTP 403 `{"code":"CONSENT_PENDING","message":"개인정보 수집·이용 동의를 먼저 해 주세요."}`로 막는다. 담당자가 동의하면 시스템은 첫 로그인 완료 시각을 저장한다(POL-057). 이때 시스템은 세션 ID를 새로 발급한다(POL-001, #7).
+    - 이미 동의한 담당자가 `/consent`에 오면 시스템은 `/orders/new`로 **반드시** 보내야 한다. 이미 동의한 담당자의 `POST /api/auth/consent`는 기록을 새로 만들지 않고 HTTP 200이다 (#27).
+    - 직원 세션이 `/consent`·`POST /api/auth/consent`에 오면 시스템은 HTTP 403 `FORBIDDEN`으로 **반드시** 막아야 한다 (#27).
+  - **관리자 [텔레그램 연결 해제]** (D-123): SCR-028 그룹 상세·SCR-024 사용자 관리·SCR-039 담당자 사용 현황의 작업 메뉴에 둔다. 시스템은 [텔레그램 연결 해제]를 **연결된 담당자** 줄에서만 누를 수 있게 **반드시** 해야 한다. 연결되지 않은 줄에서는 흐리게(누를 수 없음, D-82 관례) 보인다 (#29). 시스템은 `사용 중지` 담당자도 연결돼 있으면 해제를 **반드시** 허용해야 한다 — 분실 복구는 사용 중지 여부와 관계없다 (#30).
+    - 본인 확인 방법은 정하지 않고 관리자 재량에 맡긴다 (D-129).
+    - 확인 창 「{이름} 님의 텔레그램 연결을 해제할까요? 모든 기기에서 로그아웃되고, 다음에 텔레그램으로 로그인할 때 등록된 휴대폰번호({휴대폰번호})로 다시 연결됩니다.」 [취소] [해제](화면 관례 순서). 확인 창(SCR-024 [15] · SCR-028 [22] · SCR-039 [11])에는 입력 「확인 메모」(필수, 1~200자 「제안값」, 자리 표시 「본인 확인 방법 (예: 같은 그룹 담당자에게 확인)」)를 둔다 (D-129). 메모 길이는 앞뒤 공백을 지운 뒤 센다(0장 사유 칸 공통 규칙과 같음). 메모가 비어 있으면 [해제]는 비활성이다. 완료 토스트 「텔레그램 연결을 해제했습니다.」
+    - API `DELETE /api/admin/members/{id}/telegram`은 본문 `{ "memo": "…" }`를 받는다. 메모가 비어 있으면 시스템은 HTTP 400 `MEMO_REQUIRED` 「확인 메모를 입력해 주세요.」로 **반드시** 막아야 한다. 200자를 넘으면 0장 글자 수 초과 공통 문구(`TOO_LONG`)로 막는다 (D-129).
+    - 시스템은 해제할 때 텔레그램 사용자 ID·텔레그램 이름·알림 채팅 ID를 지우고 그 담당자의 모든 세션을 **반드시** 끝내야 한다. 처리 기록 `TELEGRAM_UNLINKED`(관리자 ID, 확인 메모 — D-129). 관리자의 담당자 연결 해제는 담당자 계정의 알림 채팅 ID만 지운다(같은 번호의 직원 계정은 그대로, POL-040 #34).
     - 담당자가 다른 담당자의 연결을 해제하려 하면 차단한다. HTTP 403 `FORBIDDEN`(POL-033).
-  - **관리자 번호 수정** (D-127): 관리자가 **연결된** 담당자의 휴대폰번호를 바꾸면 시스템은 텔레그램 연결도 함께 **반드시** 해제해야 한다(위 해제와 같은 효과). SCR-028 [12] 이름·번호 고치기 창 안내 문구: 「휴대폰번호를 바꾸면 텔레그램 연결이 해제되고, 새 번호를 쓰는 텔레그램 계정으로 다시 로그인합니다.」 — 연결을 남기면 다음 로그인 때 D-122 자동 갱신이 번호를 되돌리기 때문이다.
-- **예외**: 직원(관리자)은 텔레그램 로그인을 쓰지 않는다(D-124). 로그아웃은 이 기기 세션만 끝내고 텔레그램 쪽 로그인은 건드리지 않는다. BotFather에 사이트 주소(Allowed URLs: origin과 콜백 주소)를 등록하고 Client ID·Secret은 배포 설정으로 둔다(NFR-006). 텔레그램 장애로 인증이 안 되면 이미 로그인된 기기는 세션이 끝날 때까지 계속 쓴다. 관리자가 연결을 해제해 다시 연결해도 이미 본인 동의가 있으면 동의를 다시 받지 않는다(POL-036). 가입 화면은 없다(D-35, D-120). 텔레그램 계정이 없는 담당자는 텔레그램을 설치한 뒤 이용한다(D-119, 안내는 SCR-004). 연결되지 않은 담당자나 직원 계정에 연결 해제 API를 부르면 HTTP 409 `TG_NOT_LINKED`, 문구 「연결된 텔레그램이 없습니다.」로 차단한다(화면에는 버튼이 없다, 「제안값」).
+  - **관리자 번호 수정** (D-127): 관리자가 **연결된** 담당자의 휴대폰번호를 바꾸면 시스템은 텔레그램 연결도 함께 **반드시** 해제해야 한다(위 해제와 같은 효과, 처리 기록 `TELEGRAM_UNLINKED`). 번호 수정으로 인한 자동 해제는 확인 메모를 받지 않는다 (D-129). SCR-028 [12] 이름·번호 고치기 창 안내 문구: 「휴대폰번호를 바꾸면 텔레그램 연결이 해제되고, 새 번호를 쓰는 텔레그램 계정으로 다시 로그인합니다.」 — 연결을 남기면 다음 로그인 때 D-122 자동 갱신이 번호를 되돌리기 때문이다.
+- **예외**: 직원(관리자)은 텔레그램 로그인을 쓰지 않는다(D-124). 로그아웃은 이 기기·이 도메인의 세션만 끝내고(D-128) 텔레그램 쪽 로그인은 건드리지 않는다. BotFather에 사이트 주소(Allowed URLs: origin과 콜백 주소)를 등록하고 Client ID·Secret은 배포 설정으로 둔다(NFR-006). 텔레그램 장애로 인증이 안 되면 이미 로그인된 기기는 세션이 끝날 때까지 계속 쓴다. 관리자가 연결을 해제해 다시 연결해도 이미 본인 동의가 있으면 동의를 다시 받지 않는다(POL-036). 가입 화면은 없다(D-35, D-120). 텔레그램 계정이 없는 담당자는 텔레그램을 설치한 뒤 이용한다(D-119, 안내는 SCR-004). 연결되지 않은 담당자나 직원 계정에 연결 해제 API를 부르면 HTTP 409 `TG_NOT_LINKED`, 문구 「연결된 텔레그램이 없습니다.」로 차단한다(화면에서는 흐림이라 누를 수 없다, 「제안값」).
 - **검증 의사코드**:
 
   ```js
   const STATE_TTL_MIN = 10, SESSION_HOURS_REMEMBER = 24 * 30, SESSION_HOURS_NO_REMEMBER = 12;   // D-121, 「제안값」 10분·12시간
-  const TG_ISS = "https://oauth.telegram.org";
-  function telegramStart(req) {                                     // GET /api/auth/telegram/start
+  const TG_ISS = "https://oauth.telegram.org", TG_NAME_MAX = 64, MEMO_MAX = 200;              // 「제안값」 64자(#35)·200자(D-129)
+  const TG_STATE_COOKIE = { httpOnly: true, secure: true, sameSite: "Lax", path: "/api/auth/telegram", maxAge: 600 };   // 시작한 브라우저에 묶음(#2)
+  function telegramStart(req, res) {                                // GET /api/auth/telegram/start — 누를 때마다 새 state(#31)
     const st = { state: randomString(32), verifier: pkceVerifier(), remember: req.query.remember === "1", returnTo: req.query.returnTo, at: now() };
-    oauthStates.save(st);
+    try { oauthStates.save(st); } catch { return loginError("TG_AUTH_FAILED"); }              // 시작 실패(#31)
+    res.setCookie("tg_state", st.state, TG_STATE_COOKIE);                                    // 서버 기록과 같은 값(#2)
     return redirect(`${TG_ISS}/auth?` + qs({ client_id: env.TG_CLIENT_ID, redirect_uri: env.TG_CALLBACK_URL, response_type: "code",
       scope: "openid profile phone telegram:bot_access", state: st.state, code_challenge: s256(st.verifier), code_challenge_method: "S256" }));
   }
-  function telegramCallback(req) {                                  // GET /api/auth/telegram/callback
-    const st = oauthStates.take(req.query.state);                   // 한 번 쓰면 지움
-    if (!st || now() - st.at > STATE_TTL_MIN * 60e3) return loginError("TG_STATE_EXPIRED");
+  function telegramCallback(req, res) {                             // GET /api/auth/telegram/callback
+    const qState = req.query.state, cState = req.cookies.tg_state;
+    const st = qState ? oauthStates.take(qState) : null;            // 한 번 쓰면 지움
+    if (cState && cState !== qState) oauthStates.delete(cState);    // 쿠키 쪽 서버 기록도 지움(#2)
+    res.clearCookie("tg_state", TG_STATE_COOKIE);                   // 처리 결과와 관계없이 지움(#2)
+    if (!st || cState !== qState || now() - st.at > STATE_TTL_MIN * 60e3) return loginError("TG_STATE_EXPIRED");   // 다른 브라우저로 옮긴 콜백 포함(#2)
     if (req.query.error === "access_denied") return redirect("/login");               // 사용자가 취소 — 문구 없음
-    // 1) 검증
-    const tok = telegram.exchangeCode(req.query.code, st.verifier);
-    const c = tok && verifyIdToken(tok.id_token, { jwks: TG_JWKS, alg: "RS256", iss: TG_ISS, aud: env.TG_CLIENT_ID });   // exp 포함
-    if (!c) { audit("TG_AUTH_FAILED", {}); return loginError("TG_AUTH_FAILED"); }
+    // 1) 검증 — 토큰 교환·JWKS 조회 실패도 TG_AUTH_FAILED(#31)
+    let tok = null, c = null;
+    try {
+      tok = telegram.exchangeCode(req.query.code, st.verifier);
+      c = tok && verifyIdToken(tok.id_token, { jwks: TG_JWKS, alg: "RS256", iss: TG_ISS, aud: env.TG_CLIENT_ID });   // exp 포함
+    } catch { c = null; }
+    if (!c || !(Number.isSafeInteger(c.id) && c.id > 0)) { audit("TG_AUTH_FAILED", {}); return loginError("TG_AUTH_FAILED"); }   // id는 양의 정수(#20)
     if (!c.phone_number) return loginError("TG_PHONE_REQUIRED");
+    const botAccess = String(tok.scope ?? "").split(" ").includes("telegram:bot_access");     // D-131
+    const tgName = String(c.name ?? "").trim().slice(0, TG_NAME_MAX);                         // #35 — 비면 화면에 「텔레그램」
     // 2) 번호 정규화
     const phone = normTgPhone(c.phone_number);
     if (!/^010\d{8}$/.test(phone)) return reject("PHONE_NOT_REGISTERED", 403);       // POL-002 계정 형식이 아니면 없는 번호와 같게
-    // 3) 텔레그램 사용자 ID로 찾기
-    let u = users.findByTelegramId(c.id);
-    if (u && checkPol008Login(u)) return loginError("ACCOUNT_DISABLED");                // 상태 검사 먼저(8단계)
-    if (u && u.phone !== phone) {                                                     // D-122
-      const other = users.findByPhone(phone, "담당자");                      // 같은 번호의 직원 계정은 허용(D-126)
-      if (other && other.id !== u.id) return reject("TG_PHONE_TAKEN", 409);           // 세션 없음
-      audit("PHONE_CHANGED_BY_TELEGRAM", { target: u.id });                   // 번호는 남기지 않음(REQ-046)
-      users.update(u.id, { phone }); u.phone = phone;
-    }
-    // 4) 번호로 찾기
-    if (!u) {
-      u = users.findByPhone(phone, "담당자");                                         // 담당자 계정만 찾음(D-126)
-      if (!u) return users.findByPhone(phone, "관리자") ? loginError("STAFF_LOGIN_ONLY")   // 직원 계정만 있으면 직원 로그인 안내(POL-052)
-                    : reject("PHONE_NOT_REGISTERED", 403);                           // D-120
-      if (u.telegramId) return reject("TG_ALREADY_LINKED", 409);
-      if (checkPol008Login(u)) return loginError("ACCOUNT_DISABLED");                  // 연결 전에 상태 검사(8단계)
-      users.update(u.id, { telegramId: c.id, telegramName: c.name });
-      audit("TELEGRAM_LINKED", { target: u.id });
-    }
-    // 5) 채팅 ID → 6) 세션 → 7) 동의 분기 (상태 검사는 위에서 끝남)
-    users.update(u.id, { telegramChatId: c.id });                                     // D-125
-    createSession(u, { remember: st.remember, hours: st.remember ? SESSION_HOURS_REMEMBER : SESSION_HOURS_NO_REMEMBER,
-                       cookie: st.remember ? "persistent" : "browser-session" });
-    touchLastSeen(u, { force: true });                                                // POL-057
-    return consents.hasSelf(u.id) ? redirect(safeReturnTo(st.returnTo, u.role))
-                                  : redirect("/consent?returnTo=" + encodeURIComponent(st.returnTo ?? ""));
+    return db.transaction(tx => {                                   // 3) ~ 6) 한 트랜잭션, 계정 행 잠금(#6) — 해제·번호 수정이 먼저 끝났으면 바뀐 상태로 검사
+      // 3) 텔레그램 사용자 ID로 찾기 → 상태 검사 → 번호 갱신
+      let u = tx.users.findByTelegramId(c.id, { forUpdate: true });                    // SELECT … FOR UPDATE
+      if (u && checkPol008Login(u)) return loginError("ACCOUNT_DISABLED");             // 상태 검사 먼저(8단계) — /login?error=ACCOUNT_DISABLED 302(#19)
+      if (u && u.phone !== phone) {                                                     // D-122
+        const other = tx.users.findByPhone(phone, "담당자", { forUpdate: true });      // 같은 번호의 직원 계정은 허용(D-126)
+        if (other && other.id !== u.id) return reject("TG_PHONE_TAKEN", 409, u.id);     // 세션 없음, 대상 계정 ID(#17)
+        audit("PHONE_CHANGED_BY_TELEGRAM", { target: u.id });                           // 번호는 남기지 않음(REQ-046)
+        tx.users.update(u.id, { phone }); u.phone = phone;
+      }
+      // 4) 번호로 담당자 찾기 → 상태 검사 → 연결
+      if (!u) {
+        u = tx.users.findByPhone(phone, "담당자", { forUpdate: true });                // 담당자 계정만 찾음(D-126)
+        if (!u) return tx.users.findByPhone(phone, "관리자") ? loginError("STAFF_LOGIN_ONLY")   // 직원 계정만 있으면 직원 로그인 안내(POL-052)
+                      : reject("PHONE_NOT_REGISTERED", 403);                           // D-120
+        if (checkPol008Login(u)) return loginError("ACCOUNT_DISABLED");                // 연결 전에 상태 검사(8단계, #18·#19)
+        if (u.telegramId) return reject("TG_ALREADY_LINKED", 409, u.id);               // 대상 계정 ID(#17)
+        tx.users.update(u.id, { telegramId: c.id, telegramName: tgName });
+        audit("TELEGRAM_LINKED", { target: u.id });
+      }
+      // 5) 채팅 ID → 6) 세션 → 7) 동의 분기 (상태 검사는 위에서 끝남)
+      tx.users.update(u.id, { telegramChatId: botAccess ? c.id : null });              // D-125 — 봇 권한이 없으면 비우고 로그인은 진행(D-131)
+      createSession(u, { remember: st.remember, hours: st.remember ? SESSION_HOURS_REMEMBER : SESSION_HOURS_NO_REMEMBER,
+                         cookie: st.remember ? "persistent" : "browser-session" }, req);   // 새 세션 ID(POL-001, #7)
+      touchLastSeen(u, { force: true });                                               // POL-057
+      return consents.hasSelf(u.id) ? redirect(safeReturnTo(st.returnTo, u.role))
+                                    : redirect("/consent?returnTo=" + encodeURIComponent(st.returnTo ?? ""));
+    });
   }
   const normTgPhone = s => { const d = String(s ?? "").replace(/\D/g, ""); return d.startsWith("82") ? "0" + d.slice(2) : d; };
-  function reject(code, status) { audit(code, {}); return loginError(code, { status }); }   // 처리 기록(POL-035), 실패 횟수(POL-004)에 넣지 않음
-  // loginError(code): /login으로 돌아가 SCR-001 [5] 오류 영역에 code의 문구를 보인다
-  const CONSENT_OPEN = ["/consent", "/api/auth/consent", "/api/auth/logout"];
-  function checkConsentSession(s, req) {                            // POL-001에서 담당자 세션마다
-    if (consents.hasSelf(s.user.id) || CONSENT_OPEN.includes(req.path)) return ok();
-    return req.isApi ? block("CONSENT_PENDING", { status: 403 })   // POL-036 CONSENT_REQUIRED(400)와 다른 코드 : redirect("/consent");
+  function reject(code, status, targetId = null) {                  // 처리 기록(POL-035), 실패 횟수(POL-004)에 넣지 않음
+    audit(code, targetId ? { target: targetId } : {});              // 대상 계정을 찾은 거부만 대상 ID — 휴대폰번호는 어떤 기록에도 남기지 않음(REQ-046, #17)
+    return loginError(code, { status });
   }
-  function consentSubmit(s, checked, returnTo) {                    // POST /api/auth/consent
-    const r = requireConsent("self", checked, s.user); if (r.failed) return r;   // POL-036
-    if (!consents.hasSelf(s.user.id)) recordConsent(s.user, null, "self");
+  // loginError(code): /login?error={code}로 보낸다(HTTP 302). SCR-001 [5] 오류 영역에 code의 문구를 보인다
+  const CONSENT_OPEN = ["GET /consent", "GET /api/me", "POST /api/auth/consent", "POST /api/auth/logout"];   // 동의 전 허용 목록 — 공개 경로는 POL-001이 먼저 통과(#24·#25)
+  function checkConsentSession(s, req) {                            // POL-001에서 담당자 세션마다
+    if (consents.hasSelf(s.user.id)) return req.path === "/consent" ? redirect("/orders/new") : ok();   // 이미 동의(#27)
+    if (CONSENT_OPEN.includes(`${req.method} ${req.path}`)) return ok();
+    return req.isApi ? block("CONSENT_PENDING", { status: 403 })   // POL-036 CONSENT_REQUIRED(400)와 다른 코드
+                     : redirect("/consent");
+  }
+  const consentStaffGuard = s => (s.role === "담당자" ? null : block("FORBIDDEN", { status: 403 }));   // 직원 세션의 /consent 화면·POST /api/auth/consent(#27)
+  function consentSubmit(req, s, checked, returnTo) {               // POST /api/auth/consent
+    const g = consentStaffGuard(s); if (g) return g;
+    if (consents.hasSelf(s.user.id)) return ok({ next: safeReturnTo(returnTo, "담당자") });   // 이미 동의 — 기록을 새로 만들지 않고 200(#27)
+    const r = requireConsent("self", checked, s.user); if (r.failed) return r;   // POL-036 CONSENT_REQUIRED 400
+    recordConsent(s.user, null, "self");
     onConsent(s.user);                                              // 첫 로그인 완료 시각(POL-057)
+    createSession(s.user, s.opts, req);                             // 세션 ID 새로 발급(POL-001, #7)
     return ok({ next: safeReturnTo(returnTo, "담당자") });
   }
-  function unlinkTelegram(actor, member) {                          // DELETE /api/admin/members/{id}/telegram (D-123)
+  function unlinkTelegram(actor, memberId, memo, { auto = false } = {}) {   // DELETE /api/admin/members/{id}/telegram 본문 { "memo": "…" } (D-123, D-129)
     if (actor.role !== "관리자") return block("FORBIDDEN", { status: 403 });
-    if (member.role !== "담당자" || !member.telegramId) return block("TG_NOT_LINKED", { status: 409 });   // 「제안값」
-    users.update(member.id, { telegramId: null, telegramName: null, telegramChatId: null });
-    sessions.revokeAll(member.id);
-    audit("TELEGRAM_UNLINKED", { by: actor.id, target: member.id });
-    return ok();
+    const m = String(memo ?? "").trim();
+    if (!auto && !m) return block("MEMO_REQUIRED", { status: 400 });                    // 「확인 메모를 입력해 주세요.」
+    if (!auto && m.length > MEMO_MAX) return block("TOO_LONG", { status: 400, field: "확인 메모", max: MEMO_MAX });   // 0장 글자 수 초과 공통 문구
+    return db.transaction(tx => {
+      const member = tx.users.get(memberId, { forUpdate: true });                     // 콜백과 같은 행 잠금(#6)
+      if (member.role !== "담당자" || !member.telegramId) return block("TG_NOT_LINKED", { status: 409 });   // 「제안값」 — 상태(사용 중지)는 보지 않음(#30)
+      tx.users.update(member.id, { telegramId: null, telegramName: null, telegramChatId: null });   // 담당자 계정만 — 같은 번호의 직원 계정은 그대로(#34)
+      sessions.revokeAll(member.id);
+      audit("TELEGRAM_UNLINKED", { by: actor.id, target: member.id, memo: auto ? null : m });   // 번호 수정 자동 해제는 메모 없음(D-129)
+      return ok();
+    });
   }
-  function onAdminPhoneEdit(actor, member, newPhone) {              // PUT /api/admin/users/{id} — D-127
-    if (member.role === "담당자" && member.telegramId && newPhone !== member.phone) unlinkTelegram(actor, member);
+  function onAdminPhoneEdit(actor, member, newPhone) {              // PUT /api/admin/users/{id} — D-127, 같은 계정 행을 잠근 트랜잭션 안(#6)
+    if (member.role === "담당자" && member.telegramId && newPhone !== member.phone) unlinkTelegram(actor, member.id, null, { auto: true });
   }
   ```
 
@@ -468,7 +511,7 @@
     - 행마다 처리한다: 휴대폰번호가 없는 번호면 **새 담당자 계정**(비밀번호 없음, 첫 텔레그램 로그인 때 연결 — POL-073), 이미 있는 담당자 번호면 **이름·그룹을 바꾼다**(그룹이 바뀌면 POL-008 그룹 이동). 정상 행만 반영한다(부분 반영).
     - 결과 문구: 「{등록}명 등록, {변경}명 변경, {실패}건 오류」. 오류 행마다 행 번호와 사유를 보여 준다. 사유 문구: 「이름이 비어 있습니다」, 「이름은 20자까지 쓸 수 있습니다」, 「휴대폰번호 형식이 맞지 않습니다」, 「등록되지 않은 그룹입니다: {그룹}」, 「파일 안에 같은 휴대폰번호가 있습니다」, 「그룹 담당자가 10명을 넘습니다: {그룹}」
     - 결과는 화면의 결과 문구와 오류 행으로만 보여 준다. 결과 파일(초기 비밀번호 열)은 없다 (D-119).
-- **예외**: 그룹은 엑셀로 만들지 않는다(그룹 관리 화면에서 먼저 만든다). 이름·그룹 이름·지역은 앞뒤 공백을 지우고 저장한다. 그룹 이름을 바꿔도 이미 제출된 주문의 그룹 이름은 제출 시점 값으로 남는다(POL-039). 담당자 등록 때 텔레그램은 연결하지 않는다. 첫 텔레그램 로그인 때 연결된다(POL-073). 관리자가 연결된 담당자의 휴대폰번호를 고치면 텔레그램 연결도 해제한다(POL-073, 「제안값」). 엑셀에 없는 기존 담당자는 바뀌지 않는다(엑셀로 사용 중지하지 않음).
+- **예외**: 그룹은 엑셀로 만들지 않는다(그룹 관리 화면에서 먼저 만든다). 이름·그룹 이름·지역은 앞뒤 공백을 지우고 저장한다. 그룹 이름을 바꿔도 이미 제출된 주문의 그룹 이름은 제출 시점 값으로 남는다(POL-039). 담당자 등록 때 텔레그램은 연결하지 않는다. 첫 텔레그램 로그인 때 연결된다(POL-073). 관리자가 연결된 담당자의 휴대폰번호를 고치면 텔레그램 연결도 해제한다(POL-073, D-127). 엑셀에 없는 기존 담당자는 바뀌지 않는다(엑셀로 사용 중지하지 않음).
 - **검증 의사코드**:
 
   ```js
@@ -521,7 +564,7 @@ D-35로 가입이 없어져 삭제. ID는 재사용하지 않는다.
 
 - **적용 시점**: 사용자 관리·그룹 상세의 [사용 중지]·[다시 사용] `POST /api/admin/users/{id}/status`, [그룹 바꾸기] `POST /api/admin/users/{id}/group`, 엑셀 일괄 조정(POL-006), 로그인 직후, 모든 요청(POL-001 뒤)
 - **위반/실패 시 처리**
-  - `사용 중지` 사용자는 세션을 만들지 않는다. HTTP 403 `ACCOUNT_DISABLED`, 문구: 「사용이 중지된 계정입니다. 관리자에게 문의해 주세요.」 사용 중에 중지되면 세션을 즉시 만료한다(POL-001).
+  - `사용 중지` 사용자는 세션을 만들지 않는다. HTTP 403 `ACCOUNT_DISABLED`, 문구: 「사용이 중지된 계정입니다. 관리자에게 문의해 주세요.」 사용 중에 중지되면 세션을 즉시 만료한다(POL-001). 담당자 텔레그램 로그인 콜백은 브라우저 이동이라 HTTP 403 대신 `/login?error=ACCOUNT_DISABLED`(HTTP 302)로 보내고 같은 문구를 보인다(POL-073, spec-review 2026-12-03 #19).
   - 표에 없는 변경은 차단한다. HTTP 409, 문구: 「이 계정 상태에서는 바꿀 수 없습니다.」
   - 자기 계정의 상태를 바꾸려 하면 차단한다. HTTP 409, 문구: POL-033과 같은 「자기 계정의 상태는 바꿀 수 없습니다. 다른 관리자에게 요청해 주세요.」
   - 관리자 계정의 그룹을 바꾸려 하면 차단한다. HTTP 409, 문구: 「담당자 계정만 그룹을 바꿀 수 있습니다.」
@@ -564,14 +607,14 @@ D-35로 가입이 없어져 삭제. ID는 재사용하지 않는다.
 - **규칙** (한 문장): 담당자 로그인은 **`/login`의 텔레그램 로그인(POL-073)으로만**, 관리자 로그인은 **`/admin/login`의 휴대폰번호 + 비밀번호(`POST /api/auth/staff-login`)로만** **반드시** 이루어져야 한다 (D-50, D-119, D-124).
 - **적용 시점**: 담당자 텔레그램 로그인 콜백 `GET /api/auth/telegram/callback`(POL-073), 직원 로그인 `POST /api/auth/staff-login`, 세션 없는 화면 접근 시 로그인 화면으로 보내기(POL-001), 로그아웃 `POST /api/auth/logout` 뒤 이동, 세션 만료 뒤 이동
 - **위반/실패 시 처리**
-  - 텔레그램이 준 휴대폰번호가 **직원 계정** 번호면 세션을 만들지 않고 차단한다. HTTP 403 `STAFF_LOGIN_ONLY`, 문구: 「직원 계정은 직원 로그인 화면에서 로그인해 주세요.」 + 문구 안 링크 [직원 로그인으로] → `/admin/login` (POL-073). 이 차단은 로그인 실패 횟수(POL-004)와 관계없다.
+  - 텔레그램이 준 휴대폰번호의 **담당자 계정**이 없고 **직원 계정**만 있으면 시스템은 세션을 **절대** 만들어서는 안 된다 (D-126, spec-review 2026-12-03 #10). 시스템은 `/login?error=STAFF_LOGIN_ONLY`(HTTP 302, POL-073)로 보낸다. 문구: 「직원 계정은 직원 로그인 화면에서 로그인해 주세요.」 + 문구 안 링크 [직원 로그인으로] → `/admin/login`. 같은 번호의 담당자 계정이 있으면 그 담당자 계정으로 로그인된다. 이 차단은 로그인 실패 횟수(POL-004)와 관계없다.
   - **담당자 계정** 번호로 `/api/auth/staff-login`에 오면 담당자 계정에는 비밀번호가 없으므로 POL-004 실패로 처리한다. HTTP 401, 문구: 「휴대폰번호 또는 비밀번호가 맞지 않습니다.」 시스템은 직원 로그인에서 계정 종류를 **절대** 드러내서는 안 된다 (D-119). `MEMBER_LOGIN_ONLY`는 없앴다.
   - 비밀번호가 틀리거나 계정이 없으면 직원 로그인 화면은 POL-004의 실패 문구 「휴대폰번호 또는 비밀번호가 맞지 않습니다.」를 쓴다(계정 종류를 드러내지 않음).
   - 직원 로그인 화면에는 고정 안내 「담당자는 담당자 로그인 화면에서 텔레그램으로 로그인합니다.」와 [담당자 로그인으로] → `/login`이 **반드시** 있어야 한다 (D-119).
 - **예외**
   - 세션 없이 `/admin/*`·`/logistics/*` 화면에 들어오면 `/admin/login?returnTo=…`, 그 밖의 화면은 `/login?returnTo=…`로 보낸다(POL-001).
   - 관리자의 [로그아웃]과 세션 만료 뒤 이동은 `/admin/login`, 담당자는 `/login`이다.
-  - 이미 유효한 **관리자** 세션으로 `/admin/login`에 오면 관리자 대시보드 `/admin`으로 보낸다. **담당자** 세션으로 오면 로그인 화면을 그대로 보여 주고, 직원 로그인에 성공하면 시스템은 담당자 세션을 끝내고 관리자 세션으로 바꾼다(한 브라우저에 세션 1개, 「제안값」, D-126). `/login`도 같다 — 담당자 세션이면 주문하기 `/orders/new`로 보내고, 관리자 세션이면 로그인 화면을 보여 주며 텔레그램 로그인에 성공하면 관리자 세션을 끝낸다.
+  - 세션은 도메인마다 따로다(D-128 — D-126의 「한 브라우저에 세션 1개」를 없앰, POL-001). 이미 유효한 **관리자** 세션으로 `/admin/login`(관리자 도메인)에 오면 시스템은 관리자 대시보드 `/admin`으로 **반드시** 보내야 한다. 이미 유효한 **담당자** 세션으로 `/login`(담당자 도메인)에 오면 시스템은 주문하기 `/orders/new`로 **반드시** 보내야 한다. 시스템은 한 도메인의 로그인·로그아웃으로 다른 도메인의 세션을 **절대** 끝내서는 안 된다 — 같은 브라우저에서 담당자·관리자로 동시에 로그인해 쓸 수 있다.
   - `/login` 화면에는 직원 로그인 링크를 두지 않는다(「제안값」 — 담당자 화면을 단순하게). 직원은 주소를 즐겨찾기한다.
   - 직원 로그인 화면의 비밀번호 분실 안내: 「비밀번호가 기억나지 않으면 다른 관리자에게 임시 비밀번호 발급을 요청해 주세요.」 (SCR-004로 보내지 않음)
   - 직원이 초기·임시 비밀번호로 로그인하면 새 비밀번호 설정 화면(SCR-005)을 거친다(POL-005). 설정 후 역할 첫 화면으로 간다.
@@ -590,7 +633,7 @@ D-35로 가입이 없어져 삭제. ID는 재사용하지 않는다.
     if (!u || !u.pwHash || !verifyHash(pw, u.pwHash)) return countFailure(phone);   // POL-004 LOGIN_FAILED 401 — 담당자 계정은 pwHash 없음(D-119)
     failCounter.clear(phone);
     const r = checkPol008Login(u) ?? checkPol005Login(u); if (r) return r;
-    const s = createSession(u);
+    const s = createSession(u);                                         // 새 세션 ID·이전 ID 무효 — 이 도메인 세션만(POL-001, #7, D-128)
     audit("STAFF_LOGIN", { by: u.id });
     touchLastSeen(u, { force: true });                                  // POL-057
     return ok({ session: s, next: u.mustChangePw ? "/password/new" : homeOf(u.role) });
@@ -617,13 +660,14 @@ D-35로 가입이 없어져 삭제. ID는 재사용하지 않는다.
 - **적용 시점**: 로그인 성공(마지막 접속 갱신), 세션으로 API를 호출할 때 마지막 갱신 후 **1시간**이 지났으면 갱신(「제안값」 — 담당자 세션이 30일이라 로그인만으로는 접속을 알 수 없음), 첫 로그인 동의 완료 `POST /api/auth/consent`(첫 로그인 완료 시각, 한 번만, POL-073), 관리자 담당자 사용 현황 `GET /api/admin/members/activity?status=&group=&q=&page=`
 - **위반/실패 시 처리**
   - 차단 대상이 없다. 결과가 0건이면 「조건에 맞는 담당자가 없습니다.」를 보여 준다.
-  - 화면에 보이는 값 — 요약 카드: 사용 중 담당자 수 · 첫 로그인 완료 {n}명({%}) · 결제 1번 이상 {n}명({%}) · 장기 미접속 {n}명 · 사용 중 담당자가 없는 그룹 {n}개(누르면 그룹 관리 SCR-023). 표 열: 그룹 · 이름 · 휴대폰번호(가리지 않음, POL-037 예외) · 구분 · 등록일 · 첫 로그인 · 마지막 접속(「{n}일 전」 + 날짜, 없으면 「—」) · 마지막 결제일 · 텔레그램(연결/—) · 작업
-  - 작업: 텔레그램이 연결된 행에 [텔레그램 연결 해제](POL-073의 확인 창·문구·처리 기록 그대로, D-123), 모든 행에 [그룹 상세] → SCR-028. 시스템은 이 화면에 [임시 비밀번호 발급]을 **절대** 두어서는 안 된다 (D-119).
+  - 화면에 보이는 값 — 요약 카드: 사용 중 담당자 수 · 첫 로그인 완료 {n}명({%}) · 결제 1번 이상 {n}명({%}) · 장기 미접속 {n}명 · 사용 중 담당자가 없는 그룹 {n}개(누르면 그룹 관리 SCR-023). 사용 중 담당자가 0명이면 비율은 「—」다 (spec-review 2026-12-03 #37). 표 열: 그룹 · 이름 · 휴대폰번호(가리지 않음, POL-037 예외) · 구분 · 등록일 · 첫 로그인 · 마지막 접속(「{n}일 전」 + 날짜, 없으면 「—」) · 마지막 결제일 · 텔레그램(연결/—) · 작업
+  - 작업 메뉴: [텔레그램 연결 해제](POL-073의 확인 창·확인 메모·문구·처리 기록 그대로, D-123, D-129), [그룹 상세] → SCR-028. 시스템은 [텔레그램 연결 해제]를 텔레그램이 연결된 행에서만 누를 수 있게 **반드시** 해야 한다. 연결되지 않은 행에서는 흐리게(누를 수 없음, D-82 관례) 보인다 (spec-review 2026-12-03 #29). 시스템은 이 화면에 [임시 비밀번호 발급]을 **절대** 두어서는 안 된다 (D-119).
 - **예외**
   - 사용 중지 담당자는 목록에 없다(사용자 관리에서 본다). 직원(관리자)은 이 화면에 없다.
   - 기본 정렬: 구분(첫 로그인 전 → 장기 미접속 → 정상) 다음 그룹 이름.
   - 엑셀 다운로드는 두지 않는다(「제안값」 — 휴대폰번호가 들어가므로).
   - 마지막 접속 갱신은 처리 기록에 남기지 않는다.
+  - 등록 뒤 오래 연결되지 않은 휴대폰번호가 다른 사람에게 재배정되는 위험은 받아들인다. 관리자는 「첫 로그인 전」 목록으로 오래된 미연결 계정을 확인해 사용 중지한다 (D-130, PRD 리스크 20).
   - 「결제 1번 이상」은 결제 기록의 결제자(카드: 결제창을 연 담당자, 가상계좌: 발급한 담당자) 기준이며 POL-054 담당자 사용률과 같은 기준이다.
 - **검증 의사코드**:
 
@@ -638,9 +682,10 @@ D-35로 가입이 없어져 삭제. ID는 재사용하지 않는다.
     return now() - m.lastSeenAt > LONG_IDLE_DAYS * 24 * 3600e3 ? "장기 미접속" : "정상";
   }
   const ORDER = ["첫 로그인 전", "장기 미접속", "정상"];   // D-119 — 「초기 비밀번호 만료」 없앰
+  const ratio = (n, total) => (total === 0 ? "—" : percent(n, total));   // 사용 중 담당자 0명이면 「—」(#37)
   function listActivity(filter) {
     return users.find({ role: "담당자", status: "사용", ...filter })
-      .map(m => ({ ...m, cls: activityClass(m), actions: m.telegramId ? ["텔레그램 연결 해제", "그룹 상세"] : ["그룹 상세"] }))
+      .map(m => ({ ...m, cls: activityClass(m), actions: [{ label: "텔레그램 연결 해제", enabled: !!m.telegramId }, { label: "그룹 상세", enabled: true }] }))   // 연결 안 된 행은 흐림(#29)
       .sort((a, b) => ORDER.indexOf(a.cls) - ORDER.indexOf(b.cls) || a.groupName.localeCompare(b.groupName));
   }
   ```
@@ -2860,13 +2905,14 @@ D-35로 가입이 없어져 삭제. ID는 재사용하지 않는다.
 
   `{환불 안내}`: 카드 「카드 결제가 {금액}원 취소되었습니다.」(토스 결제 취소가 실패해 환불 기록이 `환불 실패`이면 「카드 결제 취소가 처리되지 않아 관리자가 확인한 뒤 환불합니다.」, spec-review 2026-12-03 #13) / 가상계좌 「환불 금액 {금액}원 — 환불 받을 계좌를 관리자에게 알려 주세요.」(담당자가 환불 계좌를 넣고 취소한 주문은 「환불 금액 {금액}원 — 관리자가 확인한 뒤 넣어 주신 계좌로 보내 드립니다.」) / 결제 전 「바뀐 결제 금액은 {금액}원입니다. 다시 결제해 주세요.」 (`<br>`는 줄바꿈). 여러 상품이 줄면 「{상품명} {n}{단위}, {상품명} {n}{단위}」로 잇는다. 주문 전체가 취소되면 「주문 {주문번호}이(가) 취소되었습니다({취소 사유}). {환불 안내}」를 쓴다. 단 **결제 전 주문 전체 취소**(부족 처리·관리자 취소로 `결제대기` 주문이 통째로 취소)는 `{환불 안내}` 대신 「결제 전이라 환불할 금액은 없습니다. 필요하면 다시 주문해 주세요.」를 쓴다(가상계좌를 받았던 주문은 「받은 가상계좌는 취소되었습니다.」를 이어 붙인다). 예: 「[와일드오차드] 주문 261124-0007이 취소되었습니다(재고 부족 취소). 결제 전이라 환불할 금액은 없습니다. 필요하면 다시 주문해 주세요.」 자동 취소·결제 전 주문 전체 취소 알림에도 돌려준 예치금이 있으면 끝에 「 예치금 {n}원을 돌려드렸습니다.」를 붙인다.
 
-- **적용 시점**: 위 이벤트가 일어나는 처리(POL-016·021·028·029·030·042·065), 기한 임박 작업(1분 주기), 담당자 텔레그램 로그인(채팅 ID 저장, POL-073), 관리자의 텔레그램 연결 해제 `DELETE /api/admin/members/{id}/telegram`(POL-073), 봇 웹훅 `POST /api/telegram/webhook`(관리자 알림 연결, POL-056)
+- **적용 시점**: 위 이벤트가 일어나는 처리(POL-016·021·028·029·030·042·065), 기한 임박 작업(1분 주기), 담당자 텔레그램 로그인(채팅 ID 저장 — 봇 메시지 권한이 있을 때만, POL-073, D-131), 관리자의 텔레그램 연결 해제 `DELETE /api/admin/members/{id}/telegram`(POL-073), 봇 웹훅 `POST /api/telegram/webhook`(관리자 알림 연결, POL-056), 발송 작업(보내기 직전 알림 채팅 ID 조회, spec-review 2026-12-03 #3)
 - **위반/실패 시 처리**
-  - **담당자 채팅 ID**: 시스템은 담당자가 텔레그램으로 로그인할 때 텔레그램 사용자 ID를 알림 채팅 ID로 **반드시** 저장해야 한다 (D-125, POL-073). 시스템은 담당자에게 [텔레그램 연결]·[연결 해제]와 연결 코드 흐름을 **절대** 제공해서는 안 된다 (D-125). 담당자 내 정보는 읽기 전용 「텔레그램 연결됨 · {텔레그램 이름}」과 안내 「알림은 이 텔레그램으로 갑니다.」를 보여 준다. 관리자가 [텔레그램 연결 해제](POL-073)를 하면 채팅 ID도 지워지고, 다음 텔레그램 로그인 때 다시 저장된다.
+  - **담당자 채팅 ID**: 시스템은 담당자가 텔레그램으로 로그인할 때 토큰 응답의 `scope`에 `telegram:bot_access`가 있을 때만 텔레그램 사용자 ID를 알림 채팅 ID로 **반드시** 저장해야 한다 (D-125, D-131, POL-073). 없으면 시스템은 알림 채팅 ID를 **반드시** 비워야 한다. 이때도 로그인은 그대로 진행한다 (D-131). 시스템은 담당자에게 [텔레그램 연결]·[연결 해제]와 연결 코드 흐름을 **절대** 제공해서는 안 된다 (D-125). 담당자 내 정보는 읽기 전용 「텔레그램 연결됨 · {텔레그램 이름}」과 안내 「알림은 이 텔레그램으로 갑니다.」를 보여 준다. 텔레그램 이름이 비어 있으면 「텔레그램」으로 보인다(POL-073 #35). 알림 채팅 ID가 없으면 안내 대신 「텔레그램 연결됨 · {텔레그램 이름}」 아래 「알림이 꺼져 있습니다. 다시 로그인할 때 메시지 받기를 허용해 주세요.」를 보여 준다 — 메시지 받기를 거절한 경우(D-131)와 봇 차단으로 채팅 ID가 지워진 경우(spec-review 2026-12-03 #33)가 같다. 관리자가 [텔레그램 연결 해제](POL-073)를 하면 채팅 ID도 지워지고, 다음 텔레그램 로그인 때 다시 저장된다.
   - **관리자 알림 연결**(POL-056에서 쓴다, D-106): 관리자가 내 정보에서 [텔레그램 연결]을 누르면 32자 연결 코드(30분 유효)를 만들고 링크 `https://t.me/{봇 이름}?start={연결 코드}`를 연다. 봇이 `/start {연결 코드}`를 받으면 채팅 ID를 그 계정에 저장하고 봇으로 답한다(답장 문구는 POL-056). 만료·없는 코드면 봇이 답한다: 「연결 시간이 지났습니다. 내 정보에서 [텔레그램 연결]을 다시 눌러 주세요.」 [연결 해제]는 채팅 ID를 지우고 「텔레그램 연결을 해제했습니다」를 보여 준다.
-  - 보낼 때 텔레그램이 봇이 차단됐다고 응답하면 다시 보내지 않고 알림 채팅 ID를 지운다. 처리 기록에 남긴다. 담당자의 채팅 ID는 다음 텔레그램 로그인 때 다시 저장된다(D-125).
+  - 보낼 때 텔레그램이 봇이 차단됐다고 응답하면 다시 보내지 않고 알림 채팅 ID를 지운다. 이때 시스템은 그 채팅 ID를 가진 모든 계정(담당자·직원)의 알림 채팅 ID를 **반드시** 지워야 한다 — 겸직자는 두 계정이 같은 채팅 ID를 쓴다 (spec-review 2026-12-03 #34). 관리자의 담당자 연결 해제(POL-073)는 담당자 계정의 채팅 ID만 지운다. 처리 기록에 남긴다. 담당자의 채팅 ID는 다음 텔레그램 로그인에서 메시지 받기를 허용할 때 다시 저장된다(D-125, D-131).
   - 3번 다시 보내도 실패하면 처리 기록(POL-035)에 남기고 멈춘다. 화면 문구는 없다.
   - 알림 채팅 ID가 없는 담당자에게는 보내지 않는다(주문 상세 문구로만 안내).
+  - 알림 큐에는 받을 계정 ID만 저장한다. 시스템은 발송 작업에서 보내기 직전에 그 계정의 현재 알림 채팅 ID를 **반드시** 읽어야 한다. 없으면 시스템은 보내지 않고 처리 기록 `NOTIFY_SKIPPED_NO_CHAT`을 남긴다(재시도하지 않음, spec-review 2026-12-03 #3). 해제·번호 수정·봇 차단 전에 큐에 쌓인 알림도 이 규칙을 따른다.
 - **예외**
   - 수령인 이름·주소·연락처는 메시지에 넣지 않는다.
   - 같은 이벤트는 (주문 ID, 이벤트, 기준 값) 키로 한 번만 보낸다. 기준 값은 부분 취소·환불이면 환불 기록 ID, 구독 수량 변경(POL-072)이면 그 변경의 처리 기록 ID, 나머지는 주문 ID다(spec-review 2026-12-03 #28).
@@ -2886,13 +2932,15 @@ D-35로 가입이 없어져 삭제. ID는 재사용하지 않는다.
     const key = `${order.id}:${event}:${vars.refundId ?? vars.changeId ?? order.id}`;   // changeId: 구독 수량 변경 처리 기록(#28)
     if (notifications.exists(key)) return ok("dup");
     const file = ["PAID", "BUNDLE_PAID"].includes(event) ? tryStatementPdf(order) : null;   // D-86 — 실패면 null + STATEMENT_PDF_FAILED
-    notifications.insert({ key, chatId: u.telegramChatId, text: render(event, order, { ...vars, withPdf: !!file }), file, tries: 0 });   // file 저장(#12), 둘째 줄은 withPdf일 때만(#14)
+    notifications.insert({ key, userId: u.id, text: render(event, order, { ...vars, withPdf: !!file }), file, tries: 0 });   // 받을 계정 ID만 저장(spec-review 2026-12-03 #3), file 저장(#12), 둘째 줄은 withPdf일 때만(#14)
     return ok();
   }
   async function sendWorker(n) {
-    const r = n.file ? await telegram.sendDocument(n.chatId, n.file, n.text) : await telegram.sendMessage(n.chatId, n.text);   // D-86 거래명세서 PDF
+    const chatId = users.get(n.userId)?.telegramChatId;              // 보내기 직전에 현재 알림 채팅 ID를 읽음(#3)
+    if (!chatId) { notifications.done(n.key); return audit("NOTIFY_SKIPPED_NO_CHAT", { key: n.key, target: n.userId }); }   // 보내지 않음, 재시도 없음(#3)
+    const r = n.file ? await telegram.sendDocument(chatId, n.file, n.text) : await telegram.sendMessage(chatId, n.text);   // D-86 거래명세서 PDF
     if (r.ok) return notifications.done(n.key);
-    if (r.blocked) { users.clearChatId(n.chatId); return audit("TELEGRAM_BLOCKED", { key: n.key }); }   // 채팅 ID만 지움 — 담당자는 다음 텔레그램 로그인 때 다시 저장(D-125)
+    if (r.blocked) { users.clearChatId(chatId); return audit("TELEGRAM_BLOCKED", { key: n.key }); }   // 그 채팅 ID를 가진 모든 계정(담당자·직원)의 채팅 ID를 지움(#34) — 담당자는 다음 텔레그램 로그인 때 다시 저장(D-125, D-131)
     if (n.tries >= RETRY_MIN.length) return audit("TELEGRAM_FAILED", { key: n.key });
     notifications.retryAt(n.key, now() + RETRY_MIN[n.tries] * 60e3);
   }
@@ -2955,7 +3003,7 @@ D-35로 가입이 없어져 삭제. ID는 재사용하지 않는다.
       if (!a.telegramChatId || a.adminAlerts?.[ev] === false) continue;   // 기본 켬
       const key = ev === "SOLD_OUT" ? `${ev}:${ref}:${now()}:${a.id}` : `${ev}:${ref}:${a.id}`;
       if (notifications.exists(key)) continue;
-      notifications.insert({ key, chatId: a.telegramChatId, text: renderAdmin(ev, vars), tries: 0 });   // 발송·재시도는 POL-040 sendWorker
+      notifications.insert({ key, userId: a.id, text: renderAdmin(ev, vars), tries: 0 });   // 받을 계정 ID만(POL-040 #3) — 발송·재시도는 POL-040 sendWorker
     }
     return ok();
   }
@@ -3145,11 +3193,11 @@ D-35로 가입이 없어져 삭제. ID는 재사용하지 않는다.
 ### POL-035 처리 기록
 
 - **규칙** (한 문장): 아래 이벤트는 **누가·언제·무엇을·전후 값·사유**를 처리 기록에 남기고, 기록은 수정·삭제할 수 없으며 **5년** 보관한다(「제안값」 5년). 기록에는 수령인 이름·주소·연락처를 넣지 않고 ID만 넣으며, 환불 계좌는 계좌번호 뒤 4자리만 넣는다.
-  - 계정: 직원 로그인 실패·잠금, 직원 로그인 성공(POL-052, 「제안값」), 그룹 등록·수정·삭제, 담당자·직원 등록, 엑셀 일괄 등록·조정, 사용 중지·다시 사용, 그룹 이동, 역할 변경, 임시·초기 비밀번호 발급(직원 계정), 텔레그램 연결(`TELEGRAM_LINKED`)·연결 해제(`TELEGRAM_UNLINKED`, 관리자 ID), 텔레그램 번호 자동 변경(`PHONE_CHANGED_BY_TELEGRAM`, 이전 번호 → 새 번호), 텔레그램 로그인 거부(`PHONE_NOT_REGISTERED`·`TG_ALREADY_LINKED`·`TG_PHONE_TAKEN`·`TG_AUTH_FAILED`) (POL-073)
+  - 계정: 직원 로그인 실패·잠금, 직원 로그인 성공(POL-052, 「제안값」), 그룹 등록·수정·삭제, 담당자·직원 등록, 엑셀 일괄 등록·조정, 사용 중지·다시 사용, 그룹 이동, 역할 변경, 임시·초기 비밀번호 발급(직원 계정), 텔레그램 연결(`TELEGRAM_LINKED`)·연결 해제(`TELEGRAM_UNLINKED`, 관리자 ID·확인 메모 — 번호 수정 때 자동 해제는 메모 없음, D-129), 텔레그램 번호 자동 변경(`PHONE_CHANGED_BY_TELEGRAM`, 대상 계정만, 번호 없음 — spec-review 2026-12-03 #16), 텔레그램 로그인 거부(`PHONE_NOT_REGISTERED`·`TG_ALREADY_LINKED`·`TG_PHONE_TAKEN`·`TG_AUTH_FAILED` — 대상 계정을 찾은 `TG_ALREADY_LINKED`·`TG_PHONE_TAKEN`은 대상 계정 ID, #17) (POL-073). 휴대폰번호는 어떤 기록에도 남기지 않는다(REQ-046)
   - 상품·판매: 상품 등록·수정·사진·영상·고시 변경, 카테고리 추가·이름 변경·삭제·순서 변경·속성 변경(POL-059), 포장 중량 변경, 할인가 설정·끝내기(POL-061), 판매 오픈·마감·자동 마감, 판매 수량 변경(이력), 부족 처리 확정, 입고 등록·재고 조정(부족 처리 자동 조정 포함, POL-068), 배송비 규칙 추가·수정·삭제·카테고리 연결 변경(POL-069)
   - 공지: 공지 등록·수정·삭제
   - 결제: 카드 결제 시작·승인 결과·금액 불일치, 가상계좌 발급·발급 취소, 웹훅 수신·반영(금액 불일치·모르는 주문 포함), 결제 상태 확인, 자동 취소(조회 실패 포함), 기한 후 결제, 관리자 취소, PG 취소 요청·결과, 환불 계좌 입력, 직접 환불, 배송지 수정, 예치금 충전 기록·정정·주문 사용·반환(POL-064·POL-065)
-  - 배송·운영: 포장 묶음 만들기·빼기, 포장 리스트·박스별 품목표 받기(POL-066·POL-067), 송장 엑셀 내보내기, 송장 업로드, 송장번호 수정, 운영 설정 변경, 자동 작업 실패(자동 취소·자동 마감·파기), 텔레그램 발송 실패·봇 차단(담당자 알림 POL-040·관리 알림 POL-056 모두), 관리자 연락처 보기, 주문 엑셀(배송지 단위) 내려받기(POL-058), 처리 기록 엑셀 내려받기(POL-055)
+  - 배송·운영: 포장 묶음 만들기·빼기, 포장 리스트·박스별 품목표 받기(POL-066·POL-067), 송장 엑셀 내보내기, 송장 업로드, 송장번호 수정, 운영 설정 변경, 자동 작업 실패(자동 취소·자동 마감·파기), 텔레그램 발송 실패·봇 차단·채팅 ID가 없어 보내지 않음(`NOTIFY_SKIPPED_NO_CHAT`, spec-review 2026-12-03 #3)(담당자 알림 POL-040·관리 알림 POL-056 모두), 관리자 연락처 보기, 주문 엑셀(배송지 단위) 내려받기(POL-058), 처리 기록 엑셀 내려받기(POL-055)
 - **적용 시점**: 위 이벤트가 일어나는 API·작업 처리 안(같은 트랜잭션). 외부 호출(토스·텔레그램) 결과는 응답을 받은 직후 기록한다.
 - **위반/실패 시 처리**: 기록 저장에 실패하면 원래 처리도 되돌린다(같은 트랜잭션). 사용자 문구: 「잠시 후 다시 시도해 주세요.」 단 토스 승인·취소처럼 외부에서 이미 끝난 처리는 되돌릴 수 없으므로 기록을 다시 시도하고 실패를 서버 로그에 남긴다.
 - **예외**: 모든 기록은 관리자 처리 기록 화면(SCR-038, POL-055)에서 볼 수 있다. 판매 수량 이력·주문 처리 내역은 각 상세 화면에도 보인다. 경고 종류 기록은 관리자 대시보드 시스템 경고에도 보인다(POL-053). 5년 보관이 법적 의무 기간과 맞는지는 OI-36에서 확인한다. 그룹 주문서 저장(POL-051)·재주문·정산표·거래명세서 열람은 기록하지 않는다(「제안값」).
@@ -3407,7 +3455,7 @@ D-35로 가입이 없어져 삭제. ID는 재사용하지 않는다.
 - **적용 시점**: 수령인 등록(POL-009), 엑셀 업로드(POL-010), 주문 제출 시 새 배송지(POL-011), 담당자 첫 로그인 동의 `POST /api/auth/consent`(POL-073), 직원 첫 로그인 새 비밀번호 설정 `POST /api/auth/password`(POL-005)
 - **위반/실패 시 처리**
   - 체크가 없으면 저장 버튼이 비활성이고, API는 차단한다. HTTP 400, `{"code":"CONSENT_REQUIRED","message":"동의 항목을 확인해 주세요."}`. 담당자 동의 화면(SCR-049)은 체크 전 [시작하기]가 비활성이다.
-  - 동의 기록이 없는 담당자 세션이 동의 화면 밖의 화면·API에 들어가면 POL-073대로 막는다(HTTP 403 `CONSENT_PENDING`, 「개인정보 수집·이용 동의를 먼저 해 주세요.」).
+  - 동의 기록이 없는 담당자 세션이 동의 전 허용 목록(POL-073 — `/consent`, `GET /api/me`, `POST /api/auth/consent`, `POST /api/auth/logout`, 공개 경로) 밖의 화면·API에 들어가면 POL-073대로 막는다(HTTP 403 `CONSENT_PENDING`, 「개인정보 수집·이용 동의를 먼저 해 주세요.」).
   - 문구(「제안값」, 법무 확인 필요):
     - 단건·주문서: 「(필수) 이 수령인에게 배송을 위해 이름·주소·연락처를 와일드오차드에 제공하는 데 동의를 받았습니다.」
     - 엑셀: 「(필수) 파일에 있는 모든 수령인에게 배송을 위해 이름·주소·연락처를 와일드오차드에 제공하는 데 동의를 받았습니다.」
@@ -3521,6 +3569,7 @@ D-35로 가입이 없어져 삭제. ID는 재사용하지 않는다.
 | v0.8 | 2026-12-01 | 11/30 정례회의 와이어프레임 리뷰 결정 D-73 ~ D-79 반영(2026-12-01 사용자 판정): 신규 POL-068 입고·재고와 판매 수량 배정(입고·조정, 배정 가능 재고 = 입고 누계 − 판매 배정, `STOCK_NOT_ENOUGH`), POL-069 배송비 규칙 설정(구간·박스 최대 중량·카테고리 연결). POL-013 재고·배송비 규칙 오픈 조건·판매 마감 기본값 비움·판매 관리 목록, POL-015 판매 수량 늘릴 때 재고 검사, POL-016 부족 처리 자동 재고 조정, POL-001·052 담당자 첫 화면 주문하기 `/orders/new`, POL-044 상품 상세 보기 전용(담기 없음), POL-048 상품 보기 보기 전용·품절 맨 뒤 정렬(R4 해소), POL-051 담기는 상품 고르기에서만·미배정 수량·「배송지를 정하지 않은 상품」·`CART_UNASSIGNED` 폐지, POL-031 주문 현황 일원화·결제·환불 현황은 환불 탭 둘(R11 해소), POL-053 결제대기 카드 → 주문 현황, POL-046 팝업·공지 띠를 주문하기로, POL-059 배송비 규칙 속성·상품 카테고리 설정 화면, POL-062 배송지별 금액(배송지 합계), POL-063 배송비 규칙 기반 계산·정책 카드, POL-033 권한표·POL-035 기록 종류, 0장 페이지당 25/50/100건 | - |
 | v0.9 | 2026-12-01 | 사용자 요청 D-80 반영: 결제·환불 현황(SCR-019) 폐지 — POL-031을 「주문 현황 결제대기·환불 탭」(전체 주문·환불 대기·환불 실패)으로 재작성, POL-016·021 결과 문구, POL-029·030 경고 위치, POL-056 관리 알림 문구, POL-053 대시보드 카드 링크, POL-033 권한표, 관련 화면에서 SCR-019 제거 | - |
 | v0.10 | 2026-12-01 | 사용자 요청 D-82 반영: 0장 「행 동작 표기」 — 동작이 2개 이상인 목록은 라디오로 줄을 고르고 「작업」 메뉴에서 실행(규칙·문구 변경 없음) | - |
+| v0.18 | 2026-12-03 | spec-review 2026-12-03 반영(reviews/2026-12-03-텔레그램로그인.md) · D-128 ~ D-131: POL-001 `safeReturnTo` `\`·제어 문자·같은 출처 검사(#1)·세션 ID 재발급과 쿠키 속성(#7)·도메인별 세션(D-128)·로그인 유지 끔 = 만료 시각 없는 세션 쿠키 + 서버 12시간(#15). POL-073 `tg_state` 쿠키로 `state`를 시작한 브라우저에 묶음(#2)·`id` 양의 정수 검사(#20)·조회 ~ 세션 생성 한 트랜잭션·행 잠금(#6)·`reject` 대상 계정 ID(#17)·판단 순서와 사용 중지 302(#18·#19)·시작·토큰 교환·JWKS 실패 `TG_AUTH_FAILED`와 누를 때마다 새 `state`(#31)·봇 권한 `scope` 확인(D-131)·텔레그램 이름 64자(#35)·동의 전 허용 목록 `GET /api/me`·공개 경로(#24·#25)·이미 동의한 담당자·직원 세션의 `/consent`(#27)·`checkConsentSession` 주석 위치(#32)·작업 메뉴 흐림(#29)·사용 중지 담당자 해제 허용(#30)·「확인 메모」 `MEMO_REQUIRED`(D-129)·수준 키워드(#38)·직원 계정만 쓰는 번호로 자동 갱신 허용(#12). POL-004 `findByPhone(phone, "관리자")`(#9). POL-005 담당자 줄 [임시 비밀번호 발급] 흐림(#29). POL-006 D-127 「제안값」 표시 없앰(#28). POL-008 텔레그램 경로 사용 중지 302(#19). POL-052 직원 계정만 있는 번호(#10)·`STAFF_LOGIN_ONLY` 302·「세션 1개」 없앰(D-128). POL-057 작업 메뉴 흐림(#29)·0명이면 「—」(#37)·미연결 계정 정리(D-130). POL-035 번호 자동 변경 기록에 번호 없음(#16)·거부 대상 ID(#17)·확인 메모(D-129)·`NOTIFY_SKIPPED_NO_CHAT`(#3). POL-040 큐에는 계정 ID만·발송 직전 채팅 ID 조회(#3)·봇 차단은 그 채팅 ID의 모든 계정(#34)·알림 꺼짐 문구(D-131·#33). POL-056 큐 저장을 POL-040에 맞춤. POL-036 허용 목록 표현 | - |
 | v0.17 | 2026-12-03 | 담당자 텔레그램 로그인 D-119 ~ D-125 반영: 신규 POL-073 담당자 텔레그램 로그인(OpenID Connect·등록 번호 대조·번호 자동 갱신·로그인 유지·첫 로그인 동의·관리자 [텔레그램 연결 해제]·번호 수정 때 연결 해제). POL-001 공개 경로 `/login-help`·텔레그램 API, 담당자 세션 30일/12시간, 즉시 만료 목록, 동의 검사. POL-003·POL-004·POL-005 관리자(직원) 계정만(D-124, `NO_PASSWORD_MEMBER`, 엑셀 결과 파일 삭제). POL-006 등록 완료 문구·결과 파일 없음. POL-036 담당자 동의 화면(SCR-049). POL-040 담당자 채팅 ID는 로그인 때 저장(D-125), 연결 코드 흐름은 관리자만. POL-052 `MEMBER_LOGIN_ONLY` 없앰·직원 로그인 고정 안내. POL-057 구분 3가지·[텔레그램 연결 해제]. POL-033 권한표, POL-035 기록 종류, 5장 역할 표, 1장 머리 문단. 표현 맞춤: POL-002·POL-008·POL-056. TC-476 ~ TC-489 연결 · D-126: 휴대폰번호 중복 검사를 같은 역할 계정끼리만(POL-006·POL-033), 직원 로그인은 직원 계정만·텔레그램 로그인은 담당자 계정만 찾음(POL-052·POL-073), 한 브라우저 세션 1개 「제안값」. D-127: 관리자 번호 수정 때 연결 해제 확정(「제안값」 해제) | - |
 | v0.16 | 2026-12-03 | 사용자 판정 D-114 ~ D-118: POL-003·POL-004 현재 비밀번호 실패 합산·5번째 잠금과 세션 종료, 완료 문구에 다른 기기 로그아웃 안내. POL-021·POL-049·POL-072 사유 원문을 보이는 곳(구독 감액·취소 알림은 원문, 요약 줄·카드·거래명세서는 분류). POL-029 목록 밖 결제 순번 = 전체 주문 기준, 엑셀 「—」. POL-028 「기한 임박」 1분 갱신·기한 지나면 뗌. TC-475 연결 | - |
 | v0.15 | 2026-12-03 | 승인 전 오픈 이슈 정리(사용자 판정 D-97 ~ D-113): POL-003 내 정보 변경의 현재 비밀번호 확인·다른 세션 종료(`PW_CURRENT_WRONG`), POL-005 10자 형식 확정, POL-011 새 배송지 저장 실패 시 주문 막음, POL-021·POL-040 관리자 취소 사유 원문 공개, POL-028 관리자 자동 취소 문구(R9)·카드 중단 주문 수량 유지·담당자 「기한 임박」 배지(R7), POL-029 결제 순번 범위·「—」, POL-051 배송지 빼기 확인 창(R3), POL-072·016·070 구독 변경·부족 처리 「제안값」 확정, 그룹 독립(D-103)·「선교비」(D-112)·소량 1~10(D-107)·주문 구조(D-110). 화면 검토 반영: POL-021 사유 안내 위치를 「관리자 취소 창(SCR-018 [11])」으로, POL-001 세션 즉시 만료 목록에 내 정보 비밀번호 변경 추가. 새 TC-465 ~ TC-474 연결 | - |
