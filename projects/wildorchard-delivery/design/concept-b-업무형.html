@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>시안 B 깔끔한 업무형</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--canvas);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font:inherit}
+.ic{width:1.15em;height:1.15em;stroke-width:2;flex:none}
+.grow{flex:1}
+.sheet-head{background:var(--head-bg);color:var(--head-ink);padding:36px 24px 30px}
+.sh-wrap{max-width:1320px;margin:0 auto}
+.sh-kicker{font-size:13px;letter-spacing:.04em;opacity:.8}
+.sheet-head h1{font-size:30px;margin:6px 0 8px;font-family:var(--display)}
+.sh-desc{max-width:780px;opacity:.92}
+.sh-ref{margin-top:12px;font-size:14px;display:flex;gap:6px;align-items:center;opacity:.9}
+.sh-ref a{color:inherit}
+.boards{max-width:1320px;margin:0 auto;padding:28px 24px 64px;display:flex;flex-wrap:wrap;gap:32px 40px;align-items:flex-start}
+.board-wide{flex:1 1 100%;min-width:0}
+.pprice{white-space:nowrap}
+.board-label{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.phone{width:390px;min-height:800px;background:var(--surface);border-radius:var(--phone-r);box-shadow:0 12px 40px rgba(0,0,0,.12);overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line)}
+.m-body{flex:1;padding:16px}
+.m-top-sub{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.m-title{font-size:20px}
+.m-sec-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0 12px}
+.m-h2{font-size:20px;font-family:var(--display)}
+.notice{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:12px 14px;border-radius:var(--r);background:var(--notice-bg);color:var(--notice-ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:var(--btn-r);font-size:16px;font-weight:600;white-space:nowrap}
+.btn-sm{min-height:44px;padding:0 12px;font-size:15px}
+.btn-lg{min-height:56px;font-size:18px;padding:0 22px}
+.btn-block{width:100%}
+.btn-icon{width:44px;min-height:44px;padding:0}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-outline{border:2px solid var(--primary);color:var(--primary);background:var(--surface)}
+.btn-ghost{color:var(--ink-2)}
+.btn-added{background:var(--added-bg);color:var(--added-ink);border:2px solid var(--added-ink)}
+.btn-disabled{background:var(--disabled-bg);color:var(--disabled-ink)}
+.left{font-size:15px;color:var(--ink-2)}
+.left b{color:var(--ink)}
+.left.soldout{display:inline-block;font-weight:700;color:var(--danger)}
+.pthumb{display:flex;align-items:center;justify-content:center;background:var(--thumb-bg);color:var(--thumb-ink)}
+.thumb-ic{width:44px;height:44px;stroke-width:1.6}
+.is-soldout .pthumb,.is-soldout .pname,.is-soldout .price{opacity:.5}
+.m-cta{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface)}
+.cta-info{flex:1;font-size:16px}
+.tabbar{display:flex;border-top:1px solid var(--line);background:var(--tab-bg)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;min-height:60px;font-size:14px;color:var(--muted);text-decoration:none}
+.tab .ic{width:24px;height:24px}
+.tab.on{color:var(--primary);font-weight:700}
+.tab.on span{text-decoration:underline;text-underline-offset:4px}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.rhead{display:flex;gap:10px;align-items:flex-start}
+.rno{width:28px;height:28px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none;margin-top:2px}
+.rwho{flex:1;min-width:0}
+.rwho h3{font-size:18px}
+.rmeta{font-size:14px;color:var(--ink-2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.raddr{font-size:14px;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tag-bg);color:var(--tag-ink)}
+.tag .ic{width:14px;height:14px}
+.rlines{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
+.qline{display:flex;align-items:center;gap:10px;min-height:56px}
+.qname{flex:1;font-size:17px;font-weight:600}
+.qunit{width:34px;font-size:15px;color:var(--ink-2)}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line-strong);border-radius:var(--btn-r);overflow:hidden;background:var(--surface)}
+.sbtn{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--primary)}
+.sbtn.is-off{color:var(--disabled-ink)}
+.sval{min-width:52px;text-align:center;font-size:19px;font-weight:700;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:48px}
+.m-sum{padding:14px 16px 18px;border-top:1px solid var(--line);background:var(--sum-bg)}
+.sum-row{display:flex;gap:8px;font-size:15px;color:var(--ink-2)}
+.sum-row b{color:var(--ink);margin-right:10px}
+.sum-total{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 12px}
+.sum-total strong{font-size:26px;font-family:var(--display)}
+/* 데스크톱 */
+.desk{display:grid;grid-template-columns:232px 1fr;min-height:640px;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.08)}
+.desk.has-drawer{grid-template-columns:232px 1fr 360px}
+.side{background:var(--side-bg);color:var(--side-ink);padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 16px}
+.brand b{display:block;font-size:15px}
+.brand span{font-size:12px;opacity:.75}
+.brand-ic{width:28px;height:28px}
+.nav{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;color:inherit;text-decoration:none;font-size:14px;opacity:.85}
+.nav.on{background:var(--side-on);opacity:1;font-weight:700}
+.side-foot{margin-top:auto;display:flex;gap:8px;align-items:center;font-size:13px;opacity:.8;padding:8px 10px}
+.desk-main{padding:22px 24px;min-width:0}
+.dhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.d-h1{font-size:24px;font-family:var(--display)}
+.stabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.stab{padding:10px 14px;font-size:14px;color:var(--ink-2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.stab.on{color:var(--ink);font-weight:700;border-color:var(--primary)}
+.stab .cnt{margin-left:6px;font-size:12px;padding:1px 7px;border-radius:999px;background:var(--chip-bg)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line-strong);border-radius:var(--btn-r);padding:0 12px;min-height:40px;width:280px;color:var(--muted)}
+.search input{border:0;outline:0;flex:1;font-size:14px;background:none}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line-strong);border-radius:999px;padding:0 12px;min-height:40px;font-size:14px;color:var(--ink-2)}
+.chip b{color:var(--ink)}
+.desk .btn{min-height:40px;font-size:14px;padding:0 14px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);background:var(--th-bg);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.is-sel td{background:var(--sel-bg)}
+.tbl .num{text-align:right}
+.tbl .mono{font-variant-numeric:tabular-nums;font-weight:600}
+.tbl .sub{display:block;font-size:12px;color:var(--muted)}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st .ic{width:14px;height:14px}
+.st-wait{background:var(--st-wait-bg);color:var(--st-wait)}
+.st-ok{background:var(--st-ok-bg);color:var(--st-ok)}
+.st-part{background:var(--st-part-bg);color:var(--st-part)}
+.st-done{background:var(--st-done-bg);color:var(--st-done)}
+.st-cancel{background:var(--st-cancel-bg);color:var(--st-cancel);text-decoration:line-through}
+.urgent{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:12px;font-weight:700;color:var(--danger)}
+.urgent .ic{width:13px;height:13px}
+.drawer{border-left:1px solid var(--line);padding:16px 20px;background:var(--surface)}
+.dtop{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.dtitle{font-size:22px;font-family:var(--display)}
+.dchips{display:flex;gap:6px;margin:8px 0 14px}
+.kv div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd.strong{font-weight:700}
+.dsub{font-size:14px;margin:18px 0 6px}
+.dline{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;color:var(--ink-2)}
+
+
+.concept-b{--canvas:#f5f6f8;--surface:#fff;--ink:#111418;--ink-2:#4b5563;--muted:#6b7280;--line:#e5e7eb;--line-strong:#d1d5db;
+--primary:#1463ff;--on-primary:#fff;--head-bg:#111418;--head-ink:#f9fafb;--display:"Pretendard",sans-serif;--r:12px;--btn-r:8px;--phone-r:32px;
+--notice-bg:#eef4ff;--notice-ink:#1e3a8a;--thumb-bg:#f3f4f6;--thumb-ink:#6b7280;--added-bg:#eef4ff;--added-ink:#1463ff;--disabled-bg:#f3f4f6;--disabled-ink:#9ca3af;
+--tab-bg:#fff;--tag-bg:#f3f4f6;--tag-ink:#374151;--sum-bg:#fff;--side-bg:#fff;--side-ink:#111418;--side-on:#eef4ff;--chip-bg:#f3f4f6;
+--th-bg:#fafafa;--sel-bg:#f5f8ff;--danger:#d92d20;--st-wait:#b54708;--st-wait-bg:#fff4e5;--st-ok:#1463ff;--st-ok-bg:#eef4ff;--st-part:#6941c6;--st-part-bg:#f4f0ff;
+--st-done:#067647;--st-done-bg:#ecfdf3;--st-cancel:#6b7280;--st-cancel-bg:#f3f4f6}
+.hero-b{display:flex;align-items:center;gap:8px;padding:14px 12px 14px 18px;border-bottom:1px solid var(--line);font-size:20px}
+.concept-b .side{border-right:1px solid var(--line)}
+.concept-b .nav.on{color:var(--primary)}
+.concept-b .plist{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.concept-b .pcard{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--line)}
+.concept-b .pcard:last-child{border-bottom:0}
+.concept-b .pthumb{width:56px;height:56px;border-radius:10px}
+.concept-b .thumb-ic{width:28px;height:28px}
+.concept-b .pbody{flex:1;min-width:0}
+.concept-b .porigin{display:none}
+.concept-b .pname{font-size:17px}
+.concept-b .price{font-size:16px;font-weight:700}
+.concept-b .per{font-size:14px;color:var(--muted)}
+.concept-b .left{display:block;font-size:14px}
+.concept-b .pact .btn{min-height:44px;padding:0 12px;font-size:15px}
+.concept-b .btn-outline{border-width:1.5px}
+.concept-b .has-drawer .tbl th:nth-child(2),.concept-b .has-drawer .tbl td:nth-child(2),.concept-b .has-drawer .tbl th:nth-child(4),.concept-b .has-drawer .tbl td:nth-child(4){display:none}
+.concept-b .has-drawer .tbl td{white-space:normal}
+
+</style>
+</head>
+<body class="concept-b">
+<header class="sheet-head">
+  <div class="sh-wrap">
+    <div class="sh-kicker">와일드오차드 배송 관리 · 디자인 시안</div>
+    <h1>B안 · 깔끔한 업무형</h1>
+    <p class="sh-desc">흰 바탕에 파란 강조색 하나만 쓰는 정돈된 업무 도구. 정보 밀도를 높이고, 관리자 화면은 목록을 보면서 오른쪽 패널에서 바로 입금 확인까지 끝내게 한다. 담당자 화면도 같은 체계로 짧은 행 목록을 쓴다.</p>
+    <p class="sh-ref"><i data-lucide="link" class="ic" aria-hidden="true"></i>레퍼런스: Square 대시보드 All orders 화면(왼쪽 메뉴, 상태 탭, 검색·필터, 주문 표, 오른쪽 상세 패널과 주요 동작 버튼) — <a href="https://www.lazyweb.com/agentic-search/17262df4-f180-45f2-bea3-adc5bea927f3">Lazyweb 모음</a> · <a href="index.html">시안 비교로</a></p>
+  </div>
+</header>
+
+<main class="boards">
+  <section class="board">
+    <div class="board-label">SCR-007 상품 목록 · 담당자 모바일</div>
+    <div class="phone">
+      <div class="m-top"><div class="hero-b"><i data-lucide="sprout" class="ic" aria-hidden="true"></i><b>주문하기</b><span class="grow"></span><button class="btn btn-ghost btn-icon" aria-label="검색"><i data-lucide="search" class="ic" aria-hidden="true"></i></button></div></div>
+      <div class="m-body">
+        <div class="notice"><i data-lucide="megaphone" class="ic" aria-hidden="true"></i><span>판매가 열린 상품만 보입니다. 입금이 먼저 확인된 주문부터 확정됩니다.</span></div>
+        <div class="m-sec-head"><h2 class="m-h2">판매 중인 상품</h2><button class="btn btn-ghost btn-sm"><i data-lucide="refresh-cw" class="ic" aria-hidden="true"></i>새로고침</button></div>
+        <div class="plist">
+        <article class="pcard">
+          <div class="pthumb"><i data-lucide="egg" class="ic thumb-ic" aria-hidden="true"></i></div>
+          <div class="pbody">
+            <div class="porigin">와일드오차드 목장</div>
+            <h3 class="pname">유정란</h3>
+            <div class="pprice"><span class="price">6,000원</span><span class="per">/줄</span></div>
+            <span class="left">남은 수량 <b>320줄</b></span>
+          </div>
+          <div class="pact"><button class="btn btn-added"><i data-lucide="check" class="ic" aria-hidden="true"></i>담음</button></div>
+        </article>
+        <article class="pcard">
+          <div class="pthumb"><i data-lucide="carrot" class="ic thumb-ic" aria-hidden="true"></i></div>
+          <div class="pbody">
+            <div class="porigin">제주 구좌 밭</div>
+            <h3 class="pname">당근</h3>
+            <div class="pprice"><span class="price">9,000원</span><span class="per">/박스</span></div>
+            <span class="left">남은 수량 <b>45박스</b></span>
+          </div>
+          <div class="pact"><button class="btn btn-added"><i data-lucide="check" class="ic" aria-hidden="true"></i>담음</button></div>
+        </article>
+        <article class="pcard is-soldout">
+          <div class="pthumb"><i data-lucide="leaf" class="ic thumb-ic" aria-hidden="true"></i></div>
+          <div class="pbody">
+            <div class="porigin">제주 대정 밭</div>
+            <h3 class="pname">양파</h3>
+            <div class="pprice"><span class="price">8,000원</span><span class="per">/박스</span></div>
+            <span class="left soldout">품절</span>
+          </div>
+          <div class="pact"><button class="btn btn-disabled" disabled><i data-lucide="ban" class="ic" aria-hidden="true"></i>품절</button></div>
+        </article></div>
+      </div>
+      <div class="m-cta"><span class="cta-info">담은 상품 <b>2개</b></span><button class="btn btn-primary btn-lg"><i data-lucide="clipboard-list" class="ic" aria-hidden="true"></i>주문서 쓰기</button></div>
+      <nav class="tabbar"><a class="tab on" href="#"><i data-lucide="shopping-basket" class="ic" aria-hidden="true"></i><span>주문하기</span></a><a class="tab" href="#"><i data-lucide="receipt" class="ic" aria-hidden="true"></i><span>내 주문</span></a><a class="tab" href="#"><i data-lucide="book-user" class="ic" aria-hidden="true"></i><span>주소록</span></a><a class="tab" href="#"><i data-lucide="circle-user" class="ic" aria-hidden="true"></i><span>내 정보</span></a></nav>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="board-label">SCR-008 주문서 · 받는 곳 중심 (D-29)</div>
+    <div class="phone">
+      <div class="m-top m-top-sub"><button class="btn btn-ghost btn-icon" aria-label="뒤로"><i data-lucide="arrow-left" class="ic" aria-hidden="true"></i></button><h1 class="m-title">주문서</h1></div>
+      <div class="m-body">
+        <div class="m-sec-head"><h2 class="m-h2">받는 곳 3곳</h2><button class="btn btn-outline btn-sm"><i data-lucide="user-plus" class="ic" aria-hidden="true"></i>받는 곳 추가</button></div>
+        
+        <article class="rcard">
+          <header class="rhead">
+            <span class="rno">1</span>
+            <div class="rwho">
+              <h3>홍길동</h3>
+              <div class="rmeta"><span class="tag"><i data-lucide="user" class="ic" aria-hidden="true"></i>개별</span>안산 · 010-****-5678</div>
+              <div class="raddr">경기 안산시 단원구 ○○로 12</div>
+            </div>
+            <button class="btn btn-ghost btn-sm"><i data-lucide="x" class="ic" aria-hidden="true"></i>빼기</button>
+          </header>
+          <div class="rlines">
+            <div class="qline">
+              <span class="qname">유정란</span>
+              <div class="stepper" role="group" aria-label="유정란 수량">
+                <button class="sbtn is-off" aria-label="빼기"><i data-lucide="minus" class="ic" aria-hidden="true"></i></button>
+                <span class="sval">0</span>
+                <button class="sbtn" aria-label="더하기"><i data-lucide="plus" class="ic" aria-hidden="true"></i></button>
+              </div>
+              <span class="qunit">줄</span>
+            </div>
+            <div class="qline">
+              <span class="qname">당근</span>
+              <div class="stepper" role="group" aria-label="당근 수량">
+                <button class="sbtn" aria-label="빼기"><i data-lucide="minus" class="ic" aria-hidden="true"></i></button>
+                <span class="sval">1</span>
+                <button class="sbtn" aria-label="더하기"><i data-lucide="plus" class="ic" aria-hidden="true"></i></button>
+              </div>
+              <span class="qunit">박스</span>
+            </div></div>
+        </article>
+        <article class="rcard">
+          <header class="rhead">
+            <span class="rno">2</span>
+            <div class="rwho">
+              <h3>성춘향</h3>
+              <div class="rmeta"><span class="tag"><i data-lucide="user" class="ic" aria-hidden="true"></i>개별</span>안산 · 010-****-1234</div>
+              <div class="raddr">경기 안산시 상록구 ○○길 34</div>
+            </div>
+            <button class="btn btn-ghost btn-sm"><i data-lucide="x" class="ic" aria-hidden="true"></i>빼기</button>
+          </header>
+          <div class="rlines">
+            <div class="qline">
+              <span class="qname">유정란</span>
+              <div class="stepper" role="group" aria-label="유정란 수량">
+                <button class="sbtn is-off" aria-label="빼기"><i data-lucide="minus" class="ic" aria-hidden="true"></i></button>
+                <span class="sval">0</span>
+                <button class="sbtn" aria-label="더하기"><i data-lucide="plus" class="ic" aria-hidden="true"></i></button>
+              </div>
+              <span class="qunit">줄</span>
+            </div>
+            <div class="qline">
+              <span class="qname">당근</span>
+              <div class="stepper" role="group" aria-label="당근 수량">
+                <button class="sbtn" aria-label="빼기"><i data-lucide="minus" class="ic" aria-hidden="true"></i></button>
+                <span class="sval">1</span>
+                <button class="sbtn" aria-label="더하기"><i data-lucide="plus" class="ic" aria-hidden="true"></i></button>
+              </div>
+              <span class="qunit">박스</span>
+            </div></div>
+        </article>
+        <article class="rcard">
+          <header class="rhead">
+            <span class="rno">3</span>
+            <div class="rwho">
+              <h3>안성 모임집</h3>
+              <div class="rmeta"><span class="tag"><i data-lucide="house" class="ic" aria-hidden="true"></i>모임집</span>안성 · 031-***-4567</div>
+              <div class="raddr">경기 안성시 ○○면 ○○로 56</div>
+            </div>
+            <button class="btn btn-ghost btn-sm"><i data-lucide="x" class="ic" aria-hidden="true"></i>빼기</button>
+          </header>
+          <div class="rlines">
+            <div class="qline">
+              <span class="qname">유정란</span>
+              <div class="stepper" role="group" aria-label="유정란 수량">
+                <button class="sbtn" aria-label="빼기"><i data-lucide="minus" class="ic" aria-hidden="true"></i></button>
+                <span class="sval">10</span>
+                <button class="sbtn" aria-label="더하기"><i data-lucide="plus" class="ic" aria-hidden="true"></i></button>
+              </div>
+              <span class="qunit">줄</span>
+            </div>
+            <div class="qline">
+              <span class="qname">당근</span>
+              <div class="stepper" role="group" aria-label="당근 수량">
+                <button class="sbtn" aria-label="빼기"><i data-lucide="minus" class="ic" aria-hidden="true"></i></button>
+                <span class="sval">1</span>
+                <button class="sbtn" aria-label="더하기"><i data-lucide="plus" class="ic" aria-hidden="true"></i></button>
+              </div>
+              <span class="qunit">박스</span>
+            </div></div>
+        </article>
+      </div>
+      <div class="m-sum">
+        <div class="sum-row"><span>유정란</span><b>10줄</b><span>당근</span><b>3박스</b></div>
+        <div class="sum-total"><span>주문 금액</span><strong>87,000원</strong></div>
+        <button class="btn btn-primary btn-lg btn-block"><i data-lucide="clipboard-check" class="ic" aria-hidden="true"></i>주문 내용 확인</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="board board-wide">
+    <div class="board-label">SCR-017 주문 현황 · 관리자 PC</div>
+    <div class="desk has-drawer">
+      <aside class="side">
+        <div class="brand"><i data-lucide="sprout" class="ic brand-ic" aria-hidden="true"></i><div><b>와일드오차드</b><span>배송 관리 · 관리자</span></div></div>
+        <a class="nav on" href="#"><i data-lucide="list-ordered" class="ic" aria-hidden="true"></i><span>주문 현황</span></a><a class="nav" href="#"><i data-lucide="banknote" class="ic" aria-hidden="true"></i><span>입금·미수 현황</span></a><a class="nav" href="#"><i data-lucide="package" class="ic" aria-hidden="true"></i><span>상품 관리</span></a><a class="nav" href="#"><i data-lucide="truck" class="ic" aria-hidden="true"></i><span>출고 목록</span></a><a class="nav" href="#"><i data-lucide="file-up" class="ic" aria-hidden="true"></i><span>송장 업로드</span></a><a class="nav" href="#"><i data-lucide="users" class="ic" aria-hidden="true"></i><span>담당자 명단</span></a><a class="nav" href="#"><i data-lucide="user-cog" class="ic" aria-hidden="true"></i><span>사용자 관리</span></a><a class="nav" href="#"><i data-lucide="settings" class="ic" aria-hidden="true"></i><span>운영 설정</span></a>
+        <div class="side-foot"><i data-lucide="circle-user" class="ic" aria-hidden="true"></i>김관리 · 관리자</div>
+      </aside>
+      <section class="desk-main">
+        <div class="dhead"><h1 class="d-h1">주문 현황</h1><span class="grow"></span><button class="btn btn-outline"><i data-lucide="download" class="ic" aria-hidden="true"></i>엑셀 받기</button></div>
+        <div class="stabs"><button class="stab on">전체<span class="cnt">42</span></button><button class="stab">입금대기<span class="cnt">9</span></button><button class="stab">확정<span class="cnt">14</span></button><button class="stab">일부 발송<span class="cnt">3</span></button><button class="stab">발송<span class="cnt">12</span></button><button class="stab">취소<span class="cnt">4</span></button></div>
+        <div class="filters">
+          <label class="search"><i data-lucide="search" class="ic" aria-hidden="true"></i><input placeholder="주문번호 · 입금자명 · 담당자" aria-label="검색"></label>
+          <button class="chip"><i data-lucide="map-pin" class="ic" aria-hidden="true"></i>구역 <b>전체</b></button>
+          <button class="chip"><i data-lucide="package" class="ic" aria-hidden="true"></i>상품 <b>전체</b></button>
+          <button class="chip"><i data-lucide="arrow-down-up" class="ic" aria-hidden="true"></i>정렬 <b>접수 최신순</b></button>
+        </div>
+        <div class="tablewrap">
+          <table class="tbl">
+            <thead><tr><th>주문번호</th><th>접수</th><th>담당자</th><th>입금자명</th><th>상품</th><th class="num">금액</th><th>상태</th><th>기한·입금</th><th class="num">확정 순번</th></tr></thead>
+            <tbody>
+          <tr class="is-sel">
+            <td class="mono">261110-0012</td><td>11/10 오전 9:00</td><td>김철수<span class="sub">안산</span></td><td>안산김철수</td>
+            <td>유정란 10줄 외 1종</td><td class="num">87,000원</td>
+            <td><span class="st st-wait"><i data-lucide="clock" class="ic" aria-hidden="true"></i>입금대기</span></td>
+            <td>기한 11/11 오후 9:00<span class="urgent"><i data-lucide="alarm-clock" class="ic" aria-hidden="true"></i>기한 임박</span></td><td class="num">—</td>
+          </tr>
+          <tr class="">
+            <td class="mono">261110-0011</td><td>11/10 오전 8:42</td><td>김영희<span class="sub">안성</span></td><td>안성김영희</td>
+            <td>당근 5박스</td><td class="num">45,000원</td>
+            <td><span class="st st-ok"><i data-lucide="circle-check" class="ic" aria-hidden="true"></i>확정</span></td>
+            <td>입금 11/10 오전 8:55</td><td class="num">3</td>
+          </tr>
+          <tr class="">
+            <td class="mono">261110-0007</td><td>11/10 오전 7:15</td><td>박민수<span class="sub">부천</span></td><td>부천박민수</td>
+            <td>유정란 20줄</td><td class="num">120,000원</td>
+            <td><span class="st st-part"><i data-lucide="package-open" class="ic" aria-hidden="true"></i>일부 발송</span></td>
+            <td>입금 11/10 오전 7:40</td><td class="num">2</td>
+          </tr>
+          <tr class="">
+            <td class="mono">261109-0021</td><td>11/09 오후 4:10</td><td>이정숙<span class="sub">안산</span></td><td>안산이정숙</td>
+            <td>당근 2박스 외 1종</td><td class="num">34,000원</td>
+            <td><span class="st st-done"><i data-lucide="truck" class="ic" aria-hidden="true"></i>발송</span></td>
+            <td>입금 11/09 오후 5:02</td><td class="num">1</td>
+          </tr>
+          <tr class="">
+            <td class="mono">261109-0017</td><td>11/09 오후 2:30</td><td>최영호<span class="sub">수원</span></td><td>수원최영호</td>
+            <td>유정란 5줄</td><td class="num">30,000원</td>
+            <td><span class="st st-cancel"><i data-lucide="circle-x" class="ic" aria-hidden="true"></i>취소</span></td>
+            <td>기한 초과 자동 취소</td><td class="num">—</td>
+          </tr></tbody>
+          </table>
+        </div>
+      </section>
+      
+      <aside class="drawer" aria-label="주문 상세 미리보기">
+        <div class="dtop">
+          <button class="btn btn-ghost btn-icon" aria-label="닫기"><i data-lucide="x" class="ic" aria-hidden="true"></i></button>
+          <span class="grow"></span>
+          <button class="btn btn-primary"><i data-lucide="banknote" class="ic" aria-hidden="true"></i>입금 확인</button>
+        </div>
+        <h2 class="dtitle">261110-0012</h2>
+        <div class="dchips"><span class="st st-wait"><i data-lucide="clock" class="ic" aria-hidden="true"></i>입금대기</span><span class="urgent"><i data-lucide="alarm-clock" class="ic" aria-hidden="true"></i>기한 임박</span></div>
+        <dl class="kv">
+          <div><dt>담당자</dt><dd>김철수 · 안산</dd></div>
+          <div><dt>입금자명</dt><dd>안산김철수</dd></div>
+          <div><dt>주문 접수</dt><dd>11월 10일(월) 오전 9:00</dd></div>
+          <div><dt>입금 기한</dt><dd>11월 11일(화) 오후 9:00</dd></div>
+          <div><dt>주문 금액</dt><dd class="strong">87,000원</dd></div>
+        </dl>
+        <h3 class="dsub">상품</h3>
+        <div class="dline"><span>유정란 10줄</span><span>60,000원</span></div>
+        <div class="dline"><span>당근 3박스</span><span>27,000원</span></div>
+        <h3 class="dsub">배송지 3곳</h3>
+        <div class="dline"><span>홍길동 · 개별</span><span>당근 1박스</span></div>
+        <div class="dline"><span>성춘향 · 개별</span><span>당근 1박스</span></div>
+        <div class="dline"><span>안성 모임집 · 모임집</span><span>유정란 10줄, 당근 1박스</span></div>
+      </aside>
+    </div>
+  </section>
+</main>
+<script>lucide.createIcons();</script>
+</body>
+</html>

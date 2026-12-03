@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-014 수령인 등록·수정 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-014 수령인 등록·수정</strong> · v0.4 · 상태: 초안 · 정의서: <a href="SCR-014-수령인등록.md">SCR-014-수령인등록.md</a>
+  <div class="tags">REQ-008, REQ-058 · POL-002, POL-009, POL-011, POL-033, POL-036, POL-037, POL-039, POL-043, POL-051 · /recipients/new, /recipients/:id, /recipients/:id?returnTo=/orders/new · 반응형 담당자 틀(360px 기준) · 하위 화면(아래 탭 없음)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="new" onclick="setState('new')">기본: 새 등록</button>
+  <button data-s="new-ready" onclick="setState('new-ready')">새 등록: 입력 완료</button>
+  <button data-s="addr-sheet" onclick="setState('addr-sheet')">주소 검색 시트</button>
+  <button data-s="addr-none" onclick="setState('addr-none')">주소 검색: 결과 없음</button>
+  <button data-s="edit" onclick="setState('edit')">기본: 수정</button>
+  <button data-s="edit-order" onclick="setState('edit-order')">기본: 주문서에서 수정</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="saving" onclick="setState('saving')">저장 중</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(해당 없음)</button>
+  <button data-s="err-required" onclick="setState('err-required')">에러: 필수 항목</button>
+  <button data-s="err-contact" onclick="setState('err-contact')">에러: 연락처 형식</button>
+  <button data-s="err-dup" onclick="setState('err-dup')">에러: 중복</button>
+  <button data-s="err-limit" onclick="setState('err-limit')">에러: 한도</button>
+  <button data-s="err-net" onclick="setState('err-net')">에러: 네트워크</button>
+  <button data-s="err-forbidden" onclick="setState('err-forbidden')">에러: 권한 없음</button>
+  <button data-s="err-order-contact" onclick="setState('err-order-contact')">에러: 주문서에서 수정 중 형식 오류</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 상단 바 -->
+  <div class="mbar"><span class="n abs">1</span><span class="back" data-state="new new-ready addr-sheet addr-none edit loading saving empty err-required err-contact err-dup err-limit err-net err-forbidden" data-go="SCR-013-주소록.html">←</span><span class="back" data-state="edit-order err-order-contact" data-go="SCR-008-주문서.html">←</span>
+    <span data-state="new new-ready addr-sheet addr-none saving empty err-required err-contact err-dup err-limit err-net"><h1>수령인 추가</h1></span>
+    <span data-state="edit edit-order err-order-contact loading err-forbidden"><h1>수령인 수정</h1></span>
+  </div>
+
+  <div class="mbody">
+    <!-- [2] 안내·오류 영역 -->
+    <div class="wf-box none" data-state="edit edit-order err-order-contact err-dup err-limit err-net"><span class="n abs">2</span>
+      <div class="banner info" data-state="edit edit-order err-order-contact">여기서 고쳐도 이미 제출한 주문의 배송지는 바뀌지 않습니다.<br>배송지를 바꾸려면 관리자에게 문의해 주세요.<span data-state="edit-order err-order-contact"><br>저장하면 작성 중인 주문서의 배송지에도 바로 보입니다. <span class="note" style="display:inline">「제안」</span></span></div>
+      <div class="banner" data-state="err-dup"><span class="wf-text err">같은 이름과 연락처의 수령인이 이미 있습니다.</span></div>
+      <div class="banner" data-state="err-limit"><span class="wf-text err">수령인은 2,000명까지 저장할 수 있습니다. 쓰지 않는 수령인을 지운 뒤 추가해 주세요.</span></div>
+      <div class="banner" data-state="err-net"><span class="wf-text err">잠시 후 다시 시도해 주세요.</span></div>
+    </div>
+
+    <!-- 로딩(수정 모드 조회 중) -->
+    <div data-state="loading">
+      <div class="wf-box"><div class="sk w40"></div><div class="sk w80"></div></div>
+      <div class="wf-box"><div class="sk w40"></div><div class="sk w80"></div></div>
+      <div class="wf-box"><div class="sk w40"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+    </div>
+
+    <!-- 권한 없음 → SCR-006 -->
+    <div class="center" data-state="err-forbidden">
+      <div class="wf-text">접근 권한이 없습니다.</div>
+      <span class="wf-btn sm" style="margin-top:10px" data-go="SCR-006-권한없음.html">SCR-006 권한 없음으로 이동</span>
+    </div>
+
+    <div class="note" data-state="edit-order">SCR-008 배송지 카드 [수정]으로 들어옴(returnTo=/orders/new). [저장] → 주문서로 돌아가 카드에 바뀐 주소가 보인다(<a href="SCR-008-주문서.html#edited">SCR-008</a>). [←]·[취소] → 바꾸지 않고 주문서로.</div>
+    <div class="note" data-state="err-order-contact">검사 실패 시 주문서로 돌아가지 않고 이 화면에 머문다(POL-011). [취소]를 누르면 바꾸지 않고 주문서로 돌아간다.</div>
+    <!-- ===== 입력 폼 ===== -->
+    <div data-state="new new-ready addr-sheet addr-none edit edit-order err-order-contact saving empty err-required err-contact err-dup err-limit err-net">
+      <!-- [4] 이름 -->
+      <div class="fld">
+        <label class="req"><span class="n">4</span>이름 <span class="cnt" data-state="new empty addr-sheet addr-none err-required">0/20</span><span class="cnt" data-state="new-ready saving err-contact err-dup err-limit err-net">5/20</span><span class="cnt" data-state="edit edit-order err-order-contact">5/20</span></label>
+        <div data-state="new empty addr-sheet addr-none"><span class="wf-input full">이름</span></div>
+        <div data-state="err-required"><span class="wf-input full err">이름</span><div class="wf-text err">이름을 입력해 주세요.</div></div>
+        <div data-state="new-ready saving err-contact err-dup err-limit err-net"><span class="wf-input full val">수령인 C</span></div>
+        <div data-state="edit edit-order err-order-contact"><span class="wf-input full val">수령인 A</span></div>
+        <div class="note">모임집이면 라벨 「모임집 이름」, 자리표시 「예: 안성 모임집」</div>
+      </div>
+
+      <!-- [3] 유형 -->
+      <div class="fld">
+        <label class="req"><span class="n">3</span>유형</label>
+        <div class="row"><span class="wf-text"><span class="radio on"></span>개별</span><span class="wf-text" style="margin-left:16px"><span class="radio"></span>모임집</span></div>
+      </div>
+
+      <!-- [5] 연락처 -->
+      <div class="fld">
+        <label class="req"><span class="n">5</span>연락처</label>
+        <div data-state="new empty addr-sheet addr-none"><span class="wf-input full">010-0000-0000</span></div>
+        <div data-state="new-ready saving err-required err-dup err-limit err-net edit edit-order"><span class="wf-input full val">010-1234-5678</span></div>
+        <div data-state="err-contact err-order-contact"><span class="wf-input full val err">010-123</span><div class="wf-text err">연락처를 확인해 주세요. 0으로 시작하는 9~11자리 숫자입니다.</div></div>
+        <div class="note" data-state="edit edit-order err-order-contact">수정 화면은 원문을 보인다 (POL-037)</div>
+      </div>
+
+      <!-- [6] 주소 -->
+      <div class="fld">
+        <label class="req"><span class="n">6</span>주소</label>
+        <div data-state="new empty addr-sheet addr-none">
+          <div class="row"><span class="wf-input grow">우편번호</span><span class="wf-btn sm" data-go="#addr-sheet">주소 검색</span></div>
+          <span class="wf-input full" style="margin-top:6px">주소 검색 결과가 들어갑니다</span>
+        </div>
+        <div data-state="err-required">
+          <div class="row"><span class="wf-input grow err">우편번호</span><span class="wf-btn sm" data-go="#addr-sheet">주소 검색</span></div>
+          <span class="wf-input full err" style="margin-top:6px">주소 검색 결과가 들어갑니다</span>
+          <div class="wf-text err">주소를 입력해 주세요.</div>
+        </div>
+        <div data-state="new-ready saving err-contact err-dup err-limit err-net edit edit-order err-order-contact">
+          <div class="row"><span class="wf-input grow val" style="background:#f4f4f4">○○○○○</span><span class="wf-btn sm" data-go="#addr-sheet">주소 검색</span></div>
+          <span class="wf-input full val" style="margin-top:6px;background:#f4f4f4">경기 안성시 ○○읍 ○○로 00</span>
+        </div>
+        <div class="note">읽기 전용. [주소 검색] 결과로만 채운다 (POL-009)</div>
+      </div>
+
+      <!-- [7] 상세주소 -->
+      <div class="fld">
+        <label><span class="n">7</span>상세주소 <span class="cnt" data-state="new empty addr-sheet addr-none err-required">0/100</span><span class="cnt" data-state="new-ready saving err-contact err-dup err-limit err-net edit edit-order err-order-contact">4/100</span></label>
+        <div data-state="new empty addr-sheet addr-none err-required"><span class="wf-input full">동·호수 등</span></div>
+        <div data-state="new-ready saving err-contact err-dup err-limit err-net edit edit-order err-order-contact"><span class="wf-input full val">101동</span></div>
+      </div>
+
+      <!-- [8] 구역 -->
+      <div class="fld">
+        <label class="req"><span class="n">8</span>구역</label>
+        <span class="wf-input full val wf-sel">안성3구역</span>
+        <div class="note">값 = 내 그룹과 지역이 같은 그룹 목록. 새 등록 기본값 = 자기 그룹 (POL-009)</div>
+      </div>
+
+      <!-- [9] 구분 메모 -->
+      <div class="fld">
+        <label><span class="n">9</span>구분 메모 <span class="cnt" data-state="new new-ready empty addr-sheet addr-none saving err-required err-contact err-dup err-limit err-net">0/30</span><span class="cnt" data-state="edit edit-order err-order-contact">3/30</span></label>
+        <div data-state="new new-ready empty addr-sheet addr-none saving err-required err-contact err-dup err-limit err-net"><span class="wf-input full">동명이인 구분용 (예: 고잔동)</span></div>
+        <div data-state="edit edit-order err-order-contact"><span class="wf-input full val">고잔동</span></div>
+      </div>
+
+      <!-- [10] 동의 체크 (새 등록만) -->
+      <div class="wf-box" data-state="new new-ready empty addr-sheet addr-none saving err-required err-contact err-dup err-limit err-net"><span class="n abs">10</span>
+        <div class="row top" style="flex-wrap:nowrap">
+          <span data-state="new empty addr-sheet addr-none"><span class="check"></span></span>
+          <span data-state="new-ready saving err-required err-contact err-dup err-limit err-net"><span class="check on"></span></span>
+          <span class="wf-text">(필수) 이 수령인에게 배송을 위해 이름·주소·연락처를 와일드오차드에 제공하는 데 동의를 받았습니다.</span>
+        </div>
+      </div>
+
+      <!-- [13] 하단 사업자 정보 (POL-043) -->
+      <div class="wf-box none" style="margin-top:16px" data-state="new new-ready empty addr-sheet addr-none saving err-required err-contact err-dup err-limit err-net edit edit-order err-order-contact"><span class="n abs">13</span>
+        <div class="note">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주-0000호 · 제주특별자치도 ○○ · 고객센터 064-000-0000</div>
+        <div class="note"><a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- [11] 저장 버튼 (.mfoot 은 바깥 div 에 data-state) -->
+  <div data-state="new empty addr-sheet addr-none loading">
+    <div class="mfoot"><span class="n abs">11</span><span class="wf-btn dis block">저장</span></div>
+  </div>
+  <div data-state="new-ready err-required err-contact err-dup err-limit err-net">
+    <div class="mfoot"><span class="n abs">11</span><span class="wf-btn primary block" data-go="SCR-013-주소록.html#toast-saved">저장</span></div>
+  </div>
+  <div data-state="edit">
+    <div class="mfoot"><span class="n abs">11</span><span class="wf-btn primary block" data-go="SCR-013-주소록.html#toast-saved">저장</span></div>
+  </div>
+  <!-- 주문서에서 수정 (returnTo=/orders/new, POL-011·D-69): [14] 취소 + [11] 저장 -->
+  <div data-state="edit-order err-order-contact">
+    <div class="mfoot"><span class="n abs">14</span><span class="wf-btn" style="flex:1" data-go="SCR-008-주문서.html">취소</span><span class="n">11</span><span class="wf-btn primary" style="flex:2" data-go="SCR-008-주문서.html#edited">저장</span></div>
+  </div>
+  <div data-state="saving">
+    <div class="mfoot"><span class="n abs">11</span><span class="wf-btn dis block">저장 중…</span></div>
+  </div>
+
+  <!-- [12] 주소 검색 시트 -->
+  <div class="sheet-bg" data-state="addr-sheet addr-none"></div>
+  <div class="sheet" data-state="addr-sheet addr-none"><span class="n abs">12</span>
+    <h2>주소 검색</h2>
+    <div class="row">
+      <span class="grow" data-state="addr-sheet"><span class="wf-input full val">○○로 00</span></span>
+      <span class="grow" data-state="addr-none"><span class="wf-input full val">○○로 9999</span></span>
+      <span class="wf-btn sm">검색</span>
+    </div>
+    <div data-state="addr-sheet" style="margin-top:10px">
+      <div class="mcard" data-go="#new-ready"><div class="ttl" style="font-size:15px">○○○○○</div><div class="wf-text">경기 안성시 ○○읍 ○○로 00</div><div class="sub">지번: 경기 안성시 ○○읍 ○○리 000-0</div></div>
+      <div class="mcard" data-go="#new-ready"><div class="ttl" style="font-size:15px">○○○○○</div><div class="wf-text">경기 안성시 ○○읍 ○○로 00-1</div><div class="sub">지번: 경기 안성시 ○○읍 ○○리 000-1</div></div>
+    </div>
+    <div class="center" data-state="addr-none" style="padding:24px 12px">검색 결과가 없습니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#new">닫기</span></div>
+  </div>
+</div>
+<!-- ===================== 데스크톱 틀 (768px 이상, D-72) ===================== -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」(가운데 560px 1단 폼, 아래 고정 버튼)과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <div class="dbar">
+    <span class="logo">와일드오차드</span>
+    <nav class="dnav">
+      <a data-go="SCR-008-주문서.html"><span class="ic"></span>주문하기</a>
+      <a data-go="SCR-007-상품목록.html"><span class="ic"></span>상품 보기</a>
+      <a data-go="SCR-011-내주문.html"><span class="ic"></span>내 주문</a>
+      <a class="on" data-go="SCR-013-주소록.html"><span class="ic"></span>주소록</a>
+      <a data-go="SCR-016-내정보.html"><span class="ic"></span>내 정보</a>
+
+    </nav>
+    <span class="who">안성3구역 · 김철수 님</span><span class="dlogout" role="button" data-go="SCR-001-로그인.html">로그아웃</span>
+  </div>
+  <div class="dbody" data-state="new edit edit-order err-order-contact addr-sheet">
+    <div class="dnarrow">
+      <div class="dhead"><span class="n">1</span>
+        <a class="back" data-state="new edit addr-sheet" data-go="SCR-013-주소록.html?vp=d">‹ 주소록</a>
+        <a class="back" data-state="edit-order err-order-contact" data-go="SCR-008-주문서.html?vp=d">‹ 주문서</a>
+        <h1 data-state="new addr-sheet">수령인 추가</h1><h1 data-state="edit edit-order err-order-contact">수령인 수정</h1>
+      </div>
+      <div class="banner info" style="position:relative" data-state="edit edit-order err-order-contact"><span class="n abs">2</span>여기서 고쳐도 이미 제출한 주문의 배송지는 바뀌지 않습니다.<br>배송지를 바꾸려면 관리자에게 문의해 주세요.<span data-state="edit-order err-order-contact"><br>저장하면 작성 중인 주문서의 배송지에도 바로 보입니다.</span></div>
+      <table class="form rcp-form">
+        <colgroup><col style="width:140px"><col></colgroup>
+        <tr><th><span class="n">4</span><span class="req">이름</span></th><td><span class="wf-input full" data-state="new addr-sheet">이름</span><span class="wf-input full val" data-state="edit edit-order err-order-contact">수령인 A</span><div class="cntrow"><span class="cnt" data-state="new addr-sheet">0/20</span><span class="cnt" data-state="edit edit-order err-order-contact">5/20</span></div></td></tr>
+        <tr><th><span class="n">3</span><span class="req">유형</span></th><td><div class="row"><span class="radio on"></span><span class="wf-text">개별</span><span class="radio" style="margin-left:14px"></span><span class="wf-text">모임집</span></div></td></tr>
+        <tr><th><span class="n">5</span><span class="req">연락처</span></th><td><span class="wf-input full" data-state="new addr-sheet">010-0000-0000</span><span class="wf-input full val" data-state="edit edit-order">010-1234-5678</span>
+        <span class="wf-input full val err" data-state="err-order-contact">010-123</span><div class="cntrow"><div class="wf-text err" data-state="err-order-contact">연락처를 확인해 주세요. 0으로 시작하는 9~11자리 숫자입니다.</div></div></td></tr>
+        <tr><th><span class="n">6</span><span class="req">주소</span></th><td><div class="row"><span class="wf-input grow" data-state="new addr-sheet">우편번호</span><span class="wf-input grow val" style="background:#f4f4f4" data-state="edit edit-order err-order-contact">○○○○○</span><span class="wf-btn sm" data-go="#addr-sheet">주소 검색</span></div>
+        <span class="wf-input full" style="margin-top:6px" data-state="new addr-sheet">주소 검색 결과가 들어갑니다</span><span class="wf-input full val" style="margin-top:6px;background:#f4f4f4" data-state="edit edit-order err-order-contact">경기 안성시 ○○읍 ○○로 00</span></td></tr>
+        <tr><th><span class="n">7</span>상세주소</th><td><span class="wf-input full" data-state="new addr-sheet">동·호수 등</span><span class="wf-input full val" data-state="edit edit-order err-order-contact">101동</span><div class="cntrow"><span class="cnt" data-state="new addr-sheet">0/100</span><span class="cnt" data-state="edit edit-order err-order-contact">4/100</span></div></td></tr>
+        <tr><th><span class="n">8</span><span class="req">구역</span></th><td><span class="wf-input full val wf-sel">안성3구역</span></td></tr>
+        <tr><th><span class="n">9</span>구분 메모</th><td><span class="wf-input full" data-state="new addr-sheet">동명이인 구분용 (예: 고잔동)</span><span class="wf-input full val" data-state="edit edit-order err-order-contact">고잔동</span><div class="cntrow"><span class="cnt" data-state="new addr-sheet">0/30</span><span class="cnt" data-state="edit edit-order err-order-contact">3/30</span></div></td></tr>
+      </table>
+      <div class="wf-box" style="margin-top:20px" data-state="new addr-sheet"><span class="n abs">10</span><div class="row top" style="flex-wrap:nowrap"><span class="check"></span><span class="wf-text">(필수) 이 수령인에게 배송을 위해 이름·주소·연락처를 와일드오차드에 제공하는 데 동의를 받았습니다.</span></div></div>
+      <!-- [11] (+[14]) 저장 버튼: 폼 아래 가운데 큰 버튼(관리자 입력 화면과 같음) -->
+      <div class="actions" style="position:relative;margin-top:24px" data-state="new edit edit-order err-order-contact addr-sheet"><span class="n abs">11</span>
+        <span class="wf-btn dis" data-state="new addr-sheet">저장</span>
+    <span class="wf-btn primary" data-state="edit" data-go="SCR-013-주소록.html?vp=d">저장</span>
+    <span class="n" data-state="edit-order err-order-contact">14</span><span class="wf-btn" data-state="edit-order err-order-contact" data-go="SCR-008-주문서.html?vp=d">취소</span>
+    <span class="wf-btn primary" data-state="edit-order err-order-contact" data-go="SCR-008-주문서.html?vp=d#edited">저장</span>
+      </div>
+    </div>
+    <div class="wf-box none" style="margin-top:32px;border-top:1px solid #ddd;padding-top:10px"><span class="n">13</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000 · <a data-go="SCR-030-약관정책.html#terms">이용약관</a> · <a data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a data-go="SCR-030-약관정책.html#refund">배송·환불 정책</a></div>
+    </div>
+  </div>
+  <!-- [12] 주소 검색: 가운데 확인 창(520px) -->
+  <div data-state="addr-sheet"><div class="dim-bg"></div>
+    <div class="modal"><span class="n abs">12</span>
+      <h2>주소 검색</h2>
+      <div class="row"><span class="wf-input grow val">○○로 00</span><span class="wf-btn sm">검색</span></div>
+      <div class="mcard" style="margin-top:10px" data-go="#new"><div class="ttl" style="font-size:15px">○○○○○</div><div class="wf-text">경기 안성시 ○○읍 ○○로 00</div><div class="sub">지번: 경기 안성시 ○○읍 ○○리 000-0</div></div>
+      <div class="foot"><span class="wf-btn" data-go="#new">닫기</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

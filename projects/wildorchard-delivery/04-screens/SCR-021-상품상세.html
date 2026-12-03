@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-021 상품 상세·등록 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .thumb { display:inline-block; margin-right:10px; text-align:center; vertical-align:top; }
+  .thumb .ph { width:80px; height:80px; margin:0; padding:0; background:#e9e2d2; }
+  .vrow { display:flex; align-items:center; gap:8px; margin:4px 0; }
+  .vrow .yt { width:96px; height:54px; background:#2b2b2b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; border-radius:4px; }
+  table.notice td.k { width:300px; color:#555; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-021 상품 상세·등록</strong> · v0.5 · 상태: 초안 · 정의서: <a href="SCR-021-상품상세.md">SCR-021-상품상세.md</a>
+  <div class="tags">REQ-011, REQ-012, REQ-035, REQ-036, REQ-039, REQ-054 · POL-012, POL-013, POL-014, POL-033, POL-034, POL-043, POL-044, POL-045, POL-048, POL-059, POL-063 · /admin/products/new, /admin/products/:id · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본: 판매 중인 상품</button>
+  <button data-s="new" onclick="setState('new')">기본: 새 상품 등록</button>
+  <button data-s="no-photo" onclick="setState('no-photo')">기본: 사진·고시 빠진 상품</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(판매 없음)</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="err-range" onclick="setState('err-range')">에러: 입력값 범위</button>
+  <button data-s="err-dup" onclick="setState('err-dup')">에러: 상품명 중복</button>
+  <button data-s="err-weight" onclick="setState('err-weight')">에러: 포장 중량</button>
+  <button data-s="err-unit" onclick="setState('err-unit')">에러: 판매 단위 잠김</button>
+  <button data-s="err-photo-format" onclick="setState('err-photo-format')">에러: 사진 형식·크기</button>
+  <button data-s="err-photo-limit" onclick="setState('err-photo-limit')">에러: 사진 10장 초과</button>
+  <button data-s="err-photo-last" onclick="setState('err-photo-last')">에러: 마지막 사진 지우기</button>
+  <button data-s="err-video-url" onclick="setState('err-video-url')">에러: 영상 주소 형식</button>
+  <button data-s="err-video-limit" onclick="setState('err-video-limit')">에러: 영상 3개 초과</button>
+  <button data-s="err-video-dup" onclick="setState('err-video-dup')">에러: 같은 영상</button>
+  <button data-s="err-notice-on-sale" onclick="setState('err-notice-on-sale')">에러: 판매 중 고시 비우기</button>
+  <button data-s="err-notice-long" onclick="setState('err-notice-long')">에러: 고시 항목 길이</button>
+  <button data-s="del-confirm" onclick="setState('del-confirm')">창: 상품 삭제 확인</button>
+  <button data-s="notice-confirm" onclick="setState('notice-confirm')">창: 고시 유형 변경</button>
+  <button data-s="err-del" onclick="setState('err-del')">에러: 판매 기록 있는 상품 삭제</button>
+  <button data-s="saved" onclick="setState('saved')">저장 완료</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-019-결제환불현황.html">결제·환불 현황</a>
+    <a class="on" href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 · [18] 미리보기 · [3] 삭제 -->
+    <div class="pagehead"><span class="n abs">2</span>
+      <span class="wf-btn sm" data-go="SCR-020-상품관리.html">← 상품 목록</span>
+      <span data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm loading err-load err-weight"><h1 style="display:inline">유정란</h1> <span data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight"><span class="st ok">판매중</span> <span class="st">품절</span></span></span>
+      <span data-state="no-photo"><h1 style="display:inline">당근</h1> <span class="st">준비</span></span>
+      <span data-state="empty del-confirm err-del"><h1 style="display:inline">녹차 가루</h1></span>
+      <span data-state="new"><h1 style="display:inline">새 상품</h1></span>
+      <span class="spacer"></span>
+      <span data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm no-photo err-weight" style="position:relative"><span class="n">18</span><a class="wf-btn" href="SCR-031-상품상세.html" target="_blank" rel="noopener noreferrer">담당자 화면 미리보기</a></span>
+      <span data-state="empty del-confirm err-del" style="position:relative"><span class="n">3</span><span class="wf-btn danger" data-go="#del-confirm">삭제</span></span>
+    </div>
+
+    <!-- 동작 실패 배너 -->
+    <div class="banner" data-state="err-unit"><span class="wf-text err">판매를 연 적이 있는 상품은 판매 단위를 바꿀 수 없습니다. 새 상품으로 등록해 주세요.</span></div>
+    <div class="banner" data-state="err-del"><span class="wf-text err">판매 기록이 있는 상품은 지울 수 없습니다.</span></div>
+    <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><div style="margin-top:10px"><span class="wf-btn" data-go="#default">다시 시도</span> <span class="wf-btn" data-go="SCR-020-상품관리.html">← 상품 목록</span></div></div>
+    <div class="wf-box" data-state="loading"><div class="sk"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div></div>
+
+    <!-- [4]~[8], [13]~[16] 상품 폼 -->
+    <div class="wf-box solid" data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm no-photo empty del-confirm err-del new err-weight">
+      <b>상품 정보</b>
+      <!-- [13] 카테고리 -->
+      <div class="fld"><label class="req"><span class="n">13</span>카테고리</label>
+        <div data-state="default err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight"><span class="wf-input val">계란 ▾</span></div>
+        <div data-state="err-range"><span class="wf-input err">선택 ▾</span><div class="wf-text err">카테고리를 확인해 주세요. 목록에서 하나를 골라 주세요.</div></div>
+        <div data-state="no-photo"><span class="wf-input val">채소 ▾</span></div>
+        <div data-state="empty del-confirm err-del"><span class="wf-input val">채소 ▾</span></div>
+        <div data-state="new"><span class="wf-input">선택 ▾</span> <span class="wf-text sm">육우 · 흑돼지 · 계란 · 채소 · 우유 (운영 설정 순서)</span></div>
+      </div>
+      <!-- [4] 상품명 -->
+      <div class="fld"><label class="req"><span class="n">4</span>상품명 <span class="cnt" data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm no-photo empty del-confirm err-del err-weight">3/40</span><span class="cnt" data-state="new">0/40</span></label>
+        <div data-state="default err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight"><span class="wf-input full val">유정란</span></div>
+        <div data-state="err-dup"><div class="wf-text err">같은 이름의 상품이 있습니다.</div></div>
+        <div data-state="err-range"><span class="wf-input full err">상품명</span><div class="wf-text err">상품명을 확인해 주세요. 1자~40자입니다.</div></div>
+        <div data-state="no-photo"><span class="wf-input full val">당근</span></div>
+        <div data-state="empty del-confirm err-del"><span class="wf-input full val">녹차 가루</span></div>
+        <div data-state="new"><span class="wf-input full">상품명</span></div>
+      </div>
+      <!-- [5] 판매 단위 -->
+      <div class="fld"><label class="req"><span class="n">5</span>판매 단위</label>
+        <div data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight"><span class="wf-input val" style="background:#eee">줄</span> (잠김)<div class="wf-text sm">판매를 연 적이 있는 상품은 판매 단위를 바꿀 수 없습니다. 새 상품으로 등록해 주세요.</div></div>
+        <div data-state="no-photo"><span class="wf-input val">박스</span></div>
+        <div data-state="empty del-confirm err-del"><span class="wf-input val">봉</span></div>
+        <div data-state="new"><span class="wf-input">예: 줄·박스·팩·kg</span></div>
+      </div>
+      <!-- [19] 포장 중량 -->
+      <div class="fld"><label><span class="n">19</span>포장 중량(g) <span class="wf-text sm">· 포장 방식 「무게」 카테고리(육우·흑돼지)는 필수</span></label>
+        <div data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm"><span class="wf-input val">1,800</span> g <span class="wf-text sm">(계란 = 포장 방식 「묶음」 — 선택)</span></div>
+        <div data-state="err-weight"><span class="wf-input val err">0</span> g<div class="wf-text err">포장 중량을 확인해 주세요. 1g~10,000g 사이 정수입니다.</div></div>
+        <div data-state="no-photo empty del-confirm err-del"><span class="wf-input">(선택)</span> g</div>
+        <div data-state="new"><span class="wf-input">예: 500</span> g</div>
+        <div class="wf-text sm">판매 단위 1개의 무게입니다. 박스 구성과 고기 배송비 계산에 씁니다. 판매 중에도 고칠 수 있고, 고친 값은 그 뒤 제출되는 주문부터 씁니다.</div>
+      </div>
+      <!-- [14] 한 줄 소개 -->
+      <div class="fld"><label><span class="n">14</span>한 줄 소개 <span class="cnt" data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight">13/60</span><span class="cnt" data-state="no-photo empty del-confirm err-del new">0/60</span></label>
+        <div data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight"><span class="wf-input full val">무항생제 유정란 30구</span></div>
+        <div data-state="no-photo empty del-confirm err-del new"><span class="wf-input full">한 줄 소개 (선택)</span></div>
+      </div>
+      <!-- [6] 상세 설명 -->
+      <div class="fld"><label><span class="n">6</span>상세 설명 <span class="cnt" data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight">412/3,000</span><span class="cnt" data-state="no-photo empty del-confirm err-del new">0/3,000</span></label>
+        <div data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight"><span class="wf-input area val">제주 초지에서 놓아 기른 닭이 낳은 유정란입니다.<br>항생제를 쓰지 않고 … (줄바꿈 그대로)</span></div>
+        <div data-state="no-photo empty del-confirm err-del new"><span class="wf-input area">상세 설명 (선택)</span></div>
+        <div class="wf-text sm">(줄바꿈만 그대로 보이고 서식은 쓰지 않습니다)</div>
+      </div>
+      <!-- [7] 사진 -->
+      <div class="fld"><label><span class="n">7</span>
+        <span data-state="default err-range err-dup err-unit err-photo-format err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight">사진 (2/10장, 첫 장이 대표 사진)</span>
+        <span data-state="err-photo-limit">사진 (10/10장, 첫 장이 대표 사진)</span>
+        <span data-state="no-photo">사진 (0/10장, 첫 장이 대표 사진)</span>
+        <span data-state="empty del-confirm err-del">사진 (1/10장, 첫 장이 대표 사진)</span>
+        <span data-state="new">사진</span></label>
+        <div data-state="default err-range err-dup err-unit err-photo-format err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight"><div class="thumb"><div class="wf-box ph"></div><div class="chip" style="margin:2px 0">대표</div><span class="wf-btn sm">←</span><span class="wf-btn sm">→</span> <span class="wf-btn sm link" data-go="#err-photo-last">지우기</span></div><div class="thumb"><div class="wf-box ph"></div><div class="wf-text sm">2</div><span class="wf-btn sm">←</span><span class="wf-btn sm">→</span> <span class="wf-btn sm link" data-go="#err-photo-last">지우기</span></div><span class="wf-btn" data-go="#err-photo-format">사진 올리기</span></div>
+        <div data-state="err-photo-limit"><div class="thumb"><div class="wf-box ph"></div><div class="chip" style="margin:2px 0">대표</div></div><div class="thumb"><div class="wf-box ph"></div><div class="wf-text sm">2</div></div><div class="thumb"><div class="wf-box ph"></div><div class="wf-text sm">3</div></div><div class="thumb"><div class="wf-box ph"></div><div class="wf-text sm">4</div></div><div class="thumb"><div class="wf-box ph"></div><div class="wf-text sm">5</div></div><div class="thumb"><div class="wf-box ph"></div><div class="wf-text sm">6</div></div><div class="thumb"><div class="wf-box ph"></div><div class="wf-text sm">7</div></div><div class="thumb"><div class="wf-box ph"></div><div class="wf-text sm">8</div></div><div class="thumb"><div class="wf-box ph"></div><div class="wf-text sm">9</div></div><div class="thumb"><div class="wf-box ph"></div><div class="wf-text sm">10</div></div><span class="wf-btn dis">사진 올리기</span><div class="wf-text err">사진은 10장까지 올릴 수 있습니다.</div></div>
+        <div data-state="empty del-confirm err-del"><div class="thumb"><div class="wf-box ph"></div><div class="chip" style="margin:2px 0">대표</div><span class="wf-btn sm">←</span><span class="wf-btn sm">→</span> <span class="wf-btn sm link" data-go="#err-photo-last">지우기</span></div><span class="wf-btn">사진 올리기</span></div>
+        <div data-state="no-photo"><div class="wf-text">사진이 없습니다. 사진이 1장 이상 있어야 판매를 열 수 있습니다.</div><span class="wf-btn primary">사진 올리기</span></div>
+        <div data-state="new"><div class="wf-text sm">상품을 등록한 뒤 사진을 올릴 수 있습니다.</div></div>
+        <div class="wf-text err" data-state="err-photo-format">사진은 jpg·png·webp 파일, 장당 5MB까지 올릴 수 있습니다.</div>
+        <div class="wf-text err" data-state="err-photo-last">판매 중인 상품은 사진을 1장 이상 남겨야 합니다.</div>
+        <div class="wf-text sm" data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm no-photo empty del-confirm err-del err-weight">jpg·png·webp, 장당 5MB, 10장까지</div>
+      </div>
+      <!-- [15] 영상 (유튜브 링크) -->
+      <div class="fld"><label><span class="n">15</span>
+        <span data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-dup err-notice-on-sale err-notice-long notice-confirm empty del-confirm err-del err-weight">영상 (1/3개, 유튜브 링크)</span>
+        <span data-state="err-video-limit">영상 (3/3개, 유튜브 링크)</span>
+        <span data-state="no-photo">영상 (0/3개, 유튜브 링크)</span>
+        <span data-state="new">영상</span></label>
+        <div data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-dup err-notice-on-sale err-notice-long notice-confirm empty del-confirm err-del err-weight">
+          <div class="vrow"><span class="yt">▶</span><span class="wf-text">youtu.be/dQw4w9WgXcQ</span><span class="wf-btn sm">↑</span><span class="wf-btn sm">↓</span><span class="wf-btn sm link">지우기</span></div>
+        </div>
+        <div data-state="err-video-limit">
+          <div class="vrow"><span class="yt">▶</span><span class="wf-text">youtu.be/dQw4w9WgXcQ</span><span class="wf-btn sm">↑</span><span class="wf-btn sm">↓</span><span class="wf-btn sm link">지우기</span></div>
+          <div class="vrow"><span class="yt">▶</span><span class="wf-text">youtu.be/aBcDeFgHiJk</span><span class="wf-btn sm">↑</span><span class="wf-btn sm">↓</span><span class="wf-btn sm link">지우기</span></div>
+          <div class="vrow"><span class="yt">▶</span><span class="wf-text">youtu.be/Zyx_9876-Qw</span><span class="wf-btn sm">↑</span><span class="wf-btn sm">↓</span><span class="wf-btn sm link">지우기</span></div>
+        </div>
+        <div data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-notice-on-sale err-notice-long notice-confirm no-photo empty del-confirm err-del err-weight"><span class="wf-input" style="min-width:360px">https://youtu.be/영상ID</span> <span class="wf-btn" data-go="#err-video-url">추가</span></div>
+        <div data-state="err-video-url"><span class="wf-input err" style="min-width:360px">https://vimeo.com/123456</span> <span class="wf-btn">추가</span><div class="wf-text err">유튜브 영상 주소를 확인해 주세요. 예: https://youtu.be/영상ID</div></div>
+        <div data-state="err-video-limit"><span class="wf-input" style="min-width:360px">https://youtu.be/영상ID</span> <span class="wf-btn dis">추가</span><div class="wf-text err">영상은 3개까지 넣을 수 있습니다.</div></div>
+        <div data-state="err-video-dup"><span class="wf-input val" style="min-width:360px">https://www.youtube.com/watch?v=dQw4w9WgXcQ</span> <span class="wf-btn">추가</span><div class="wf-text err">이미 넣은 영상입니다.</div></div>
+        <div data-state="new"><div class="wf-text sm">상품을 등록한 뒤 영상을 넣을 수 있습니다.</div></div>
+        <div class="wf-text sm" data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm no-photo empty del-confirm err-del err-weight">영상은 유튜브에 '일부 공개'로 올린 뒤 주소를 붙여 넣으세요. '비공개' 영상은 재생되지 않습니다.</div>
+      </div>
+      <!-- [16] 상품정보 제공고시 -->
+      <div class="fld"><label><span class="n">16</span>상품정보 제공고시</label>
+        <div data-state="new"><span class="wf-text">유형 ( ) 축산물 ( ) 농수산물</span><div class="wf-text sm">고시 유형을 고르면 항목이 나옵니다.</div></div>
+        <div class="banner" data-state="err-notice-on-sale"><span class="wf-text err">판매 중인 상품은 상품정보 제공고시의 필수 항목을 비울 수 없습니다.</span></div>
+        <!-- 유정란: 축산물 -->
+        <div data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight">
+          <div class="wf-text">유형 (<span data-go="#notice-confirm" style="cursor:pointer">●</span>) 축산물 &nbsp; (<span data-go="#notice-confirm" style="cursor:pointer"> </span>) 농수산물</div>
+          <table class="wf notice">
+            <tr><td class="k">포장 단위별 용량(중량)·수량·크기 *</td><td><span class="wf-input full val">30구(1.8kg 내외)</span></td></tr>
+            <tr><td class="k">생산자 *</td><td><span class="wf-input full val">와일드오차드</span></td></tr>
+            <tr><td class="k">원산지 *</td><td><span class="wf-input full val">제주</span></td></tr>
+            <tr><td class="k">제조연월일(포장일 또는 생산연도) *</td><td><span class="wf-input full val">상세 설명 참조</span></td></tr>
+            <tr><td class="k">소비기한 또는 품질유지기한 *</td><td><span data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-long notice-confirm err-weight"><span class="wf-input full val">포장일로부터 30일</span></span><span data-state="err-notice-on-sale"><span class="wf-input full err">　</span></span></td></tr>
+            <tr><td class="k">보관 방법 또는 취급 방법 *</td><td><span class="wf-input full val">냉장 보관(0~10℃)</span></td></tr>
+            <tr><td class="k">소비자 상담 전화번호 *</td><td><span class="wf-input" style="color:#999">064-000-0000</span> <span class="wf-text sm">(비우면 고객센터 전화)</span></td></tr>
+            <tr><td class="k">상품 구성 *</td><td><span data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale notice-confirm err-weight"><span class="wf-input full val">유정란 30구 1판</span></span><span data-state="err-notice-long"><span class="wf-input full err">유정란 30구 1판, 난좌 … (201자)</span><div class="wf-text err">상품 구성은 200자까지 쓸 수 있습니다.</div></span></td></tr>
+            <tr><td class="k">관련 법상 표시사항</td><td><span class="wf-input full">(선택)</span></td></tr>
+            <tr><td class="k">축산물 이력번호 *</td><td><span class="wf-input full val">해당 없음</span></td></tr>
+            <tr><td class="k">등급</td><td><span class="wf-input full val">1+</span></td></tr>
+          </table>
+        </div>
+        <!-- 당근: 농수산물, 필수 빈칸 -->
+        <div data-state="no-photo">
+          <div class="wf-text">유형 ( ) 축산물 &nbsp; (●) 농수산물</div>
+          <div class="wf-text err">상품정보 제공고시의 필수 항목을 채워 주세요: 생산자, 소비기한 또는 품질유지기한</div>
+          <table class="wf notice">
+            <tr><td class="k">포장 단위별 용량(중량)·수량·크기 *</td><td><span class="wf-input full val">10kg 1박스</span></td></tr>
+            <tr><td class="k">생산자 *</td><td><span class="wf-input full err">　</span></td></tr>
+            <tr><td class="k">원산지 *</td><td><span class="wf-input full val">제주</span></td></tr>
+            <tr><td class="k">제조연월일(포장일 또는 생산연도) *</td><td><span class="wf-input full val">2026년산</span></td></tr>
+            <tr><td class="k">소비기한 또는 품질유지기한 *</td><td><span class="wf-input full err">　</span></td></tr>
+            <tr><td class="k">보관 방법 또는 취급 방법 *</td><td><span class="wf-input full val">서늘한 곳 보관</span></td></tr>
+            <tr><td class="k">소비자 상담 전화번호 *</td><td><span class="wf-input" style="color:#999">064-000-0000</span> <span class="wf-text sm">(비우면 고객센터 전화)</span></td></tr>
+            <tr><td class="k">상품 구성 *</td><td><span class="wf-input full val">당근 10kg</span></td></tr>
+            <tr><td class="k">관련 법상 표시사항</td><td><span class="wf-input full">(선택)</span></td></tr>
+          </table>
+        </div>
+        <!-- 녹차 가루: 유형 미선택 -->
+        <div data-state="empty del-confirm err-del"><span class="wf-text">유형 ( ) 축산물 ( ) 농수산물</span><div class="wf-text sm">고시 유형을 고르면 항목이 나옵니다.</div></div>
+      </div>
+      <!-- [8] 폼 버튼 -->
+      <div class="foot" style="position:relative"><span class="n">8</span>
+        <span class="wf-btn">취소</span>
+        <span data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup notice-confirm no-photo empty del-confirm err-del"><span class="wf-btn primary dis">저장</span></span>
+        <span data-state="err-notice-on-sale err-notice-long err-weight"><span class="wf-btn primary">저장</span></span>
+        <span data-state="new"><span class="wf-btn primary" data-go="#empty">등록</span></span>
+      </div>
+    </div>
+
+    <!-- [9] 판매 목록 -->
+    <div class="wf-box solid" style="padding:8px" data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm no-photo empty del-confirm err-del err-weight"><span class="n abs">9</span>
+      <div class="row"><b class="grow">판매 목록</b><span data-state="empty del-confirm err-del"><span class="wf-btn primary" data-go="SCR-029-판매상세.html#new">새 판매</span></span></div>
+      <table class="wf" data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm err-weight">
+        <tr><th>상태</th><th class="num">단가</th><th class="num">판매 수량</th><th class="num">결제대기 수량</th><th class="num">결제완료 수량</th><th class="num">남은 수량</th><th>판매 마감 일시</th><th>출고 안내</th><th>오픈 일시</th></tr>
+        <tr data-go="SCR-029-판매상세.html"><td><span class="st ok">판매중</span> <span class="st">품절</span></td><td class="num">12,000원</td><td class="num">500</td><td class="num">60</td><td class="num">440</td><td class="num">0</td><td>11월 30일(월) 오후 6:00</td><td>월~화 결제분은 목…</td><td>11월 9일(월) 오전 10:00</td></tr>
+        <tr data-go="SCR-029-판매상세.html#closed"><td><span class="st cancel" style="text-decoration:none">마감</span></td><td class="num">11,000원</td><td class="num">400</td><td class="num">0</td><td class="num">400</td><td class="num">0</td><td>—</td><td>—</td><td>11월 2일(월) 오전 10:00</td></tr>
+      </table>
+      <table class="wf" data-state="no-photo">
+        <tr><th>상태</th><th class="num">단가</th><th class="num">판매 수량</th><th class="num">결제대기 수량</th><th class="num">결제완료 수량</th><th class="num">남은 수량</th><th>판매 마감 일시</th><th>출고 안내</th><th>오픈 일시</th></tr>
+        <tr data-go="SCR-029-판매상세.html#err-open"><td><span class="st">준비</span></td><td class="num">25,000원</td><td class="num">300</td><td class="num">0</td><td class="num">0</td><td class="num">300</td><td>—</td><td>—</td><td>—</td></tr>
+      </table>
+      <div class="center" data-state="empty del-confirm err-del"><div class="ic"></div>아직 판매가 없습니다. [새 판매]로 판매를 만들어 주세요.</div>
+      <div class="wf-text sm" data-state="default err-range err-dup err-unit err-photo-format err-photo-limit err-photo-last saved err-video-url err-video-limit err-video-dup err-notice-on-sale err-notice-long notice-confirm no-photo err-weight">행을 누르면 SCR-029 판매 상세 · 준비·판매중 판매가 있으면 [새 판매]가 보이지 않는다 (POL-013 상품당 1개)</div>
+    </div>
+
+    <!-- [12] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">12</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+
+  <div class="dim-bg" data-state="del-confirm notice-confirm"></div>
+  <!-- [10] 상품 삭제 확인 창 -->
+  <div class="modal" data-state="del-confirm"><span class="n abs">10</span>
+    <h2>상품 삭제</h2>
+    <div class="wf-text">녹차 가루를 지울까요? 지운 상품은 되돌릴 수 없습니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#empty">취소</span><span class="wf-btn danger" data-go="SCR-020-상품관리.html">삭제</span></div>
+  </div>
+  <!-- [17] 고시 유형 변경 확인 창 -->
+  <div class="modal" data-state="notice-confirm"><span class="n abs">17</span>
+    <h2>고시 유형 변경</h2>
+    <div class="wf-text">고시 유형을 바꾸면 축산물 이력번호, 등급 입력값이 지워집니다. 바꿀까요?</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="#default">바꾸기</span></div>
+  </div>
+
+  <!-- [11] 토스트 -->
+  <div class="toast" data-state="saved"><span class="n abs">11</span>저장되었습니다</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-003 승인 대기 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-003 승인 대기</strong> · v0.1 · 상태: 초안 · 정의서: <a href="SCR-003-승인대기.md">SCR-003-승인대기.md</a>
+  <div class="tags">REQ-001, REQ-003, REQ-004 · POL-001, POL-007, POL-008, POL-034 · /pending · 모바일 틀(360px), 아래 탭 없음</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태: 관리자 연락처 미설정</button>
+  <button data-s="err-session" onclick="setState('err-session')">에러: 세션 끊김</button>
+  <button data-s="err-net" onclick="setState('err-net')">에러: 네트워크</button>
+  <button data-s="approved" onclick="setState('approved')">결과: 승인됨</button>
+</div>
+
+<div class="mob">
+  <!-- [1] 모바일 상단 바 (공통) -->
+  <div class="mbar"><span class="n abs">1</span><h1>승인 대기</h1></div>
+
+  <div class="mbody" style="padding-top:36px">
+    <!-- [2] 승인 대기 안내 -->
+    <div class="wf-box solid center" style="padding:24px 14px">
+      <span class="n abs">2</span>
+      <div class="ic"></div>
+      <div class="wf-text" style="color:#222">가입 신청이 접수되었습니다. 관리자가 확인하면 이용할 수 있습니다.</div>
+      <div class="wf-text" style="color:#222;margin-top:6px" data-state="default loading err-session err-net approved">문의: 010-0000-0000</div>
+      <div class="note" style="margin-top:8px" data-state="empty">관리자 연락처가 비면 「문의:」 줄을 뺀다 — 정책 없음, 확인 필요</div>
+    </div>
+
+    <div class="wf-text err" style="margin-bottom:8px" data-state="err-net">잠시 후 다시 시도해 주세요.</div>
+
+    <!-- [3] 다시 확인 버튼 -->
+    <div class="wf-box none" style="margin:18px 0 12px">
+      <span class="n">3</span>
+      <span class="wf-btn block" style="margin-top:6px" data-state="default empty err-net" data-go="#approved">승인되었는지 다시 확인</span>
+      <span class="wf-btn dis block" style="margin-top:6px" data-state="loading">확인 중…</span>
+      <span class="wf-btn dis block" style="margin-top:6px" data-state="err-session approved">승인되었는지 다시 확인</span>
+    </div>
+
+    <!-- [4] 로그아웃 버튼 -->
+    <div class="wf-box none">
+      <span class="n">4</span>
+      <span class="wf-btn block" style="margin-top:6px" data-state="default empty err-net" data-go="SCR-001-로그인.html">로그아웃</span>
+      <span class="wf-btn dis block" style="margin-top:6px" data-state="loading err-session approved">로그아웃</span>
+    </div>
+
+    <div class="note" style="margin-top:14px" data-state="err-session">401 → 「로그인 시간이 지났습니다. 다시 로그인해 주세요.」 후 <a href="SCR-001-로그인.html#err-expired">SCR-001</a>. 거절 계정은 다시 로그인할 때 「가입이 승인되지 않았습니다. 관리자에게 문의해 주세요.」</div>
+    <div class="note" style="margin-top:14px" data-state="approved">역할별 첫 화면으로 이동 → 담당자 <a href="SCR-007-상품목록.html">SCR-007</a> · 관리자 <a href="SCR-017-주문현황.html">SCR-017</a> · 물류 <a href="SCR-026-출고목록.html">SCR-026</a></div>
+  </div>
+</div>
+</body>
+</html>

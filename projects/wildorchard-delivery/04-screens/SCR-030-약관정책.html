@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-030 약관·정책 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .policy-body { font-size:16px; line-height:1.7; color:#222; white-space:pre-line; }
+</style>
+</head>
+<body data-init="terms">
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-030 약관·정책</strong> · v0.2 · 상태: 초안 · 정의서: <a href="SCR-030-약관정책.md">SCR-030-약관정책.md</a>
+  <div class="tags">REQ-001, REQ-034, NFR-001, NFR-002 · POL-001, POL-034, POL-036, POL-043 · /policies?tab=terms|privacy|refund · 반응형 담당자 틀 — 모바일 360px / 데스크톱 1280px(D-72, 상단 바 사이트 이름만, 읽기 폭 800px), 공개 경로, 아래 탭 없음 — 목업은 탭을 #terms·#privacy·#refund 상태로 그린다</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="terms" onclick="setState('terms')">기본: 이용약관</button>
+  <button data-s="privacy" onclick="setState('privacy')">기본: 개인정보처리방침</button>
+  <button data-s="refund" onclick="setState('refund')">기본: 배송·환불 정책</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 상단 바 -->
+  <div class="mbar"><span class="n abs">1</span><span class="back" data-go="SCR-001-로그인.html">←</span><h1>약관·정책</h1></div>
+
+  <div class="mbody">
+    <!-- [2] 탭 -->
+    <div style="position:relative">
+      <span class="n abs">2</span>
+      <div class="tabs" data-state="terms loading empty err-load"><div class="on" data-go="#terms">이용약관</div><div data-go="#privacy">개인정보처리방침</div><div data-go="#refund">배송·환불 정책</div></div>
+      <div class="tabs" data-state="privacy"><div data-go="#terms">이용약관</div><div class="on" data-go="#privacy">개인정보처리방침</div><div data-go="#refund">배송·환불 정책</div></div>
+      <div class="tabs" data-state="refund"><div data-go="#terms">이용약관</div><div data-go="#privacy">개인정보처리방침</div><div class="on" data-go="#refund">배송·환불 정책</div></div>
+    </div>
+
+    <!-- [3] 본문 -->
+    <div class="wf-box" style="margin-top:12px">
+      <span class="n abs">3</span>
+      <div class="policy-body" data-state="terms">제1조(목적)
+이 약관은 와일드오차드(이하 "회사")가 운영하는 배송 관리 서비스의 이용 조건과 절차를 정합니다.
+
+제2조(정의)
+…
+
+(운영 설정의 이용약관 본문을 줄바꿈만 살려 글자 그대로 보여 준다 — 예시 문장)</div>
+      <div class="policy-body" data-state="privacy">1. 수집하는 개인정보 항목
+- 담당자: 이름, 휴대폰번호, 소속 그룹
+- 수령인: 이름, 주소, 연락처
+
+2. 수집·이용 목적
+…
+
+(운영 설정의 개인정보처리방침 본문 — 예시 문장)</div>
+      <div class="policy-body" data-state="refund">1. 배송
+…
+
+2. 취소·환불
+- 카드 결제: …
+- 가상계좌 결제: …
+
+(운영 설정의 배송·환불 정책 본문 — 예시 문장)</div>
+      <div data-state="loading"><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w40"></div></div>
+      <div class="center" style="padding:24px 0" data-state="empty"><div class="wf-text">준비 중입니다.</div></div>
+      <div class="center" style="padding:24px 0" data-state="err-load">
+        <div class="wf-text err">잠시 후 다시 시도해 주세요.</div>
+        <div style="margin-top:10px"><span class="wf-btn sm" data-go="#loading">다시 시도</span></div>
+      </div>
+      <div class="note" style="margin-top:10px" data-state="terms privacy refund">HTML 태그는 글자 그대로 보여 준다(escapeHtml, POL-043). 본문 원문은 와일드오차드 준비·법무 확인(OI-29)</div>
+    </div>
+
+    <!-- [4] 하단 사업자 정보 (공통, POL-043) -->
+    <div class="wf-box none" style="margin-top:28px;border-top:1px solid #ddd;padding-top:10px">
+      <span class="n">4</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777" data-state="terms privacy refund loading err-load">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="row" style="gap:12px;margin-top:4px;flex-wrap:wrap">
+        <span class="wf-btn link" data-go="#terms">이용약관</span>
+        <span class="wf-btn link" data-go="#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="#refund">배송·환불 정책</span>
+      </div>
+      <div class="note" data-state="empty" style="margin-top:4px">사업자 정보가 모두 비면 문구 줄은 숨기고 링크 3개만 보인다(POL-043)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 데스크톱 배치 (768px 이상, D-72) — 정의서 2-1장. 상단 바는 사이트 이름만(로그인해도 같음), 탭·본문 800px 가운데 ===== -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <!-- [5] 상단 바(데스크톱) — 사이트 이름만 -->
+  <div class="dbar"><span class="n abs">5</span>
+    <span class="logo">와일드오차드</span><!-- 목업은 비로그인 모습: 세션이 없으면 누를 수 없음, 세션이 있으면 SCR-007 (03-ia.md 4장) -->
+  </div>
+  <div class="dbody">
+    <div class="dmid">
+      <!-- [1] 본문 제목·뒤로 (돌아갈 곳이 들어온 경로마다 달라 「‹ 뒤로」, 03-ia.md 4장) -->
+      <div class="dhead"><span class="n abs">1</span><a class="back" data-go="SCR-001-로그인.html">‹ 뒤로</a><h1>약관·정책</h1></div>
+      <!-- [2] 탭 -->
+      <div style="position:relative">
+        <span class="n abs">2</span>
+        <div class="tabs" style="font-size:16px" data-state="terms loading empty err-load"><div class="on" data-go="#terms" style="padding:10px 18px;min-height:44px">이용약관</div><div data-go="#privacy" style="padding:10px 18px;min-height:44px">개인정보처리방침</div><div data-go="#refund" style="padding:10px 18px;min-height:44px">배송·환불 정책</div></div>
+        <div class="tabs" style="font-size:16px" data-state="privacy"><div data-go="#terms" style="padding:10px 18px;min-height:44px">이용약관</div><div class="on" data-go="#privacy" style="padding:10px 18px;min-height:44px">개인정보처리방침</div><div data-go="#refund" style="padding:10px 18px;min-height:44px">배송·환불 정책</div></div>
+        <div class="tabs" style="font-size:16px" data-state="refund"><div data-go="#terms" style="padding:10px 18px;min-height:44px">이용약관</div><div data-go="#privacy" style="padding:10px 18px;min-height:44px">개인정보처리방침</div><div class="on" data-go="#refund" style="padding:10px 18px;min-height:44px">배송·환불 정책</div></div>
+      </div>
+      <!-- [3] 본문 -->
+      <div class="wf-box" style="margin-top:12px;padding:20px 24px">
+        <span class="n abs">3</span>
+        <div class="policy-body" data-state="terms">제1조(목적)
+이 약관은 와일드오차드(이하 "회사")가 운영하는 배송 관리 서비스의 이용 조건과 절차를 정합니다.
+
+제2조(정의)
+…
+
+(운영 설정의 이용약관 본문을 줄바꿈만 살려 글자 그대로 보여 준다 — 예시 문장)</div>
+        <div class="policy-body" data-state="privacy">1. 수집하는 개인정보 항목
+- 담당자: 이름, 휴대폰번호, 소속 그룹
+- 수령인: 이름, 주소, 연락처
+
+2. 수집·이용 목적
+…
+
+(운영 설정의 개인정보처리방침 본문 — 예시 문장)</div>
+        <div class="policy-body" data-state="refund">1. 배송
+…
+
+2. 취소·환불
+- 카드 결제: …
+- 가상계좌 결제: …
+
+(운영 설정의 배송·환불 정책 본문 — 예시 문장)</div>
+        <div data-state="loading"><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w40"></div></div>
+        <div class="center" style="padding:24px 0" data-state="empty"><div class="wf-text">준비 중입니다.</div></div>
+        <div class="center" style="padding:24px 0" data-state="err-load">
+          <div class="wf-text err" style="font-size:15px">잠시 후 다시 시도해 주세요.</div>
+          <div style="margin-top:10px"><span class="wf-btn" data-go="#loading">다시 시도</span></div>
+        </div>
+        <div class="note" style="margin-top:10px" data-state="terms privacy refund">읽기 폭 800px · 16px · 줄 간격 1.7. Tab 순서: [5] 사이트 이름 → [1] ‹ 뒤로 → [2] 탭 3개(Enter·Space로 열기) → [4] 링크</div>
+      </div>
+    </div>
+
+    <!-- [4] 하단 사업자 정보 (공통, POL-043) — 데스크톱은 본문 맨 아래 전체 폭 -->
+    <div class="wf-box none" style="margin-top:40px;border-top:1px solid #ddd;padding-top:12px">
+      <span class="n">4</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777" data-state="terms privacy refund loading err-load">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="row" style="gap:12px;margin-top:4px">
+        <span class="wf-btn link" data-go="#terms">이용약관</span>
+        <span class="wf-btn link" data-go="#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

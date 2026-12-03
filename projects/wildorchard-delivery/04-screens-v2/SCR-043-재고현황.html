@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-043 재고 현황 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  /* 페이지당 건수 선택 상자(25/50/100, 기본 50 — 정책서 0장 D-73) */
+  .list-count .pg-size { min-width: 0; width: 88px; box-sizing: border-box; font-weight: 700; }
+  /* 배정 가능 재고 열 강조 */
+  table.wf td.avail, table.wf th.avail { background: #f3f7ef; }
+  table.wf td.avail b { font-size: 15px; }
+  table.wf tr[data-go] { cursor: pointer; }
+  table.wf tr[data-go]:hover td { background: var(--a-green-lt); }
+  .zero-note { margin-top: 6px; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-043 재고 현황</strong> · v0.2 · 상태: 초안 · 정의서: <a href="SCR-043-재고현황.md">SCR-043-재고현황.md</a>
+  <div class="tags">REQ-060 · POL-013, POL-014, POL-033, POL-043, POL-048, POL-068 · /admin/stock · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="zero" onclick="setState('zero')">재고 없음 행</button>
+  <button data-s="filtered" onclick="setState('filtered')">카테고리로 거름(채소)</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(상품 없음)</button>
+  <button data-s="empty-filter" onclick="setState('empty-filter')">빈 상태(조건에 맞는 상품 없음)</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-045-판매관리.html">판매 관리</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a class="on" href="SCR-043-재고현황.html">재고 현황</a>
+    <a href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><h1>재고 현황</h1><span class="spacer"></span>
+      <span class="wf-text sm">상품마다 들어온 수량과 판매에 배정한 수량 · 판매 수량은 배정 가능 재고 안에서 정합니다</span></div>
+
+    <!-- [3] 검색 필터 -->
+    <div class="filterbar"><span class="n abs">3</span>
+      카테고리 <span class="wf-input wf-sel val" data-state="default zero loading empty err-load">전체</span><span class="wf-input wf-sel val" data-state="filtered">채소</span><span class="wf-input wf-sel val" data-state="empty-filter">우유</span>
+      <span class="wf-input" style="min-width:220px" data-state="default zero filtered loading empty err-load">상품명 검색</span><span class="wf-input val" style="min-width:220px" data-state="empty-filter">요거트</span>
+      <span class="wf-btn">검색</span>
+      <span class="wf-btn" data-go="#default">필터 초기화</span>
+    </div>
+
+    <div class="wf-box none">
+      <!-- [4] 목록 머리 줄: 건수 · 페이지당 건수 ……… [입고 등록] -->
+      <div class="list-head" style="position:relative"><span class="n abs">4</span>
+        <span class="lh-left"><span class="list-count">
+          <b data-state="default zero">총 6건</b><b data-state="filtered">총 2건</b><b data-state="empty empty-filter">총 0건</b><b data-state="loading err-load">총 …건</b>
+          <span class="dot">·</span><b>페이지당</b>&nbsp;<span class="wf-input wf-sel val pg-size">50건</span>
+        </span></span>
+        <span class="lh-right"><span class="wf-btn btn-new" data-go="SCR-044-입고관리.html#receipt">입고 등록</span></span>
+      </div>
+
+      <!-- [5] 재고 표 -->
+      <div style="position:relative"><span class="n abs">5</span>
+      <table class="wf" data-count="off" data-state="default zero filtered">
+        <thead>
+          <tr><th>상품명</th><th>카테고리</th><th>단위</th><th class="num">입고 누계</th><th class="num">판매 배정</th><th class="num avail">배정 가능 재고</th><th class="num">발송 누계</th><th class="num">창고 재고</th></tr>
+        </thead>
+        <tbody>
+          <tr data-state="default zero" data-go="SCR-044-입고관리.html#by-product"><td><b>육우 불고기</b></td><td>육우</td><td>팩</td><td class="num">240</td><td class="num">200</td><td class="num avail"><b>40</b></td><td class="num">30</td><td class="num">210</td></tr>
+          <tr data-state="default zero" data-go="SCR-044-입고관리.html#by-product"><td><b>흑돈 삼겹살</b></td><td>흑돼지</td><td>팩</td><td class="num">300</td><td class="num">200</td><td class="num avail"><b>100</b></td><td class="num">0</td><td class="num">300</td></tr>
+          <tr data-state="default zero" data-go="SCR-044-입고관리.html#by-product"><td><b>유정란</b></td><td>계란</td><td>줄</td><td class="num">520</td><td class="num">500</td><td class="num avail"><b>20</b></td><td class="num">120</td><td class="num">400</td></tr>
+          <tr data-state="default filtered" data-go="SCR-044-입고관리.html#by-product"><td><b>감자</b></td><td>채소</td><td>박스</td><td class="num">250</td><td class="num">250</td><td class="num avail"><b>0</b> <span class="st urgent">재고 없음</span></td><td class="num">250</td><td class="num">0</td></tr>
+          <tr data-state="zero" class="hl" data-go="SCR-044-입고관리.html#by-product"><td><b>감자</b></td><td>채소</td><td>박스</td><td class="num">250</td><td class="num">250</td><td class="num avail"><b>0</b> <span class="st urgent">재고 없음</span></td><td class="num">250</td><td class="num">0</td></tr>
+          <tr data-state="default zero filtered" data-go="SCR-044-입고관리.html#by-product"><td><b>당근</b></td><td>채소</td><td>박스</td><td class="num">320</td><td class="num">300</td><td class="num avail"><b>20</b></td><td class="num">0</td><td class="num">320</td></tr>
+          <tr data-state="default zero" data-go="SCR-044-입고관리.html#by-product"><td><b>목장 우유</b></td><td>우유</td><td>병</td><td class="num">50</td><td class="num">0</td><td class="num avail"><b>50</b></td><td class="num">0</td><td class="num">50</td></tr>
+        </tbody>
+      </table>
+      <div class="note zero-note" data-state="zero">배정 가능 재고가 0인 상품(감자)은 수량 옆에 「재고 없음」 라벨. 이 상품은 판매 수량을 늘리거나 판매를 다시 열 수 없다(POL-068 STOCK_NOT_ENOUGH). 새로 받으면 [입고 등록]</div>
+      <div data-state="loading"><div class="sk w80"></div><div class="sk"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+      <div class="center" data-state="empty"><div class="ic"></div>등록된 상품이 없습니다. 상품 관리에서 상품을 먼저 등록해 주세요.<div style="margin-top:10px"><span class="wf-btn" data-go="SCR-020-상품관리.html">상품 관리</span></div></div>
+      <div class="center" data-state="empty-filter"><div class="ic"></div>조건에 맞는 상품이 없습니다.</div>
+      <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><br><span class="wf-btn" data-go="#default">다시 시도</span></div>
+      </div>
+
+      <!-- [6] 페이지 이동 -->
+      <div class="pager" data-state="default zero filtered"><span class="n abs">6</span>
+        <span><span class="wf-btn pg-nav dis">‹ 이전</span><span class="pg-num on">1</span><span class="wf-btn pg-nav dis">다음 ›</span></span>
+      </div>
+      <div class="wf-text sm pager-note" data-state="default zero filtered">배정 가능 재고 = 입고 누계(조정 포함) − 판매 배정 · 판매 배정 = 준비·판매중 판매의 판매 수량 + 마감 판매의 판매된 수량 · 발송 누계 = 송장이 등록된 배송지의 수량 · 창고 재고 = 입고 누계 − 발송 누계 (POL-068) · 정렬: 카테고리 순서 → 상품명 · 행을 누르면 그 상품의 입고 관리(SCR-044)</div>
+    </div>
+
+    <!-- [7] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">7</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

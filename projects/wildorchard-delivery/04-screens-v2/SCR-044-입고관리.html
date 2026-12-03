@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-044 입고 관리 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  /* 페이지당 건수 선택 상자(25/50/100, 기본 50 — 정책서 0장 D-73) */
+  .list-count .pg-size { min-width: 0; width: 88px; box-sizing: border-box; font-weight: 700; }
+  .modal .unit-in { display: inline-flex; align-items: center; gap: 6px; }
+  .modal .unit-in .wf-input { width: 140px; min-width: 140px; justify-content: flex-end; display: inline-flex; }
+  .stock-ref { background: var(--a-sand); border-radius: 10px; padding: 8px 12px; margin: 4px 0 10px; font-size: 14px; }
+  .stock-ref b { font-size: 15px; }
+  .prod-sum { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #f3f7ef; border-radius: 12px; padding: 10px 14px; margin: 0 0 10px; position: relative; font-size: 14px; }
+  .prod-sum .sp { color: var(--a-muted); }
+  .chip.short { background: #fdf0c9; color: #8a5a00; border-color: #fdf0c9; }
+  .kind-in { color: var(--a-green); font-weight: 700; }
+  .kind-adj { color: #8a5a00; font-weight: 700; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-044 입고 관리</strong> · v0.2 · 상태: 초안 · 정의서: <a href="SCR-044-입고관리.md">SCR-044-입고관리.md</a>
+  <div class="tags">REQ-060 · POL-016, POL-033, POL-035, POL-043, POL-068 · /admin/stock/receipts · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="by-product" onclick="setState('by-product')">상품으로 거른 목록(유정란)</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(기록 없음)</button>
+  <button data-s="empty-filter" onclick="setState('empty-filter')">빈 상태(조건에 맞는 기록 없음)</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="err-range" onclick="setState('err-range')">에러: 기간</button>
+  <button data-s="receipt" onclick="setState('receipt')">창: 입고 등록</button>
+  <button data-s="rc-err-product" onclick="setState('rc-err-product')">에러: 상품 안 고름</button>
+  <button data-s="rc-err-qty" onclick="setState('rc-err-qty')">에러: 입고 수량 범위</button>
+  <button data-s="rc-err-date-empty" onclick="setState('rc-err-date-empty')">에러: 입고일 비어 있음</button>
+  <button data-s="rc-err-date-future" onclick="setState('rc-err-date-future')">에러: 입고일 미래</button>
+  <button data-s="rc-err-memo" onclick="setState('rc-err-memo')">에러: 메모 길이</button>
+  <button data-s="rc-err-save" onclick="setState('rc-err-save')">에러: 저장 실패</button>
+  <button data-s="rc-saved" onclick="setState('rc-saved')">입고 기록 완료</button>
+  <button data-s="adjust" onclick="setState('adjust')">창: 재고 조정</button>
+  <button data-s="adj-err-qty" onclick="setState('adj-err-qty')">에러: 조정 수량</button>
+  <button data-s="adj-err-reason" onclick="setState('adj-err-reason')">에러: 조정 사유 없음</button>
+  <button data-s="adj-err-negative" onclick="setState('adj-err-negative')">에러: 재고 음수</button>
+  <button data-s="adj-saved" onclick="setState('adj-saved')">재고 조정 완료</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-045-판매관리.html">판매 관리</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a href="SCR-043-재고현황.html">재고 현황</a>
+    <a class="on" href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><h1>입고 관리</h1><span class="spacer"></span>
+      <span class="wf-text sm">들어온 수량은 [입고 등록], 잘못 넣었거나 줄어든 수량은 [재고 조정]으로 기록합니다 · 기록은 고치거나 지울 수 없습니다</span></div>
+
+    <!-- [3] 검색 필터 -->
+    <div class="filterbar"><span class="n abs">3</span>
+      상품 <span class="wf-input wf-sel val" data-state="default loading empty err-load err-range rc-saved adj-saved empty-filter receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative">전체</span><span class="wf-input wf-sel val" data-state="by-product">유정란</span>
+      구분 <span class="wf-input wf-sel val" data-state="default loading empty err-load err-range rc-saved adj-saved empty-filter receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative by-product">전체</span>
+      기간 <span class="wf-input clearable" data-ph="시작일" data-state="default loading empty err-load err-range rc-saved adj-saved empty-filter receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative by-product">시작일</span><span data-state="default loading empty err-load err-range rc-saved adj-saved empty-filter receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative by-product"> ~ </span><span class="wf-input clearable" data-ph="종료일" data-state="default loading empty err-load err-range rc-saved adj-saved empty-filter receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative by-product">종료일</span>
+      <span class="wf-btn" data-go="#default">필터 초기화</span>
+    </div>
+    <div class="wf-text err" data-state="err-range" style="margin:-4px 0 10px">시작일이 종료일보다 늦습니다.</div>
+
+    <!-- [4] 상품 재고 요약 (상품으로 거를 때만) -->
+    <div class="prod-sum" data-state="by-product"><span class="n abs">4</span>
+      <b>유정란</b><span class="sp">·</span>입고 누계 <b>520줄</b><span class="sp">·</span>판매 배정 500줄<span class="sp">·</span>배정 가능 재고 <b>20줄</b><span class="sp">·</span>창고 재고 400줄
+      <span class="grow"></span><span class="wf-btn sm" data-go="SCR-043-재고현황.html">재고 현황</span>
+    </div>
+
+    <div class="wf-box none">
+      <!-- [5] 목록 머리 줄: 건수 · 페이지당 건수 ……… [재고 조정] [입고 등록] -->
+      <div class="list-head" style="position:relative"><span class="n abs">5</span>
+        <span class="lh-left"><span class="list-count">
+          <b data-state="default err-range receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative">총 10건</b><b data-state="rc-saved adj-saved">총 11건</b><b data-state="by-product">총 3건</b><b data-state="empty empty-filter">총 0건</b><b data-state="loading err-load">총 …건</b>
+          <span class="dot">·</span><b>페이지당</b>&nbsp;<span class="wf-input wf-sel val pg-size">50건</span>
+        </span></span>
+        <span class="lh-right"><span class="wf-btn" data-go="#adjust">재고 조정</span><span class="wf-btn btn-new" data-go="#receipt">입고 등록</span></span>
+      </div>
+
+      <!-- [6] 입고·조정 기록 표 -->
+      <div style="position:relative"><span class="n abs">6</span>
+      <table class="wf" data-count="off" data-state="default err-range rc-saved adj-saved by-product receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative">
+        <thead>
+          <tr><th>일시</th><th>구분</th><th>상품</th><th class="num">수량</th><th>입고일</th><th>메모·사유</th><th>처리자</th></tr>
+        </thead>
+        <tbody>
+          <tr data-state="rc-saved" class="hl"><td>12월 1일(화) 오전 10:20</td><td><span class="kind-in">입고</span></td><td>당근</td><td class="num">80박스</td><td>12월 1일(화)</td><td>2차 수확분</td><td>김관리</td></tr>
+          <tr data-state="adj-saved" class="hl"><td>12월 1일(화) 오전 10:25</td><td><span class="kind-adj">조정</span></td><td>육우 불고기</td><td class="num">−5팩</td><td>—</td><td>포장 불량 폐기</td><td>김관리</td></tr>
+          <tr data-state="default err-range rc-saved adj-saved receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative"><td>12월 1일(화) 오전 9:40</td><td><span class="kind-in">입고</span></td><td>목장 우유</td><td class="num">50병</td><td>11월 30일(월)</td><td>시험 입고</td><td>김관리</td></tr>
+          <tr data-state="default err-range rc-saved adj-saved receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative"><td>11월 30일(월) 오후 3:20</td><td><span class="kind-in">입고</span></td><td>흑돈 삼겹살</td><td class="num">300팩</td><td>11월 30일(월)</td><td>제주 2차분</td><td>조엘</td></tr>
+          <tr data-state="default err-range rc-saved adj-saved receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative"><td>11월 29일(일) 오전 10:05</td><td><span class="kind-in">입고</span></td><td>당근</td><td class="num">320박스</td><td>11월 29일(일)</td><td>1차 수확분</td><td>김관리</td></tr>
+          <tr data-state="default err-range rc-saved adj-saved receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative by-product"><td>11월 28일(토) 오후 4:12</td><td><span class="kind-adj">조정</span></td><td>유정란</td><td class="num">−20줄</td><td>—</td><td>출고 부족 처리 — 유정란 11/24 오픈 판매</td><td>김관리 <span class="chip short">부족 처리</span></td></tr>
+          <tr data-state="default err-range rc-saved adj-saved receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative by-product"><td>11월 27일(금) 오전 11:00</td><td><span class="kind-in">입고</span></td><td>유정란</td><td class="num">40줄</td><td>11월 27일(금)</td><td>추가 입고</td><td>김관리</td></tr>
+          <tr data-state="default err-range rc-saved adj-saved receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative"><td>11월 25일(수) 오후 2:30</td><td><span class="kind-adj">조정</span></td><td>육우 불고기</td><td class="num">−10팩</td><td>—</td><td>파손 10팩 폐기</td><td>김관리</td></tr>
+          <tr data-state="default err-range rc-saved adj-saved receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative by-product"><td>11월 20일(금) 오전 9:15</td><td><span class="kind-in">입고</span></td><td>유정란</td><td class="num">500줄</td><td>11월 20일(금)</td><td>11월 3주차분</td><td>김관리</td></tr>
+          <tr data-state="default err-range rc-saved adj-saved receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative"><td>11월 18일(수) 오전 10:00</td><td><span class="kind-in">입고</span></td><td>육우 불고기</td><td class="num">250팩</td><td>11월 18일(수)</td><td>—</td><td>조엘</td></tr>
+          <tr data-state="default err-range rc-saved adj-saved receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative"><td>11월 16일(월) 오후 1:00</td><td><span class="kind-in">입고</span></td><td>감자</td><td class="num">150박스</td><td>11월 16일(월)</td><td>—</td><td>김관리</td></tr>
+          <tr data-state="default err-range rc-saved adj-saved receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative"><td>11월 9일(월) 오전 9:30</td><td><span class="kind-in">입고</span></td><td>감자</td><td class="num">100박스</td><td>11월 9일(월)</td><td>—</td><td>김관리</td></tr>
+        </tbody>
+      </table>
+      <div data-state="loading"><div class="sk w80"></div><div class="sk"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+      <div class="center" data-state="empty"><div class="ic"></div>입고·조정 기록이 없습니다. 들어온 수량을 [입고 등록]으로 기록해 주세요.<div style="margin-top:10px"><span class="wf-btn btn-new" data-go="#receipt">입고 등록</span></div></div>
+      <div class="center" data-state="empty-filter"><div class="ic"></div>조건에 맞는 기록이 없습니다.</div>
+      <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><br><span class="wf-btn" data-go="#default">다시 시도</span></div>
+      </div>
+
+      <!-- [7] 페이지 이동 -->
+      <div class="pager" data-state="default err-range rc-saved adj-saved by-product receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative"><span class="n abs">7</span>
+        <span><span class="wf-btn pg-nav dis">‹ 이전</span><span class="pg-num on">1</span><span class="wf-btn pg-nav dis">다음 ›</span></span>
+      </div>
+      <div class="wf-text sm pager-note" data-state="default err-range rc-saved adj-saved by-product receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative">최신순(기록 일시) · 구분 입고 = 들어온 수량(+), 조정 = 늘리거나 줄인 수량(+/−) · 「부족 처리」 = 출고 부족 처리 확정이 자동으로 남긴 조정(POL-016) · 기간은 기록 일시 기준 · 기록은 고치거나 지울 수 없음(잘못 넣으면 반대 수량으로 조정) · 처리자 = 기록한 관리자</div>
+    </div>
+
+    <!-- [11] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">11</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+
+  <div class="dim-bg" data-state="receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save adjust adj-err-qty adj-err-reason adj-err-negative"></div>
+
+  <!-- [8] 입고 등록 창 -->
+  <div class="modal" data-state="receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save"><span class="n abs">8</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>입고 등록</h2>
+    <div class="fld"><label class="req">상품</label>
+      <div data-state="receipt rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save"><span class="wf-input full val wf-sel">당근 (채소 · 박스)</span><div class="stock-ref">지금 배정 가능 재고 <b>20박스</b></div></div>
+      <div data-state="rc-err-product"><span class="wf-input full err wf-sel">상품 검색·고르기</span><div class="wf-text err">상품을 골라 주세요.</div></div>
+    </div>
+    <div class="fld"><label class="req">입고일</label>
+      <div data-state="receipt rc-err-product rc-err-qty rc-err-memo rc-err-save"><span class="wf-input val clearable" data-ph="날짜 고르기">2026년 12월 1일(화)</span></div>
+      <div data-state="rc-err-date-empty"><span class="wf-input err clearable" data-ph="날짜 고르기">날짜 고르기</span><div class="wf-text err">입고일을 입력해 주세요.</div></div>
+      <div data-state="rc-err-date-future"><span class="wf-input val err clearable" data-ph="날짜 고르기">2026년 12월 2일(수)</span><div class="wf-text err">입고일은 오늘이나 그 전 날짜여야 합니다.</div></div>
+      <div class="wf-text sm">기본값 오늘 · 오늘 뒤 날짜는 고를 수 없습니다</div>
+    </div>
+    <div class="fld"><label class="req">수량</label>
+      <div data-state="receipt rc-err-date-empty rc-err-date-future rc-err-memo rc-err-save"><span class="unit-in"><span class="wf-input val">80</span>박스</span></div>
+      <div data-state="rc-err-product"><span class="unit-in"><span class="wf-input val">80</span>—</span></div>
+      <div data-state="rc-err-qty"><span class="unit-in"><span class="wf-input val err">0</span>박스</span><div class="wf-text err">입고 수량을 확인해 주세요. 1~1,000,000 사이 정수입니다.</div></div>
+      <div class="wf-text sm">판매 단위로 넣습니다(입고 단위 = 판매 단위)</div>
+    </div>
+    <div class="fld"><label>메모 <span class="cnt" data-state="receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-save">6/100</span><span class="cnt" data-state="rc-err-memo">101/100</span></label>
+      <div data-state="receipt rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-save"><span class="wf-input full val">2차 수확분</span></div>
+      <div data-state="rc-err-memo"><span class="wf-input full val err">2차 수확분 — 제주 ○○농장에서 … (101자)</span><div class="wf-text err">메모는 100자까지 쓸 수 있습니다.</div></div>
+    </div>
+    <div class="wf-text sm">입고 기록은 고치거나 지울 수 없습니다. 잘못 넣었으면 [재고 조정]으로 바로잡습니다.</div>
+    <div class="wf-text err" data-state="rc-err-save" style="margin-top:8px">잠시 후 다시 시도해 주세요.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span>
+      <span data-state="receipt rc-err-save"><span class="wf-btn primary" data-go="#rc-saved">등록</span></span>
+      <span data-state="rc-err-product rc-err-qty rc-err-date-empty rc-err-date-future rc-err-memo"><span class="wf-btn primary">등록</span></span></div>
+  </div>
+
+  <!-- [9] 재고 조정 창 -->
+  <div class="modal" data-state="adjust adj-err-qty adj-err-reason adj-err-negative"><span class="n abs">9</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>재고 조정</h2>
+    <div class="fld"><label class="req">상품</label>
+      <span class="wf-input full val wf-sel">육우 불고기 (육우 · 팩)</span>
+      <div class="stock-ref">지금 배정 가능 재고 <b>40팩</b></div>
+    </div>
+    <div class="fld"><label class="req">조정 수량</label>
+      <div data-state="adjust adj-err-reason"><span class="unit-in"><span class="wf-input val">−5</span>팩</span><div class="wf-text sm">조정 뒤 배정 가능 재고 35팩</div></div>
+      <div data-state="adj-err-qty"><span class="unit-in"><span class="wf-input val err">0</span>팩</span><div class="wf-text err">조정 수량을 확인해 주세요. 0이 아닌 −1,000,000~1,000,000 사이 정수입니다.</div></div>
+      <div data-state="adj-err-negative"><span class="unit-in"><span class="wf-input val err">−50</span>팩</span><div class="wf-text err">재고가 0보다 작아질 수 없습니다. 지금 배정 가능 재고 40팩</div></div>
+      <div class="wf-text sm">늘리면 +, 줄이면 − 를 붙여 넣습니다(예: −5)</div>
+    </div>
+    <div class="fld"><label class="req">사유 <span class="cnt" data-state="adjust adj-err-qty adj-err-negative">8/100</span><span class="cnt" data-state="adj-err-reason">0/100</span></label>
+      <div data-state="adjust adj-err-qty adj-err-negative"><span class="wf-input full val">포장 불량 폐기</span></div>
+      <div data-state="adj-err-reason"><span class="wf-input full err">사유</span><div class="wf-text err">재고를 조정하는 사유를 적어 주세요.</div></div>
+    </div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span>
+      <span data-state="adjust"><span class="wf-btn primary" data-go="#adj-saved">조정</span></span>
+      <span data-state="adj-err-qty adj-err-reason adj-err-negative"><span class="wf-btn primary">조정</span></span></div>
+  </div>
+
+  <!-- [10] 토스트 -->
+  <div class="toast" data-state="rc-saved"><span class="n abs">10</span>입고를 기록했습니다. 당근 배정 가능 재고 100박스</div>
+  <div class="toast" data-state="adj-saved"><span class="n abs">10</span>재고 조정을 기록했습니다. 육우 불고기 배정 가능 재고 35팩</div>
+</div>
+</body>
+</html>

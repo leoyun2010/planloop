@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-018 주문 상세(관리자) — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-018 주문 상세(관리자)</strong> · v0.6 · 상태: 초안 · 정의서: <a href="SCR-018-주문상세관리자.md">SCR-018-주문상세관리자.md</a>
+  <div class="tags">REQ-017, REQ-021, REQ-023, REQ-024, REQ-040, REQ-050, REQ-053, REQ-054, REQ-055 · POL-001, POL-002, POL-009, POL-011, POL-016, POL-017, POL-019, POL-021, POL-026, POL-027, POL-028, POL-029, POL-030, POL-033, POL-035, POL-037, POL-039, POL-042, POL-043, POL-049, POL-059, POL-060, POL-062, POL-063, POL-065 · /admin/orders/:id · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="pending" onclick="setState('pending')">기본: 결제 전</button>
+  <button data-s="va-wait" onclick="setState('va-wait')">기본: 가상계좌 입금 대기</button>
+  <button data-s="paid-card" onclick="setState('paid-card')">기본: 결제완료(카드)</button>
+  <button data-s="paid-va" onclick="setState('paid-va')">기본: 결제완료(가상계좌)</button>
+  <button data-s="paid-deposit" onclick="setState('paid-deposit')">기본: 결제완료(예치금)</button>
+  <button data-s="partial" onclick="setState('partial')">기본: 일부 발송</button>
+  <button data-s="shipped" onclick="setState('shipped')">기본: 발송</button>
+  <button data-s="cancel-auto" onclick="setState('cancel-auto')">기본: 기한 초과 자동 취소</button>
+  <button data-s="refund-wait" onclick="setState('refund-wait')">환불대기</button>
+  <button data-s="refund-failed" onclick="setState('refund-failed')">환불 실패</button>
+  <button data-s="paid-after-cancel" onclick="setState('paid-after-cancel')">취소된 주문의 결제</button>
+  <button data-s="amount-mismatch" onclick="setState('amount-mismatch')">금액 불일치</button>
+  <button data-s="sync-done" onclick="setState('sync-done')">결제 상태 확인: 반영</button>
+  <button data-s="sync-same" onclick="setState('sync-same')">결제 상태 확인: 변화 없음</button>
+  <button data-s="sync-failed" onclick="setState('sync-failed')">결제 상태 확인: 조회 실패</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(해당 없음)</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="cancel" onclick="setState('cancel')">관리자 취소 창</button>
+  <button data-s="cancel-reason" onclick="setState('cancel-reason')">에러: 취소 사유 없음</button>
+  <button data-s="cancel-shipped" onclick="setState('cancel-shipped')">에러: 이미 발송된 배송지</button>
+  <button data-s="cancel-confirm-pending" onclick="setState('cancel-confirm-pending')">취소 확인: 결제대기</button>
+  <button data-s="cancel-confirm-card" onclick="setState('cancel-confirm-card')">취소 확인: 카드</button>
+  <button data-s="cancel-confirm-va" onclick="setState('cancel-confirm-va')">취소 확인: 가상계좌</button>
+  <button data-s="cancel-confirm-deposit" onclick="setState('cancel-confirm-deposit')">취소 확인: 카드 + 예치금 반환</button>
+  <button data-s="cancel-confirm-bundle" onclick="setState('cancel-confirm-bundle')">취소 확인: 묶음 수량 경고</button>
+  <button data-s="cancel-confirm-deposit-only" onclick="setState('cancel-confirm-deposit-only')">취소 확인: 예치금 결제 주문</button>
+  <button data-s="cancel-done-card" onclick="setState('cancel-done-card')">카드 취소 완료</button>
+  <button data-s="cancel-pg-failed" onclick="setState('cancel-pg-failed')">에러: 카드 취소 실패</button>
+  <button data-s="err-va-cancel" onclick="setState('err-va-cancel')">에러: 가상계좌 취소 실패</button>
+  <button data-s="err-paid-between" onclick="setState('err-paid-between')">에러: 그사이 입금됨</button>
+  <button data-s="err-state" onclick="setState('err-state')">에러: 주문 상태 바뀜</button>
+  <button data-s="account" onclick="setState('account')">환불 계좌 입력 창</button>
+  <button data-s="account-err" onclick="setState('account-err')">에러: 환불 계좌 형식</button>
+  <button data-s="manual" onclick="setState('manual')">직접 환불 창</button>
+  <button data-s="manual-err" onclick="setState('manual-err')">에러: 환불일</button>
+  <button data-s="dest" onclick="setState('dest')">배송지 수정 창</button>
+  <button data-s="dest-err" onclick="setState('dest-err')">에러: 배송지 입력 오류</button>
+  <button data-s="dest-exported" onclick="setState('dest-exported')">에러: 송장 엑셀에 들어간 배송지</button>
+  <button data-s="contact" onclick="setState('contact')">연락처 보기</button>
+  <button data-s="memo-saved" onclick="setState('memo-saved')">메모 저장</button>
+  <button data-s="err-receipt" onclick="setState('err-receipt')">에러: 영수증 불러오기 실패</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <a class="on" href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-019-결제환불현황.html">결제·환불 현황</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span>
+      <span class="wf-btn sm" data-go="SCR-017-주문현황.html">← 주문 현황</span>
+      <h1 data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err shipped cancel-auto paid-after-cancel err-receipt cancel-confirm-deposit cancel-confirm-bundle">주문 261124-0012</h1><h1 data-state="paid-deposit cancel-confirm-deposit-only">주문 261124-0015</h1>
+      <span data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending"><span class="st wait">결제대기</span> <span class="st wait">결제 전</span></span>
+      <span data-state="va-wait amount-mismatch sync-same sync-failed err-va-cancel"><span class="st wait">결제대기</span> <span class="st wait">가상계좌 입금 대기</span></span>
+      <span data-state="amount-mismatch"><span class="chip">확인 필요</span></span>
+      <span data-state="paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between err-receipt cancel-confirm-deposit cancel-confirm-bundle"><span class="st ok">결제완료</span></span>
+      <span data-state="cancel-done-card"><span class="st ok">결제완료</span> <span class="chip">환불완료</span></span>
+      <span data-state="cancel-pg-failed"><span class="st ok">결제완료</span> <span class="chip">환불 실패</span></span>
+      <span data-state="refund-wait account account-err"><span class="st ok">결제완료</span> <span class="chip">환불대기</span></span>
+      <span data-state="partial cancel-shipped dest-exported"><span class="st part">일부 발송</span> <span class="chip">환불완료</span></span>
+      <span data-state="refund-failed manual manual-err"><span class="st part">일부 발송</span> <span class="chip">환불 실패</span></span>
+      <span data-state="shipped"><span class="st done">발송</span></span>
+      <span data-state="paid-deposit cancel-confirm-deposit-only"><span class="st ok">결제완료</span></span>
+      <span data-state="cancel-auto"><span class="st cancel">취소</span> <span class="wf-text sm">기한 초과 자동 취소</span> <span class="chip">환불완료</span></span>
+      <span data-state="paid-after-cancel"><span class="st cancel">취소</span> <span class="wf-text sm">기한 초과 자동 취소</span> <span class="chip">환불대기</span> <span class="chip">확인 필요</span></span>
+      <span class="spacer"></span>
+    </div>
+
+    <!-- 로딩 / 조회 실패 -->
+    <div data-state="loading">
+      <div class="wf-box"><div class="sk w60"></div><div class="sk w40"></div></div>
+      <div class="wf-box"><div class="sk w80"></div></div>
+      <div class="wf-box"><div class="sk"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+      <div class="wf-box"><div class="sk w40"></div></div>
+    </div>
+    <div class="center" data-state="err-load"><div class="ic"></div><span class="wf-text err">잠시 후 다시 시도해 주세요.</span><div style="margin-top:10px"><span class="wf-btn" data-go="#loading">다시 시도</span></div></div>
+
+    <div data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err shipped cancel-auto paid-after-cancel err-receipt cancel-confirm-deposit cancel-confirm-bundle paid-deposit cancel-confirm-deposit-only">
+      <div class="note" data-state="empty">빈 상태 해당 없음 — 주문은 배송지 행이 1개 이상이고(POL-017) 한 건을 보이는 화면이다. 기본(결제 전)과 같게 보인다.</div>
+
+      <!-- [3] 주문 요약 -->
+      <div class="wf-box solid"><span class="n abs">3</span>
+        <div class="two">
+          <div class="kv">
+            <div><b>그룹</b>안성3구역 · 안성</div>
+            <div><b>주문자</b>김철수 · 010-0000-1234</div>
+          </div>
+          <div class="kv">
+            <div><b>주문 접수</b>11월 24일(화) 오전 9:00</div>
+            <div><b>입금할 금액</b><span data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between shipped cancel-auto paid-after-cancel err-receipt cancel-confirm-deposit cancel-confirm-bundle">123,800원</span><span data-state="cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err">114,800원</span><span data-state="paid-deposit cancel-confirm-deposit-only">68,400원</span></div>
+          </div>
+          <div class="kv">
+            <div><b>결제 순번</b><span data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel cancel-auto paid-after-cancel">—</span><span data-state="paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err shipped err-receipt cancel-confirm-deposit cancel-confirm-bundle">39</span><span data-state="paid-deposit cancel-confirm-deposit-only">41</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- [4] 결제 영역 -->
+      <div class="wf-box solid"><span class="n abs">4</span>
+        <div class="row" data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending">
+          <b>결제</b><span class="wf-text">결제 기한 11월 25일(수) 오전 9:00 · <span class="st wait">결제 전</span> · 토스 주문 ID 261124-0012_P1</span>
+          <span class="grow"></span><span class="wf-btn" data-go="#sync-same">결제 상태 확인</span>
+        </div>
+        <div class="row" data-state="va-wait amount-mismatch sync-same sync-failed err-va-cancel">
+          <b>결제</b><span class="kv">가상계좌 <b style="min-width:0">○○은행 000000-00-000000</b> · 결제할 금액 <b style="min-width:0">73,800원</b> · 입금 기한 11월 25일(수) 오전 9:00 · 발급 김철수 · 토스 주문 ID 261124-0012_P2</span>
+          <span class="grow"></span><span class="wf-btn" data-go="#sync-done">결제 상태 확인</span>
+        </div>
+        <div class="row" data-state="paid-card cancel cancel-reason cancel-confirm-card err-state cancel-done-card cancel-pg-failed shipped cancel-confirm-deposit cancel-confirm-bundle">
+          <b>결제</b><span class="kv">카드 · 결제 완료 <b style="min-width:0">11월 24일(화) 오전 9:12</b> · <b style="min-width:0">73,800원</b>(계란 예치금 50,000원 사용) · 토스 주문 ID 261124-0012_P1 · 결제 키 tgen_20261124…</span>
+          <span class="grow"></span><span style="position:relative"><span class="n">18</span><span class="wf-btn" title="토스가 준 영수증 주소(카드 매출전표)를 새 창으로 연다">결제 영수증</span> <span class="wf-btn" data-go="SCR-034-거래명세서.html">거래명세서</span></span> <span class="wf-btn" data-go="#sync-same">결제 상태 확인</span>
+        </div>
+        <div class="row" data-state="paid-va sync-done cancel-confirm-va err-paid-between refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err paid-after-cancel err-receipt">
+          <b>결제</b><span class="kv">가상계좌(○○은행 000000-00-000000) · 결제 완료 <b style="min-width:0">11월 24일(화) 오후 2:15</b> · <b style="min-width:0">73,800원</b>(계란 예치금 50,000원 사용) · 토스 주문 ID 261124-0012_P2 · 결제 키 tviva_20261124…</span>
+          <span class="grow"></span><span style="position:relative"><span class="n">18</span><span class="wf-btn" data-go="#err-receipt" title="토스가 준 영수증 주소(가상계좌 입금 영수증)를 새 창으로 연다">결제 영수증</span> <span class="wf-btn" data-go="SCR-034-거래명세서.html">거래명세서</span></span> <span class="wf-btn" data-go="#sync-same">결제 상태 확인</span>
+        </div>
+        <div class="row" data-state="cancel-auto">
+          <b>결제</b><span class="wf-text">결제 기한(11월 25일(수) 오전 9:00)까지 결제되지 않아 자동 취소되었습니다. 필요하면 다시 주문해 주세요.</span>
+          <span class="grow"></span><span class="wf-btn" data-go="#paid-after-cancel">결제 상태 확인</span>
+        </div>
+        <div class="row" data-state="paid-deposit cancel-confirm-deposit-only">
+          <b>결제</b><span class="kv">예치금 · 결제 완료 <b style="min-width:0">11월 24일(화) 오후 3:00</b>(제출 시각) · 결제할 금액 <b style="min-width:0">0원</b> · 토스 결제 없음</span>
+          <span class="grow"></span><span style="position:relative"><span class="n">18</span><span class="wf-btn" data-go="SCR-034-거래명세서.html">거래명세서</span></span>
+        </div>
+        <div class="note" data-state="paid-deposit cancel-confirm-deposit-only">결제수단 예치금 — 계란 예치금으로 결제할 금액이 0원이 되어 제출 때 바로 결제완료. 토스 영수증·[결제 상태 확인] 없음, 거래명세서만 (POL-065)</div>
+        <div class="banner" data-state="amount-mismatch">⚠ 토스 결제 금액이 결제할 금액과 다릅니다. 토스 관리자 화면에서 확인해 주세요. (토스 70,000원 · 결제할 금액 73,800원)</div>
+        <div class="banner" data-state="paid-after-cancel">⚠ 취소된 주문에 결제가 들어와 환불 대상으로 기록했습니다.</div>
+        <div class="banner info" data-state="sync-done">토스 결제 상태: DONE. 결제 완료를 반영했습니다.</div>
+        <div class="banner info" data-state="sync-same">토스 결제 상태: WAITING_FOR_DEPOSIT. 바뀐 것이 없습니다.</div>
+        <div class="banner" data-state="sync-failed">⚠ 토스에서 결제 상태를 가져오지 못했습니다: (토스 오류 메시지)</div>
+        <div class="banner" data-state="err-paid-between">⚠ 그사이 입금이 확인되었습니다. 결제완료 주문으로 다시 처리해 주세요.</div>
+        <div class="banner" data-state="err-receipt">⚠ 영수증을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>
+        <div class="note" data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel">관리자가 결제를 대신 하거나 결제 완료로 바꾸는 버튼은 없다 (POL-029 예외)</div>
+      </div>
+
+      <!-- [5] 상품 표 -->
+      <div class="wf-box none"><span class="n abs">5</span>
+        <table class="wf">
+          <thead><tr><th>상품</th><th class="num">단가</th><th class="num">수량</th><th class="num">금액</th></tr></thead>
+          <tbody>
+            <tr data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between shipped cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err err-receipt cancel-confirm-deposit cancel-confirm-bundle"><td>유정란</td><td class="num">6,000원</td><td class="num">12줄</td><td class="num">72,000원</td></tr>
+            <tr data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between shipped err-receipt cancel-confirm-deposit cancel-confirm-bundle"><td>당근</td><td class="num">9,000원</td><td class="num">3박스</td><td class="num">27,000원</td></tr>
+            <tr data-state="cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err"><td>당근</td><td class="num">9,000원</td><td class="num">2박스 (취소 1박스)</td><td class="num">18,000원</td></tr>
+            <tr data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between shipped err-receipt cancel-confirm-deposit cancel-confirm-bundle"><td>육우 불고기</td><td class="num">10,000원</td><td class="num">2팩</td><td class="num">20,000원</td></tr>
+            <tr data-state="cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err"><td>육우 불고기</td><td class="num">10,000원</td><td class="num">2팩</td><td class="num">20,000원</td></tr>
+            <tr data-state="cancel-auto paid-after-cancel" class="dim"><td>유정란</td><td class="num">6,000원</td><td class="num">12줄</td><td class="num">72,000원</td></tr>
+            <tr data-state="cancel-auto paid-after-cancel" class="dim"><td>당근</td><td class="num">9,000원</td><td class="num">3박스</td><td class="num">27,000원</td></tr>
+            <tr data-state="cancel-auto paid-after-cancel" class="dim"><td>육우 불고기</td><td class="num">10,000원</td><td class="num">2팩</td><td class="num">20,000원</td></tr>
+            <tr data-state="paid-deposit cancel-confirm-deposit-only"><td>유정란</td><td class="num">6,000원</td><td class="num">12줄</td><td class="num">72,000원</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- [19] 금액 구성 (POL-062) -->
+      <div class="wf-box solid" style="margin-top:8px" data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err shipped cancel-auto paid-after-cancel err-receipt cancel-confirm-deposit cancel-confirm-bundle paid-deposit cancel-confirm-deposit-only"><span class="n abs">19</span>
+        <div data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between shipped err-receipt cancel-confirm-deposit cancel-confirm-bundle">
+          <div class="row"><span class="grow">상품 금액</span><span>119,000원</span></div>
+          <div class="row"><span class="grow">선교비 <span class="wf-text sm">육우 3% · 계란 5%</span></span><span>−4,200원</span></div>
+          <div class="row"><span class="grow">배송비</span><span>9,000원</span></div>
+          <div class="row"><b class="grow">입금할 금액</b><b>123,800원</b></div>
+          <div class="row"><span class="grow">계란 예치금 사용</span><span>−50,000원</span></div>
+          <div class="row" style="font-size:18px"><b class="grow">결제할 금액</b><b>73,800원</b></div>
+        </div>
+        <div data-state="cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err">
+          <div class="row"><span class="grow">상품 금액</span><span>110,000원</span></div>
+          <div class="row"><span class="grow">선교비 <span class="wf-text sm">육우 3% · 계란 5%</span></span><span>−4,200원</span></div>
+          <div class="row"><span class="grow">배송비</span><span>9,000원</span></div>
+          <div class="row"><b class="grow">입금할 금액</b><b>114,800원</b></div>
+          <div class="row"><span class="grow">계란 예치금 사용</span><span>−50,000원</span></div>
+          <div class="row" style="font-size:18px"><b class="grow">결제할 금액</b><b>64,800원</b></div>
+          <div class="wf-text sm">관리자 취소(당근 1박스) 뒤 다시 계산한 값 — 환불 9,000원 = 123,800 − 114,800</div>
+        </div>
+        <div data-state="cancel-auto paid-after-cancel" class="dim">
+          <div class="row"><span class="grow">상품 금액</span><span>119,000원</span></div>
+          <div class="row"><span class="grow">선교비 <span class="wf-text sm">육우 3% · 계란 5%</span></span><span>−4,200원</span></div>
+          <div class="row"><span class="grow">배송비</span><span>9,000원</span></div>
+          <div class="row"><b class="grow">입금할 금액</b><b>123,800원</b></div>
+          <div class="row"><span class="grow">계란 예치금 사용</span><span>−50,000원</span></div>
+          <div class="row" style="font-size:18px"><b class="grow">결제할 금액</b><b>73,800원</b></div>
+          <div class="wf-text sm">취소 전 금액 — 예치금 50,000원은 자동 취소 때 돌려줌</div>
+        </div>
+        <div data-state="paid-deposit cancel-confirm-deposit-only">
+          <div class="row"><span class="grow">상품 금액</span><span>72,000원</span></div>
+          <div class="row"><span class="grow">선교비 <span class="wf-text sm">계란 5%</span></span><span>−3,600원</span></div>
+          <div class="row"><span class="grow">배송비</span><span>0원</span></div>
+          <div class="row"><b class="grow">입금할 금액</b><b>68,400원</b></div>
+          <div class="row"><span class="grow">계란 예치금 사용</span><span>−68,400원</span></div>
+          <div class="row" style="font-size:18px"><b class="grow">결제할 금액</b><b>0원</b></div>
+        </div>
+        <div class="note">순서·문구 POL-062 — 선교비는 칸(상품×받는 곳)마다 원 미만 버림, 보조 문구는 선교비율이 0보다 큰 카테고리만 · 예치금 사용액이 0이면 마지막 두 줄 없음</div>
+      </div>
+
+      <!-- [6] 배송지 표 -->
+      <div class="wf-box none" style="margin-top:14px"><span class="n abs">6</span>
+        <div style="font-weight:bold;margin-bottom:4px;padding-left:14px">배송지</div>
+        <div class="banner" data-state="dest-exported">⚠ 송장 엑셀에 이미 들어간 배송지는 고칠 수 없습니다. 택배사에서 직접 바꿔 주세요.</div>
+        <table class="wf">
+          <thead><tr><th>박스 번호</th><th>유형</th><th>수령인</th><th>연락처</th><th>주소</th><th>상품·수량</th><th class="num">박스 수</th><th class="num">배송비</th><th>배송 메시지</th><th>송장 엑셀</th><th>송장번호</th><th>작업</th></tr></thead>
+          <tbody>
+            <!-- 결제대기 -->
+            <tr data-state="pending empty dest dest-err memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel"><td>261124-0012-01</td><td>개별</td><td>수령인 A</td><td>010-****-5678 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○읍 ○○로 00, ○동 ○호</td><td>육우 불고기 2팩, 당근 1박스</td><td class="num">2</td><td class="num">9,000원</td><td>경비실에 맡겨 주세요</td><td>—</td><td>출고 준비 중</td><td><span class="wf-btn sm" data-go="#dest">배송지 수정</span></td></tr>
+            <tr data-state="contact" class="sel"><td>261124-0012-01</td><td>개별</td><td>수령인 A</td><td><b>010-0000-5678</b> <span class="wf-btn sm" data-go="#pending">가리기</span><div class="wf-text sm">(이 보기는 처리 기록에 남습니다)</div></td><td>(17500) 경기 안성시 ○○읍 ○○로 00, ○동 ○호</td><td>육우 불고기 2팩, 당근 1박스</td><td class="num">2</td><td class="num">9,000원</td><td>경비실에 맡겨 주세요</td><td>—</td><td>출고 준비 중</td><td><span class="wf-btn sm" data-go="#dest">배송지 수정</span></td></tr>
+            <tr data-state="pending empty dest dest-err memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel contact"><td>261124-0012-02</td><td>개별</td><td>수령인 B</td><td>010-****-1234 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○면 ○○길 00</td><td>당근 1박스</td><td class="num">1</td><td class="num">0원</td><td>—</td><td>—</td><td>출고 준비 중</td><td><span class="wf-btn sm" data-go="#dest">배송지 수정</span></td></tr>
+            <tr data-state="pending empty dest dest-err memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel contact"><td>261124-0012-03</td><td>모임집</td><td>안성 모임집</td><td>031-***-4567 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○읍 ○○로 00</td><td>당근 1박스, 유정란 12줄</td><td class="num">3</td><td class="num">0원</td><td>—</td><td>—</td><td>출고 준비 중</td><td><span class="wf-btn sm" data-go="#dest">배송지 수정</span></td></tr>
+            <!-- 결제완료 -->
+            <tr data-state="paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between err-receipt cancel-confirm-deposit cancel-confirm-bundle"><td>261124-0012-01</td><td>개별</td><td>수령인 A</td><td>010-****-5678 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○읍 ○○로 00, ○동 ○호</td><td>육우 불고기 2팩, 당근 1박스</td><td class="num">2</td><td class="num">9,000원</td><td>경비실에 맡겨 주세요</td><td>포함 1회</td><td>출고 준비 중</td><td><span class="wf-btn sm" data-go="#dest-exported">배송지 수정</span></td></tr>
+            <tr data-state="paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between err-receipt cancel-confirm-deposit cancel-confirm-bundle"><td>261124-0012-02</td><td>개별</td><td>수령인 B</td><td>010-****-1234 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○면 ○○길 00</td><td>당근 1박스</td><td class="num">1</td><td class="num">0원</td><td>—</td><td>—</td><td>출고 준비 중</td><td><span class="wf-btn sm" data-go="#dest">배송지 수정</span></td></tr>
+            <tr data-state="paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between err-receipt cancel-confirm-deposit cancel-confirm-bundle"><td>261124-0012-03</td><td>모임집</td><td>안성 모임집</td><td>031-***-4567 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○읍 ○○로 00</td><td>당근 1박스, 유정란 12줄</td><td class="num">3</td><td class="num">0원</td><td>—</td><td>—</td><td>출고 준비 중</td><td><span class="wf-btn sm" data-go="#dest">배송지 수정</span></td></tr>
+            <!-- 결제완료 · 부분 취소 뒤 -->
+            <tr data-state="cancel-done-card cancel-pg-failed refund-wait account account-err"><td>261124-0012-01</td><td>개별</td><td>수령인 A</td><td>010-****-5678 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○읍 ○○로 00, ○동 ○호</td><td>육우 불고기 2팩, 당근 1박스</td><td class="num">2</td><td class="num">9,000원</td><td>경비실에 맡겨 주세요</td><td>포함 1회</td><td>출고 준비 중</td><td><span class="wf-btn sm" data-go="#dest-exported">배송지 수정</span></td></tr>
+            <tr data-state="cancel-done-card cancel-pg-failed refund-wait account account-err" class="dim"><td>261124-0012-02</td><td>개별</td><td>수령인 B</td><td>010-****-1234</td><td>(17500) 경기 안성시 ○○면 ○○길 00</td><td>당근 1박스</td><td class="num">1</td><td class="num">0원</td><td>—</td><td>—</td><td>취소됨</td><td></td></tr>
+            <tr data-state="cancel-done-card cancel-pg-failed refund-wait account account-err"><td>261124-0012-03</td><td>모임집</td><td>안성 모임집</td><td>031-***-4567 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○읍 ○○로 00</td><td>당근 1박스, 유정란 12줄</td><td class="num">3</td><td class="num">0원</td><td>—</td><td>—</td><td>출고 준비 중</td><td><span class="wf-btn sm" data-go="#dest">배송지 수정</span></td></tr>
+            <!-- 일부 발송 -->
+            <tr data-state="partial cancel-shipped dest-exported refund-failed manual manual-err"><td>261124-0012-01</td><td>개별</td><td>수령인 A</td><td>010-****-5678 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○읍 ○○로 00, ○동 ○호</td><td>육우 불고기 2팩, 당근 1박스</td><td class="num">2</td><td class="num">9,000원</td><td>경비실에 맡겨 주세요</td><td>포함 1회</td><td>출고 준비 중</td><td><span class="wf-btn sm" data-go="#dest-exported">배송지 수정</span></td></tr>
+            <tr data-state="partial cancel-shipped dest-exported refund-failed manual manual-err" class="dim"><td>261124-0012-02</td><td>개별</td><td>수령인 B</td><td>010-****-1234</td><td>(17500) 경기 안성시 ○○면 ○○길 00</td><td>당근 1박스</td><td class="num">1</td><td class="num">0원</td><td>—</td><td>—</td><td>취소됨</td><td></td></tr>
+            <tr data-state="partial cancel-shipped dest-exported refund-failed manual manual-err"><td>261124-0012-03</td><td>모임집</td><td>안성 모임집</td><td>031-***-4567 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○읍 ○○로 00</td><td>당근 1박스, 유정란 12줄</td><td class="num">3</td><td class="num">0원</td><td>—</td><td>포함 1회</td><td>123456789012<br><span class="wf-btn sm">배송 조회</span> <span class="wf-btn sm">송장번호 복사</span></td><td><span class="wf-btn sm" data-go="#dest-exported">배송지 수정</span></td></tr>
+            <!-- 발송 -->
+            <tr data-state="shipped"><td>261124-0012-01</td><td>개별</td><td>수령인 A</td><td>010-****-5678 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○읍 ○○로 00, ○동 ○호</td><td>육우 불고기 2팩, 당근 1박스</td><td class="num">2</td><td class="num">9,000원</td><td>경비실에 맡겨 주세요</td><td>포함 1회</td><td>123456789005<br><span class="wf-btn sm">배송 조회</span> <span class="wf-btn sm">송장번호 복사</span></td><td><span class="wf-btn sm" data-go="#dest-exported">배송지 수정</span></td></tr>
+            <tr data-state="shipped"><td>261124-0012-02</td><td>개별</td><td>수령인 B</td><td>010-****-1234 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○면 ○○길 00</td><td>당근 1박스</td><td class="num">1</td><td class="num">0원</td><td>—</td><td>포함 1회</td><td>123456789019<br><span class="wf-btn sm">배송 조회</span> <span class="wf-btn sm">송장번호 복사</span></td><td><span class="wf-btn sm" data-go="#dest-exported">배송지 수정</span></td></tr>
+            <tr data-state="shipped"><td>261124-0012-03</td><td>모임집</td><td>안성 모임집</td><td>031-***-4567 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○읍 ○○로 00</td><td>당근 1박스, 유정란 12줄</td><td class="num">3</td><td class="num">0원</td><td>—</td><td>포함 1회</td><td>123456789012<br><span class="wf-btn sm">배송 조회</span> <span class="wf-btn sm">송장번호 복사</span></td><td><span class="wf-btn sm" data-go="#dest-exported">배송지 수정</span></td></tr>
+            <!-- 기한 초과 자동 취소 -->
+            <tr data-state="cancel-auto paid-after-cancel" class="dim"><td>261124-0012-01</td><td>개별</td><td>수령인 A</td><td>010-****-5678</td><td>(17500) 경기 안성시 ○○읍 ○○로 00, ○동 ○호</td><td>육우 불고기 2팩, 당근 1박스</td><td class="num">2</td><td class="num">9,000원</td><td>경비실에 맡겨 주세요</td><td>—</td><td>—</td><td></td></tr>
+            <tr data-state="cancel-auto paid-after-cancel" class="dim"><td>261124-0012-02</td><td>개별</td><td>수령인 B</td><td>010-****-1234</td><td>(17500) 경기 안성시 ○○면 ○○길 00</td><td>당근 1박스</td><td class="num">1</td><td class="num">0원</td><td>—</td><td>—</td><td>—</td><td></td></tr>
+            <tr data-state="paid-deposit cancel-confirm-deposit-only"><td>261124-0015-01</td><td>모임집</td><td>안성 모임집</td><td>031-***-4567 <span class="wf-btn sm" data-go="#contact">연락처 보기</span></td><td>(17500) 경기 안성시 ○○읍 ○○로 00</td><td>유정란 12줄</td><td class="num">2</td><td class="num">0원</td><td>—</td><td>—</td><td>출고 준비 중</td><td><span class="wf-btn sm" data-go="#dest">배송지 수정</span></td></tr>
+            <tr data-state="cancel-auto paid-after-cancel" class="dim"><td>261124-0012-03</td><td>모임집</td><td>안성 모임집</td><td>031-***-4567</td><td>(17500) 경기 안성시 ○○읍 ○○로 00</td><td>당근 1박스, 유정란 12줄</td><td class="num">3</td><td class="num">0원</td><td>—</td><td>—</td><td>—</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- [7] 관리자 취소 버튼 -->
+      <div class="wf-box none" style="margin-top:14px"><span class="n abs">7</span>
+        <div style="padding-left:14px">
+          <span class="wf-btn danger" data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending" data-go="#cancel-confirm-pending">관리자 취소</span>
+          <span class="wf-btn danger" data-state="va-wait amount-mismatch sync-same sync-failed err-va-cancel" data-go="#err-va-cancel">관리자 취소</span>
+          <span class="wf-btn danger" data-state="paid-card cancel cancel-reason cancel-confirm-card err-state cancel-done-card cancel-pg-failed cancel-confirm-deposit cancel-confirm-bundle" data-go="#cancel">관리자 취소</span>
+          <span class="wf-btn danger" data-state="paid-va sync-done cancel-confirm-va err-paid-between refund-wait account account-err err-receipt" data-go="#cancel-confirm-va">관리자 취소</span>
+          <span class="wf-btn danger" data-state="partial cancel-shipped dest-exported refund-failed manual manual-err" data-go="#cancel-shipped">관리자 취소</span>
+          <span class="wf-btn danger" data-state="paid-deposit cancel-confirm-deposit-only" data-go="#cancel-confirm-deposit-only">관리자 취소</span>
+          <span class="wf-text sm" data-state="shipped cancel-auto paid-after-cancel">(발송·취소된 주문 — 버튼 없음)</span>
+        </div>
+      </div>
+
+      <!-- [10] 환불 기록 -->
+      <div class="wf-box solid" style="margin-top:14px" data-state="cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err paid-after-cancel cancel-auto"><span class="n abs">10</span>
+        <div style="font-weight:bold;margin-bottom:4px">환불 기록</div>
+        <div class="banner" data-state="cancel-pg-failed">⚠ 환불하지 못했습니다: (토스 오류 메시지) 결제·환불 현황에서 다시 시도하거나 직접 환불로 처리해 주세요.</div>
+        <table class="wf">
+          <thead><tr><th>생성</th><th>사유</th><th class="num">금액</th><th>방법</th><th>상태</th><th>처리</th></tr></thead>
+          <tbody>
+            <tr data-state="cancel-done-card"><td>11월 25일(수) 오전 10:20</td><td>관리자 취소</td><td class="num">9,000원</td><td>카드 취소</td><td><span class="st">환불완료</span></td><td>11월 25일(수) 오전 10:20 · 김관리</td></tr>
+            <tr data-state="cancel-pg-failed"><td>11월 25일(수) 오전 10:20</td><td>관리자 취소</td><td class="num">9,000원</td><td>카드 취소</td><td><span class="st urgent">환불 실패</span><div class="wf-text sm">(토스 오류 메시지)</div></td><td><span class="wf-btn sm" data-go="#cancel-done-card">다시 시도</span> <span class="wf-btn sm" data-go="#manual">직접 환불로 처리</span></td></tr>
+            <tr data-state="refund-wait account account-err"><td>11월 25일(수) 오전 10:20</td><td>관리자 취소</td><td class="num">9,000원</td><td>가상계좌 환불</td><td><span class="st wait">환불대기</span></td><td><span class="wf-btn sm primary" data-go="#account">환불 계좌 입력</span></td></tr>
+            <tr data-state="partial cancel-shipped dest-exported"><td>11월 25일(수) 오전 10:20</td><td>관리자 취소</td><td class="num">9,000원</td><td>가상계좌 환불</td><td><span class="st">환불완료</span></td><td>11월 25일(수) 오전 11:00 · 계좌 뒤 4자리 5678 · 김관리</td></tr>
+            <tr data-state="refund-failed manual manual-err"><td>11월 25일(수) 오전 10:20</td><td>관리자 취소</td><td class="num">9,000원</td><td>가상계좌 환불</td><td><span class="st urgent">환불 실패</span><div class="wf-text sm">(토스 오류 메시지)</div></td><td><span class="wf-btn sm" data-go="#partial">다시 시도</span> <span class="wf-btn sm" data-go="#manual">직접 환불로 처리</span></td></tr>
+            <tr data-state="cancel-auto paid-after-cancel"><td>11월 25일(수) 오전 9:03</td><td>기한 초과 자동 취소</td><td class="num">50,000원</td><td>예치금 반환</td><td><span class="st">환불완료</span></td><td>11월 25일(수) 오전 9:03 · system</td></tr>
+            <tr data-state="paid-after-cancel"><td>11월 25일(수) 오전 9:04</td><td>취소된 주문의 결제</td><td class="num">73,800원</td><td>가상계좌 환불</td><td><span class="st wait">환불대기</span></td><td><span class="wf-btn sm primary" data-go="#account">환불 계좌 입력</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- [8] 주문 메모 -->
+      <div class="wf-box solid" style="margin-top:14px"><span class="n abs">8</span>
+        <div class="fld" style="margin-bottom:6px">
+          <label>주문 메모 <span class="cnt" data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel cancel-auto paid-after-cancel paid-deposit cancel-confirm-deposit-only">0/500</span><span class="cnt" data-state="paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err shipped err-receipt cancel-confirm-deposit cancel-confirm-bundle">24/500</span></label>
+          <span class="wf-input area" data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel cancel-auto paid-after-cancel paid-deposit cancel-confirm-deposit-only">연락 내용·확인 사항 기록</span>
+          <span class="wf-input area val" data-state="paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err shipped err-receipt cancel-confirm-deposit cancel-confirm-bundle">11/25 담당자 통화: 수령인 B 당근 취소 요청</span>
+        </div>
+        <div class="row"><span class="wf-text sm" data-state="paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err shipped err-receipt cancel-confirm-deposit cancel-confirm-bundle">마지막 저장 김관리 · 11월 25일(수) 오전 10:15</span><span class="grow"></span><span class="wf-btn" data-go="#memo-saved">메모 저장</span></div>
+      </div>
+
+      <!-- [9] 처리 내역 -->
+      <div class="wf-box solid"><span class="n abs">9</span>
+        <div style="font-weight:bold;margin-bottom:4px">처리 내역 (결제·취소·환불)</div>
+        <div class="kv">
+          <div data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending va-wait amount-mismatch sync-same sync-failed err-va-cancel paid-card cancel cancel-reason cancel-confirm-card err-state paid-va sync-done cancel-confirm-va err-paid-between cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err shipped cancel-auto paid-after-cancel err-receipt cancel-confirm-deposit cancel-confirm-bundle"><b>11월 24일(화) 오전 9:00</b>주문 접수 · 입금할 금액 123,800원 · 계란 예치금 사용 50,000원 · 주문자 김철수</div>
+          <div data-state="paid-deposit cancel-confirm-deposit-only"><b>11월 24일(화) 오후 3:00</b>주문 접수 · 입금할 금액 68,400원 · 계란 예치금 사용 68,400원 · 주문자 김철수</div>
+          <div data-state="paid-deposit cancel-confirm-deposit-only"><b>11월 24일(화) 오후 3:00</b>결제 완료 · 예치금 · 0원</div>
+          <div data-state="pending empty dest dest-err contact memo-saved cancel-confirm-pending paid-card cancel cancel-reason cancel-confirm-card err-state cancel-done-card cancel-pg-failed shipped cancel-confirm-deposit cancel-confirm-bundle"><b>11월 24일(화) 오전 9:05</b>카드 결제 시작 · 토스 주문 ID 261124-0012_P1</div>
+          <div data-state="paid-card cancel cancel-reason cancel-confirm-card err-state cancel-done-card cancel-pg-failed shipped cancel-confirm-deposit cancel-confirm-bundle"><b>11월 24일(화) 오전 9:12</b>결제 완료 · 카드 · 73,800원</div>
+          <div data-state="va-wait amount-mismatch sync-same sync-failed err-va-cancel paid-va sync-done cancel-confirm-va err-paid-between refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err paid-after-cancel err-receipt"><b>11월 24일(화) 오전 9:20</b>가상계좌 발급 · ○○은행 · 김철수</div>
+          <div data-state="paid-va sync-done cancel-confirm-va err-paid-between refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err err-receipt"><b>11월 24일(화) 오후 2:15</b>결제 완료 · 가상계좌 · 73,800원</div>
+          <div data-state="cancel-done-card cancel-pg-failed refund-wait account account-err partial cancel-shipped dest-exported refund-failed manual manual-err"><b>11월 25일(수) 오전 10:20</b>관리자 취소 · 261124-0012-02 수령인 B · 당근 1박스 · 사유 「수령인 요청」 · 김관리</div>
+          <div data-state="cancel-done-card"><b>11월 25일(수) 오전 10:20</b>환불완료 9,000원 · 카드 취소</div>
+          <div data-state="cancel-pg-failed refund-failed manual manual-err"><b>11월 25일(수) 오전 10:20</b>환불 실패 9,000원 · (토스 오류 메시지)</div>
+          <div data-state="refund-wait account account-err"><b>11월 25일(수) 오전 10:20</b>환불대기 9,000원 · 가상계좌 환불</div>
+          <div data-state="partial cancel-shipped dest-exported"><b>11월 25일(수) 오전 11:00</b>환불완료 9,000원 · 가상계좌 환불 · 계좌 뒤 4자리 5678 · 김관리</div>
+          <div data-state="cancel-auto paid-after-cancel"><b>11월 25일(수) 오전 9:03</b>기한 초과 자동 취소 · 결제 기한 11월 25일(수) 오전 9:00</div>
+          <div data-state="cancel-auto paid-after-cancel"><b>11월 25일(수) 오전 9:03</b>계란 예치금 반환 50,000원 · system</div>
+          <div data-state="paid-after-cancel"><b>11월 25일(수) 오전 9:04</b>취소된 주문의 결제 · 가상계좌 73,800원 · 환불대기</div>
+        </div>
+      </div>
+
+      <!-- [17] 하단 사업자 정보 (POL-043) -->
+      <div class="wf-box none" style="margin-top:24px"><span class="n abs">17</span>
+        <div class="note">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주-0000호 · 제주특별자치도 ○○ · 고객센터 064-000-0000 · <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 창 ================= -->
+  <div class="dim-bg" data-state="cancel cancel-reason cancel-shipped cancel-confirm-pending cancel-confirm-card cancel-confirm-va err-va-cancel err-state account account-err manual manual-err dest dest-err cancel-confirm-deposit cancel-confirm-bundle cancel-confirm-deposit-only"></div>
+
+  <!-- [11] 관리자 취소 창 -->
+  <div class="modal wide" data-state="cancel cancel-reason cancel-shipped"><span class="n abs">11</span>
+    <h2>관리자 취소</h2>
+    <table class="wf" style="margin-bottom:8px">
+      <thead><tr><th>배송지</th><th>상품</th><th class="num">현재 수량</th><th>줄일 수량</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="2">261124-0012-01 수령인 A</td><td>육우 불고기</td><td class="num">2팩</td><td><span class="wf-input xs val">0</span></td></tr>
+        <tr><td>당근</td><td class="num">1박스</td><td><span class="wf-input xs val">0</span></td></tr>
+        <tr data-state="cancel cancel-reason"><td>261124-0012-02 수령인 B</td><td>당근</td><td class="num">1박스</td><td><span class="wf-input xs val">1</span></td></tr>
+        <tr data-state="cancel cancel-reason"><td rowspan="2">261124-0012-03 안성 모임집</td><td>당근</td><td class="num">1박스</td><td><span class="wf-input xs val">0</span></td></tr>
+        <tr data-state="cancel cancel-reason"><td>유정란</td><td class="num">12줄</td><td><span class="wf-input xs val">0</span></td></tr>
+        <tr data-state="cancel-shipped" class="dim"><td rowspan="2">261124-0012-03 안성 모임집</td><td>당근</td><td class="num">1박스</td><td rowspan="2"><span class="wf-text err">이미 발송된 배송지는 취소할 수 없습니다.</span></td></tr>
+        <tr data-state="cancel-shipped" class="dim"><td>유정란</td><td class="num">12줄</td></tr>
+      </tbody>
+    </table>
+    <div class="row" style="margin-bottom:8px">
+      <span class="wf-btn sm">송장 없는 수량 모두 선택</span><span class="grow"></span>
+      <b data-state="cancel cancel-reason">취소 수량 당근 1박스 · 취소 금액 9,000원</b>
+      <b data-state="cancel-shipped">취소 수량 0 · 취소 금액 0원</b>
+    </div>
+    <div class="fld"><label class="req">사유 <span class="cnt" data-state="cancel">6/200</span><span class="cnt" data-state="cancel-reason cancel-shipped">0/200</span></label>
+      <span class="wf-input area val" data-state="cancel">수령인 요청</span>
+      <span class="wf-input area err" data-state="cancel-reason">취소 사유(필수)</span>
+      <span class="wf-input area" data-state="cancel-shipped">취소 사유(필수)</span>
+      <div class="wf-text err" data-state="cancel-reason">취소 사유를 적어 주세요.</div>
+    </div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#paid-card">닫기</span>
+      <span class="wf-btn primary" data-state="cancel" data-go="#cancel-confirm-card">다음</span>
+      <span class="wf-btn primary" data-state="cancel-reason">다음</span>
+      <span class="wf-btn primary dis" data-state="cancel-shipped">다음</span>
+    </div>
+  </div>
+
+  <!-- [12] 관리자 취소 확인 창 -->
+  <div class="modal" data-state="cancel-confirm-pending cancel-confirm-card cancel-confirm-va err-va-cancel err-state cancel-confirm-deposit cancel-confirm-bundle cancel-confirm-deposit-only"><span class="n abs">12</span>
+    <h2>관리자 취소</h2>
+    <div class="wf-text" data-state="cancel-confirm-pending">주문 수량을 줄입니다. 결제 전 주문이라 환불은 없습니다.</div>
+    <div class="wf-text" data-state="err-va-cancel">주문 수량을 줄입니다. 결제 전 주문이라 환불은 없습니다. 받은 가상계좌는 취소됩니다.</div>
+    <div class="banner" data-state="err-va-cancel">⚠ 가상계좌를 취소하지 못했습니다: (토스 오류 메시지) 잠시 후 다시 시도해 주세요.</div>
+    <div class="wf-text" data-state="cancel-confirm-card err-state">카드 결제 9,000원을 취소합니다. 취소하면 되돌릴 수 없습니다.</div>
+    <div data-state="cancel-confirm-deposit">
+      <div class="wf-text">취소 금액 34,200원</div>
+      <div class="wf-text">카드 결제 18,400원을 취소합니다. 취소하면 되돌릴 수 없습니다.</div>
+      <div class="wf-text">이 중 15,800원은 계란 예치금으로 돌려줍니다.</div>
+    </div>
+    <div data-state="cancel-confirm-bundle">
+      <div class="wf-text">카드 결제 11,400원을 취소합니다. 취소하면 되돌릴 수 없습니다.</div>
+      <div class="wf-text err">안성 모임집의 계란이 10줄로 줄어 6줄 단위가 아니게 됩니다.</div>
+    </div>
+    <div data-state="cancel-confirm-deposit-only">
+      <div class="wf-text">취소 금액 34,200원</div>
+      <div class="wf-text">이 중 34,200원은 계란 예치금으로 돌려줍니다.</div>
+      <div class="note">PG 환불액이 0원이라 결제수단별 환불 문구 없이 이 줄만 (POL-065)</div>
+    </div>
+    <div class="banner" data-state="err-state">⚠ 주문 상태가 바뀌었습니다. 화면을 새로고침해 주세요. <span class="wf-btn sm" data-go="#paid-card">새로고침</span></div>
+    <div data-state="cancel-confirm-va">
+      <div class="wf-text" style="margin-bottom:8px">9,000원을 환불해야 합니다. 환불 받을 계좌를 지금 넣거나, 나중에 결제·환불 현황에서 넣어 주세요.</div>
+      <div class="fld"><label class="req">은행</label><span class="wf-input wf-sel ">은행 선택(선택)</span></div>
+      <div class="fld"><label class="req">계좌번호</label><span class="wf-input full ">계좌번호(선택)</span></div>
+      <div class="fld"><label class="req">예금주 <span class="cnt">0/20</span></label><span class="wf-input full ">예금주(선택)</span></div>
+      <div class="note">계좌를 넣으면 바로 PG 취소, 비우면 환불대기로 기록 (POL-021)</div>
+    </div>
+    <div class="foot">
+      <span class="wf-btn" data-state="cancel-confirm-pending err-va-cancel" data-go="#pending">닫기</span>
+      <span class="wf-btn" data-state="cancel-confirm-card err-state" data-go="#cancel">닫기</span>
+      <span class="wf-btn" data-state="cancel-confirm-va" data-go="#paid-va">닫기</span>
+      <span class="wf-btn danger" data-state="cancel-confirm-pending" data-go="#pending">관리자 취소</span>
+      <span class="wf-btn danger" data-state="err-va-cancel" data-go="#err-paid-between">관리자 취소</span>
+      <span class="wf-btn danger" data-state="cancel-confirm-card" data-go="#cancel-done-card">관리자 취소</span>
+      <span class="wf-btn danger dis" data-state="err-state">관리자 취소</span>
+      <span class="wf-btn danger" data-state="cancel-confirm-va" data-go="#refund-wait">관리자 취소</span>
+      <span class="wf-btn" data-state="cancel-confirm-deposit cancel-confirm-bundle" data-go="#paid-card">닫기</span>
+      <span class="wf-btn" data-state="cancel-confirm-deposit-only" data-go="#paid-deposit">닫기</span>
+      <span class="wf-btn danger" data-state="cancel-confirm-deposit cancel-confirm-bundle cancel-confirm-deposit-only">관리자 취소</span>
+    </div>
+    <div class="wf-text sm" style="margin-top:6px" data-state="cancel-confirm-card">PG 취소 실패 시 → <a href="#cancel-pg-failed" onclick="setState('cancel-pg-failed');return false">카드 취소 실패</a></div>
+  </div>
+
+  <!-- [13] 환불 계좌 입력 창 -->
+  <div class="modal" data-state="account account-err"><span class="n abs">13</span>
+    <h2>환불 계좌 입력 — 9,000원</h2>
+    <div data-state="account">
+      <div class="fld"><label class="req">은행</label><span class="wf-input wf-sel ">은행 선택</span></div>
+      <div class="fld"><label class="req">계좌번호</label><span class="wf-input full ">숫자만 6~20자리</span></div>
+      <div class="fld"><label class="req">예금주 <span class="cnt">0/20</span></label><span class="wf-input full ">예금주</span></div>
+    </div>
+    <div data-state="account-err">
+      <div class="fld"><label class="req">은행</label><span class="wf-input wf-sel val err">○○은행</span></div>
+      <div class="fld"><label class="req">계좌번호</label><span class="wf-input full val err">12345</span></div>
+      <div class="fld"><label class="req">예금주 <span class="cnt">3/20</span></label><span class="wf-input full val err">홍길동</span></div>
+      <div class="wf-text err">환불 계좌를 확인해 주세요. 계좌번호는 숫자 6~20자리, 예금주는 1~20자입니다.</div>
+    </div>
+    <div class="note">은행 목록 = 토스가 지원하는 은행. 환불이 끝나면 계좌번호는 뒤 4자리만 남긴다 (POL-021)</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#refund-wait">닫기</span>
+      <span class="wf-btn primary" data-state="account" data-go="#account-err">환불 요청</span>
+      <span class="wf-btn primary" data-state="account-err" data-go="#partial">환불 요청</span>
+    </div>
+  </div>
+
+  <!-- [14] 직접 환불 창 -->
+  <div class="modal" data-state="manual manual-err"><span class="n abs">14</span>
+    <h2>직접 환불로 처리 — 9,000원</h2>
+    <div class="banner">⚠ 토스 결제는 취소되지 않습니다. 직접 이체한 뒤에만 처리해 주세요.</div>
+    <div class="fld"><label class="req">환불일</label>
+      <span class="wf-input val" data-state="manual">2026-11-26</span>
+      <span class="wf-input val err" data-state="manual-err">2026-11-20</span>
+      <div class="wf-text err" data-state="manual-err">환불일을 확인해 주세요.</div>
+    </div>
+    <div class="fld"><label>메모 <span class="cnt">0/200</span></label><span class="wf-input area">이체 은행·확인 내용(선택)</span></div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#refund-failed">닫기</span>
+      <span class="wf-btn primary" data-state="manual" data-go="#partial">직접 환불로 처리</span>
+      <span class="wf-btn primary" data-state="manual-err">직접 환불로 처리</span>
+    </div>
+  </div>
+
+  <!-- [15] 배송지 수정 창 -->
+  <div class="modal" data-state="dest dest-err" style="top:40px"><span class="n abs">15</span>
+    <h2>배송지 수정 — 261124-0012-01</h2>
+    <div class="fld"><label class="req">유형</label><span class="radio on"></span>개별 &nbsp; <span class="radio"></span>모임집</div>
+    <div class="fld"><label class="req">이름 <span class="cnt">5/20</span></label><span class="wf-input full val">수령인 A</span></div>
+    <div class="fld"><label>연락처</label>
+      <span class="wf-input full" data-state="dest">010-****-5678 (바꿀 때만 입력)</span>
+      <span class="wf-input full val err" data-state="dest-err">010-123</span>
+      <div class="wf-text err" data-state="dest-err">연락처를 확인해 주세요. 0으로 시작하는 9~11자리 숫자입니다.</div>
+    </div>
+    <div class="fld"><label class="req">주소</label>
+      <div class="row">
+        <span class="wf-input val" style="min-width:70px">17500</span>
+        <span class="wf-input val grow" data-state="dest">경기 안성시 ○○읍 ○○로 00</span>
+        <span class="wf-input grow err" data-state="dest-err">주소 검색으로 고르기</span>
+        <span class="wf-btn sm">주소 검색</span>
+      </div>
+      <div class="wf-text err" data-state="dest-err">[주소 검색]으로 주소를 골라 주세요.</div>
+    </div>
+    <div class="fld"><label>상세주소 <span class="cnt">5/100</span></label><span class="wf-input full val">○동 ○호</span></div>
+    <div class="fld"><label class="req">구역</label><span class="wf-input wf-sel val">안성3구역</span><div class="note">그 주문 그룹과 지역이 같은 그룹 목록 (POL-009)</div></div>
+    <div class="fld"><label class="req">수정 사유 <span class="cnt" data-state="dest">13/100</span><span class="cnt" data-state="dest-err">0/100</span></label>
+      <span class="wf-input full val" data-state="dest">담당자 요청 동호수 정정</span>
+      <span class="wf-input full err" data-state="dest-err">수정 사유(필수)</span>
+      <div class="wf-text err" data-state="dest-err">수정 사유를 적어 주세요.</div>
+    </div>
+    <div class="note">이 주문의 배송지 행만 바뀐다. 그룹 주소록은 그대로다 (POL-011).</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#pending">닫기</span>
+      <span class="wf-btn primary" data-state="dest" data-go="#memo-saved">저장</span>
+      <span class="wf-btn primary" data-state="dest-err">저장</span>
+    </div>
+  </div>
+
+  <!-- [16] 토스트 -->
+  <div class="toast" data-state="memo-saved"><span class="n abs">16</span>저장되었습니다</div>
+  <div class="toast" data-state="cancel-done-card"><span class="n abs">16</span>카드 결제 9,000원을 취소했습니다.</div>
+  <div class="toast" data-state="refund-wait"><span class="n abs">16</span>취소했습니다</div>
+</div>
+</body>
+</html>

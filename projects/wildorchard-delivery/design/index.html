@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>디자인 시안 비교</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --bg:#f5f5f4; --surface:#fff; --ink:#1c1917; --muted:#57534e; --line:#e7e5e4; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Pretendard",-apple-system,"Malgun Gothic",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  header { padding:40px 24px 24px; max-width:1200px; margin:0 auto; }
+  header h1 { font-size:28px; }
+  header p { color:var(--muted); margin-top:6px; max-width:760px; }
+  .grid { max-width:1200px; margin:0 auto; padding:0 24px 60px; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  .sw { height:110px; display:flex; align-items:flex-end; gap:8px; padding:16px; }
+  .sw span { width:34px; height:34px; border-radius:8px; border:1px solid rgba(0,0,0,.08); }
+  .body { padding:18px 20px; flex:1; }
+  .body h2 { font-size:20px; }
+  .body .ref { display:flex; gap:6px; align-items:center; font-size:13px; color:var(--muted); margin:6px 0 10px; }
+  .body ul { padding-left:18px; color:var(--muted); font-size:14px; }
+  .foot { padding:14px 20px 18px; }
+  .foot a { display:inline-flex; gap:6px; align-items:center; text-decoration:none; font-weight:600; color:var(--surface); background:var(--ink); padding:10px 16px; border-radius:10px; min-height:44px; }
+  .ic { width:16px; height:16px; }
+  footer { max-width:1200px; margin:0 auto; padding:0 24px 48px; font-size:14px; color:var(--muted); }
+  footer a { color:inherit; }
+</style>
+</head>
+<body>
+<header>
+  <h1>와일드오차드 배송 관리 — 디자인 시안 3안</h1>
+  <p>같은 화면 세 개(SCR-007 상품 목록, SCR-008 주문서, SCR-017 주문 현황)에 Lazyweb 레퍼런스 하나씩을 바탕으로 한 시각 방향을 입혔습니다. 기능·문구는 화면정의서와 같고, 시안마다 색·글꼴·카드 형태·밀도만 다릅니다. 와이어프레임(04-screens/)은 로파이 그대로 둡니다.</p>
+</header>
+<main class="grid">
+  <article class="card">
+    <div class="sw" style="background:#16432b"><span style="background:#1f5a3a"></span><span style="background:#ffe25a"></span><span style="background:#f3efe6"></span><span style="background:#8a6d3b"></span></div>
+    <div class="body">
+      <h2>A안 · 따뜻한 농장형</h2>
+      <div class="ref"><i data-lucide="link" class="ic"></i>Whole Foods Market 상품 화면</div>
+      <ul><li>짙은 녹색 + 크림, 세리프 제목</li><li>사진 자리가 큰 2열 상품 카드</li><li>노란 띠로 강조한 가격</li></ul>
+    </div>
+    <div class="foot"><a href="concept-a-농장형.html"><i data-lucide="arrow-right" class="ic"></i>A안 보기</a></div>
+  </article>
+  <article class="card">
+    <div class="sw" style="background:#111418"><span style="background:#1463ff"></span><span style="background:#fff"></span><span style="background:#f5f6f8"></span><span style="background:#6b7280"></span></div>
+    <div class="body">
+      <h2>B안 · 깔끔한 업무형</h2>
+      <div class="ref"><i data-lucide="link" class="ic"></i>Square 대시보드 All orders</div>
+      <ul><li>흰 바탕 + 파란 강조색 하나</li><li>촘촘한 행 목록, 상태 탭과 필터 칩</li><li>관리자 표 옆 오른쪽 상세 패널에서 바로 입금 확인</li></ul>
+    </div>
+    <div class="foot"><a href="concept-b-업무형.html"><i data-lucide="arrow-right" class="ic"></i>B안 보기</a></div>
+  </article>
+  <article class="card">
+    <div class="sw" style="background:#1a1a1a"><span style="background:#b4002d"></span><span style="background:#fff"></span><span style="background:#000"></span><span style="background:#ffe8b3"></span></div>
+    <div class="body">
+      <h2>C안 · 큰 글씨 접근성형</h2>
+      <div class="ref"><i data-lucide="link" class="ic"></i>Target 앱 Buy Again</div>
+      <ul><li>본문 18px · 상품명 22px 이상, 굵은 테두리</li><li>화면 폭 전체를 쓰는 큰 카드 한 장에 할 일 하나</li><li>버튼 높이 56~64px, 아이콘 + 글자</li></ul>
+    </div>
+    <div class="foot"><a href="concept-c-큰글씨형.html"><i data-lucide="arrow-right" class="ic"></i>C안 보기</a></div>
+  </article>
+</main>
+<footer>레퍼런스 정리: <a href="lazyweb-레퍼런스-보고서.md">lazyweb-레퍼런스-보고서.md</a> · <a href="https://www.lazyweb.com/agentic-search/17262df4-f180-45f2-bea3-adc5bea927f3">Lazyweb 모음</a></footer>
+<script>lucide.createIcons();</script>
+</body>
+</html>

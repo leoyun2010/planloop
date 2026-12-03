@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-028 그룹 상세 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-028 그룹 상세</strong> · v0.3 · 상태: 초안 · 정의서: <a href="SCR-028-그룹상세.md">SCR-028-그룹상세.md</a>
+  <div class="tags">REQ-002, REQ-006, REQ-030, REQ-033, REQ-052 · POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-039, POL-040, POL-043, POL-064, POL-065 · /admin/groups/:id · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(담당자 없음)</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="full" onclick="setState('full')">담당자 10명</button>
+  <button data-s="add" onclick="setState('add')">창: 담당자 등록</button>
+  <button data-s="err-add-name" onclick="setState('err-add-name')">에러: 등록 이름</button>
+  <button data-s="err-add-phone" onclick="setState('err-add-phone')">에러: 등록 휴대폰번호 형식</button>
+  <button data-s="err-add-dup" onclick="setState('err-add-dup')">에러: 이미 등록된 번호</button>
+  <button data-s="err-add-full" onclick="setState('err-add-full')">에러: 그룹 10명</button>
+  <button data-s="added" onclick="setState('added')">창: 초기 비밀번호</button>
+  <button data-s="move" onclick="setState('move')">창: 그룹 바꾸기</button>
+  <button data-s="err-move-full" onclick="setState('err-move-full')">에러: 옮길 그룹 10명</button>
+  <button data-s="disable-confirm" onclick="setState('disable-confirm')">창: 사용 중지</button>
+  <button data-s="err-status" onclick="setState('err-status')">에러: 상태 바꿀 수 없음</button>
+  <button data-s="temp-confirm" onclick="setState('temp-confirm')">창: 임시 비밀번호 확인</button>
+  <button data-s="temp-result" onclick="setState('temp-result')">창: 임시 비밀번호 결과</button>
+  <button data-s="edit" onclick="setState('edit')">창: 이름·번호 고치기</button>
+  <button data-s="err-group" onclick="setState('err-group')">에러: 그룹 정보</button>
+  <button data-s="saved" onclick="setState('saved')">저장 완료</button>
+  <button data-s="dep-charge" onclick="setState('dep-charge')">창: 예치금 충전 기록</button>
+  <button data-s="dep-err-amount" onclick="setState('dep-err-amount')">에러: 예치금 금액 범위</button>
+  <button data-s="dep-err-date" onclick="setState('dep-err-date')">에러: 받은 날</button>
+  <button data-s="dep-charge-confirm" onclick="setState('dep-charge-confirm')">창: 충전 기록 확인</button>
+  <button data-s="dep-saved" onclick="setState('dep-saved')">예치금 충전 기록 완료</button>
+  <button data-s="dep-adjust" onclick="setState('dep-adjust')">창: 예치금 정정</button>
+  <button data-s="dep-err-reason" onclick="setState('dep-err-reason')">에러: 정정 사유 없음</button>
+  <button data-s="dep-err-negative" onclick="setState('dep-err-negative')">에러: 잔액보다 많이 빼기</button>
+  <button data-s="dep-adjust-confirm" onclick="setState('dep-adjust-confirm')">창: 정정 확인</button>
+  <button data-s="dep-adjusted" onclick="setState('dep-adjusted')">예치금 정정 완료</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-019-결제환불현황.html">결제·환불 현황</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a class="on" href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><span class="wf-btn sm" data-go="SCR-023-그룹관리.html">← 그룹 목록</span>
+      <h1 style="display:inline" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved loading err-load dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">안성1구역</h1><h1 style="display:inline" data-state="empty">안양</h1>
+      <span class="wf-text sm" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved loading err-load dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"> · 지역 안성</span><span class="wf-text sm" data-state="empty"> · 지역 안양</span></div>
+
+    <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><div style="margin-top:10px"><span class="wf-btn" data-go="#default">다시 시도</span> <span class="wf-btn" data-go="SCR-023-그룹관리.html">← 그룹 목록</span></div></div>
+    <div class="banner" data-state="err-status"><span class="wf-text err">이 계정 상태에서는 바꿀 수 없습니다.</span></div>
+
+    <!-- [3] 그룹 정보 -->
+    <div class="wf-box solid" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="n abs">3</span>
+      <div class="row">
+        <div class="fld"><label class="req">그룹 이름</label>
+          <span data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="wf-input val">안성1구역</span></span><span data-state="empty"><span class="wf-input val">안양</span></span>
+          <div class="wf-text err" data-state="err-group">같은 이름의 그룹이 있습니다.</div></div>
+        <div class="fld"><label class="req">지역</label><span data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="wf-input val">안성</span></span><span data-state="empty"><span class="wf-input val">안양</span></span></div>
+        <span class="grow"></span><span class="wf-btn primary dis">저장</span>
+      </div>
+      <div class="wf-text sm">그룹 이름을 바꿔도 이미 제출된 주문에는 제출 때의 그룹 이름이 남습니다.</div>
+    </div>
+
+    <!-- [4] 그룹 요약 -->
+    <div class="wf-box" style="padding:8px 12px" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="n abs">4</span>
+      <span data-state="default add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">담당자(사용) 3/10 · 텔레그램 연결 2명 · 수령인 214 · 주문 38</span>
+      <span data-state="full">담당자(사용) <b>10/10</b> · 텔레그램 연결 6명 · 수령인 214 · 주문 38</span>
+      <span data-state="empty">담당자(사용) 0/10 · 텔레그램 연결 0명 · 수령인 0 · 주문 0</span>
+    </div>
+    <div class="wf-box" data-state="loading"><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+
+    <!-- [5] 담당자 표 -->
+    <div class="wf-box solid" style="padding:8px" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="n abs">5</span>
+      <div class="row"><b class="grow">담당자</b>
+        <span data-state="default add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="wf-btn primary" data-go="#add">담당자 등록</span></span>
+        <span data-state="full"><span class="wf-btn primary dis" title="한 그룹에는 담당자를 10명까지 둘 수 있습니다. 쓰지 않는 담당자의 사용 중지를 관리자에게 요청해 주세요.">담당자 등록</span></span></div>
+      <table class="wf" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">
+        <tr><th>이름</th><th>휴대폰번호</th><th>상태</th><th>비밀번호</th><th>텔레그램</th><th>등록</th><th>동작</th></tr>
+        <tr><td>홍길동</td><td>010-2222-3333</td><td><span class="st ok">사용</span></td><td>—</td><td>연결됨</td><td>11월 20일 · 김관리</td><td><span class="wf-btn sm" data-go="#move">그룹 바꾸기</span> <span class="wf-btn sm" data-go="#disable-confirm">사용 중지</span> <span class="wf-btn sm" data-go="#temp-confirm">임시 비밀번호 발급</span> <span class="wf-btn sm" data-go="#edit">이름·번호 고치기</span></td></tr>
+        <tr><td>이영희</td><td>010-3333-4444</td><td><span class="st ok">사용</span></td><td>첫 로그인 전 · 11월 27일(금) 오후 3:00까지</td><td>연결 안 됨</td><td>11월 20일 · 엑셀(김관리)</td><td><span class="wf-btn sm" data-go="#move">그룹 바꾸기</span> <span class="wf-btn sm" data-go="#disable-confirm">사용 중지</span> <span class="wf-btn sm" data-go="#temp-confirm">임시 비밀번호 발급</span> <span class="wf-btn sm" data-go="#edit">이름·번호 고치기</span></td></tr>
+        <tr><td>박민수</td><td>010-5555-6666</td><td><span class="st ok">사용</span></td><td>—</td><td>연결됨</td><td>11월 22일 · 홍길동(담당자)</td><td><span class="wf-btn sm" data-go="#move">그룹 바꾸기</span> <span class="wf-btn sm" data-go="#disable-confirm">사용 중지</span> <span class="wf-btn sm" data-go="#temp-confirm">임시 비밀번호 발급</span> <span class="wf-btn sm" data-go="#edit">이름·번호 고치기</span></td></tr>
+        <tr class="dim"><td>최○○</td><td>010-7777-1111</td><td><span class="st cancel" style="text-decoration:none">사용 중지</span></td><td>—</td><td>연결 안 됨</td><td>11월 20일 · 김관리</td><td><span class="wf-btn sm" data-go="#move">그룹 바꾸기</span> <span class="wf-btn sm" data-go="#saved">다시 사용</span></td></tr>
+        <tr data-state="full"><td colspan="7" class="wf-text sm">… (사용 담당자 10명 — 목업은 4행만 표시)</td></tr>
+      </table>
+      <div class="center" data-state="empty"><div class="ic"></div>이 그룹에 담당자가 없습니다. [담당자 등록]으로 담당자를 등록해 주세요.</div>
+      <div class="wf-text sm" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">정렬: 사용 → 사용 중지, 이름순 · 휴대폰번호는 가리지 않음(POL-037 예외) · 텔레그램은 연결 여부만</div>
+    </div>
+
+    <!-- [16] 예치금 (POL-064) -->
+    <div class="wf-box solid" style="padding:8px" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="n abs">16</span>
+      <div class="row"><b class="grow">예치금</b>
+        <span>잔액 <b data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm" style="font-size:18px">120,000원</b><b data-state="dep-saved" style="font-size:18px">170,000원</b><b data-state="dep-adjusted" style="font-size:18px">110,000원</b><b data-state="empty" style="font-size:18px">0원</b></span>
+        <span class="wf-btn primary" data-go="#dep-charge">충전 기록</span> <span class="wf-btn" data-go="#dep-adjust">정정</span></div>
+      <div class="wf-text sm">계란 주문의 입금할 금액에서 자동으로 빠집니다. 돈은 시스템 밖에서 받고 여기에는 기록만 합니다. 기록은 지우거나 고칠 수 없고, 잘못 넣었으면 [정정]으로 바로잡습니다.</div>
+      <table class="wf" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">
+        <tr><th>일시</th><th>구분</th><th class="num">금액</th><th class="num">잔액</th><th>주문번호</th><th>처리자</th><th>받은 날</th><th>메모·사유</th></tr>
+        <tr data-state="dep-saved" class="hl"><td>11월 26일(목) 오전 11:10</td><td>충전</td><td class="num">+50,000원</td><td class="num">170,000원</td><td>—</td><td>김관리</td><td>11월 26일(목)</td><td>11월분 계란 선입금</td></tr>
+        <tr data-state="dep-adjusted" class="hl"><td>11월 26일(목) 오전 11:10</td><td>정정</td><td class="num">−10,000원</td><td class="num">110,000원</td><td>—</td><td>김관리</td><td>—</td><td>현금 반환</td></tr>
+        <tr><td>11월 25일(수) 오후 2:10</td><td>주문 취소 반환</td><td class="num">+56,430원</td><td class="num">120,000원</td><td><span class="wf-btn link" data-go="SCR-018-주문상세관리자.html">261124-0031</span></td><td>system</td><td>—</td><td>—</td></tr>
+        <tr><td>11월 24일(화) 오후 2:00</td><td>주문 사용</td><td class="num">−56,430원</td><td class="num">63,570원</td><td><span class="wf-btn link" data-go="SCR-018-주문상세관리자.html">261124-0031</span></td><td>홍길동</td><td>—</td><td>—</td></tr>
+        <tr><td>11월 24일(화) 오전 11:40</td><td>정정</td><td class="num">−10,000원</td><td class="num">120,000원</td><td>—</td><td>김관리</td><td>—</td><td>충전 금액 잘못 입력</td></tr>
+        <tr><td>11월 24일(화) 오전 11:30</td><td>충전</td><td class="num">+130,000원</td><td class="num">130,000원</td><td>—</td><td>김관리</td><td>11월 23일(월)</td><td>이관</td></tr>
+      </table>
+      <div class="center" data-state="empty">예치금 내역이 없습니다.</div>
+      <div class="wf-text sm" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">최근 것부터 · 구분 충전 · 정정 · 주문 사용 · 주문 취소 반환 · 잔액 = 내역 금액의 합 (POL-064) · 주문번호를 누르면 SCR-018</div>
+    </div>
+
+    <!-- [13] 담당자 등록 이력 -->
+    <div class="wf-box solid" style="padding:8px" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved empty dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted"><span class="n abs">13</span>
+      <b>담당자 등록 이력</b>
+      <table class="wf" data-state="default full add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm err-status temp-confirm temp-result edit err-group saved dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm dep-saved dep-adjusted">
+        <tr><th>일시</th><th>등록한 사람</th><th>대상</th><th>방법</th></tr>
+        <tr><td>11월 22일(일) 오후 8:10</td><td>홍길동(담당자)</td><td>박민수</td><td>담당자 추가(내 정보)</td></tr>
+        <tr><td>11월 20일(금) 오후 3:00</td><td>김관리(관리자)</td><td>이영희 외 1명</td><td>엑셀 일괄</td></tr>
+      </table>
+      <div class="center" data-state="empty">등록 이력이 없습니다.</div>
+    </div>
+
+    <!-- [15] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">15</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+
+  <div class="dim-bg" data-state="add err-add-name err-add-phone err-add-dup err-add-full added move err-move-full disable-confirm temp-confirm temp-result edit dep-charge dep-err-amount dep-err-date dep-charge-confirm dep-adjust dep-err-reason dep-err-negative dep-adjust-confirm"></div>
+
+  <!-- [6] 담당자 등록 창 -->
+  <div class="modal" data-state="add err-add-name err-add-phone err-add-dup err-add-full"><span class="n abs">6</span>
+    <h2>담당자 등록 — 안성1구역</h2>
+    <div class="fld"><label class="req">이름</label>
+      <div data-state="add err-add-phone err-add-dup err-add-full"><span class="wf-input full val">정새봄</span></div>
+      <div data-state="err-add-name"><span class="wf-input full err">이름</span><div class="wf-text err">이름을 입력해 주세요.</div></div></div>
+    <div class="fld"><label class="req">휴대폰번호</label>
+      <div data-state="add err-add-name err-add-full"><span class="wf-input full val">010-8888-2222</span></div>
+      <div data-state="err-add-phone"><span class="wf-input full val err">011-888-2222</span><div class="wf-text err">휴대폰번호를 확인해 주세요. 010으로 시작하는 11자리 숫자입니다.</div></div>
+      <div data-state="err-add-dup"><span class="wf-input full val err">010-1234-5678</span><div class="wf-text err">이미 등록된 휴대폰번호입니다: 김철수 (안산3구역)</div></div></div>
+    <div class="wf-text err" data-state="err-add-full">한 그룹에는 담당자를 10명까지 둘 수 있습니다. 쓰지 않는 담당자의 사용 중지를 관리자에게 요청해 주세요.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="#added">등록</span></div>
+  </div>
+
+  <!-- [7] 초기 비밀번호 결과 창 -->
+  <div class="modal" data-state="added"><span class="n abs">7</span>
+    <h2>담당자 등록 완료</h2>
+    <div class="wf-text">정새봄 님의 초기 비밀번호: <b style="font-family:monospace;font-size:20px">k7mp3xq9ra</b> — 이 화면을 닫으면 다시 볼 수 없습니다. 12월 1일(화) 오전 11:05까지 첫 로그인을 하도록 전해 주세요.</div>
+    <div class="foot"><span class="wf-btn">복사</span><span class="wf-btn primary" data-go="#saved">닫기</span></div>
+  </div>
+
+  <!-- [8] 그룹 바꾸기 창 -->
+  <div class="modal" data-state="move err-move-full"><span class="n abs">8</span>
+    <h2>그룹 바꾸기 — 홍길동</h2>
+    <div class="fld"><label class="req">바꿀 그룹</label><span class="wf-input full val wf-sel">안성2구역</span></div>
+    <div class="wf-text">홍길동 님의 그룹을 바꿉니다. 바꾼 그룹: 안성2구역. 지금까지의 주문과 주소록은 안성1구역에 남고, 바꾼 뒤에는 안성2구역의 주문과 주소록만 봅니다.</div>
+    <div class="wf-text err" data-state="err-move-full">한 그룹에는 담당자를 10명까지 둘 수 있습니다. 쓰지 않는 담당자의 사용 중지를 관리자에게 요청해 주세요.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="#saved">그룹 바꾸기</span></div>
+  </div>
+
+  <!-- [9] 사용 중지 확인 창 -->
+  <div class="modal" data-state="disable-confirm"><span class="n abs">9</span>
+    <h2>사용 중지</h2>
+    <div class="wf-text">홍길동님의 사용을 중지할까요? 바로 로그아웃되고 다시 로그인할 수 없습니다. 이 담당자가 낸 결제대기 주문은 같은 그룹의 다른 담당자가 결제하거나 결제 기한이 지나면 자동 취소됩니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn danger" data-go="#saved">사용 중지</span></div>
+  </div>
+
+  <!-- [10] 임시 비밀번호 발급 확인 창 -->
+  <div class="modal" data-state="temp-confirm"><span class="n abs">10</span>
+    <h2>임시 비밀번호 발급</h2>
+    <div class="wf-text">홍길동(010-2222-3333)님에게 임시 비밀번호를 발급할까요? 지금 비밀번호는 바로 쓸 수 없게 되고, 로그인된 기기에서 모두 로그아웃됩니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="#temp-result">발급</span></div>
+  </div>
+
+  <!-- [11] 임시 비밀번호 결과 창 -->
+  <div class="modal" data-state="temp-result"><span class="n abs">11</span>
+    <h2>임시 비밀번호 발급</h2>
+    <div class="wf-text">임시 비밀번호: <b style="font-family:monospace;font-size:20px">p4wz8nk3ta</b> — 이 화면을 닫으면 다시 볼 수 없습니다. 11월 25일(수) 오전 11:05까지 쓸 수 있습니다.</div>
+    <div class="foot"><span class="wf-btn">복사</span><span class="wf-btn primary" data-go="#default">닫기</span></div>
+  </div>
+
+  <!-- [12] 이름·번호 고치기 창 -->
+  <div class="modal" data-state="edit"><span class="n abs">12</span>
+    <h2>이름·휴대폰번호 고치기 — 홍길동</h2>
+    <div class="fld"><label class="req">이름</label><span class="wf-input full val">홍길동</span></div>
+    <div class="fld"><label class="req">휴대폰번호</label><span class="wf-input full val">010-2222-3333</span>
+      <div class="wf-text sm">휴대폰번호를 바꾸면 다음 로그인부터 새 번호로 로그인합니다.</div></div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="#saved">저장</span></div>
+  </div>
+
+  <!-- [17] 예치금 충전 기록 창 -->
+  <div class="modal" data-state="dep-charge dep-err-amount dep-err-date"><span class="n abs">17</span>
+    <h2>예치금 충전 기록 — 안성1구역</h2>
+    <div class="wf-text sm" style="margin-bottom:8px">지금 잔액 120,000원</div>
+    <div class="fld"><label class="req">금액</label>
+      <div data-state="dep-charge dep-err-date"><span class="wf-input val">50,000</span> 원</div>
+      <div data-state="dep-err-amount"><span class="wf-input val err">0</span> 원<div class="wf-text err">금액을 확인해 주세요. 1원~10,000,000원 사이 정수입니다.</div></div></div>
+    <div class="fld"><label class="req">받은 날</label>
+      <div data-state="dep-charge dep-err-amount"><span class="wf-input val">2026-11-26</span></div>
+      <div data-state="dep-err-date"><span class="wf-input val err">2026-11-27</span><div class="wf-text err">받은 날을 확인해 주세요. 오늘이나 그 전 날짜여야 합니다.</div></div></div>
+    <div class="fld"><label>메모 <span class="cnt">10/100</span></label><span class="wf-input full val">11월분 계란 선입금</span>
+      <div class="wf-text sm">지역별 선입금 잔액을 옮길 때는 「이관」이라고 적습니다.</div></div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span>
+      <span data-state="dep-charge"><span class="wf-btn primary" data-go="#dep-charge-confirm">기록</span></span>
+      <span data-state="dep-err-amount dep-err-date"><span class="wf-btn primary">기록</span></span></div>
+  </div>
+
+  <!-- [18] 충전 기록 확인 창 -->
+  <div class="modal" data-state="dep-charge-confirm"><span class="n abs">18</span>
+    <h2>예치금 충전 기록</h2>
+    <div class="wf-text">안성1구역 예치금에 50,000원을 충전으로 기록합니다. 기록은 지울 수 없고, 잘못 넣었으면 정정으로 바로잡아야 합니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#dep-charge">취소</span><span class="wf-btn primary" data-go="#dep-saved">기록</span></div>
+  </div>
+
+  <!-- [19] 예치금 정정 창 -->
+  <div class="modal" data-state="dep-adjust dep-err-reason dep-err-negative"><span class="n abs">19</span>
+    <h2>예치금 정정 — 안성1구역</h2>
+    <div class="wf-text sm" style="margin-bottom:8px">지금 잔액 120,000원</div>
+    <div class="fld"><label class="req">구분</label><span class="radio"></span>더하기 &nbsp; <span class="radio on"></span>빼기</div>
+    <div class="fld"><label class="req">금액</label>
+      <div data-state="dep-adjust dep-err-reason"><span class="wf-input val">10,000</span> 원</div>
+      <div data-state="dep-err-negative"><span class="wf-input val err">150,000</span> 원<div class="wf-text err">잔액보다 많이 뺄 수 없습니다. 지금 잔액 120,000원</div></div></div>
+    <div class="fld"><label class="req">사유 <span class="cnt" data-state="dep-adjust dep-err-negative">5/100</span><span class="cnt" data-state="dep-err-reason">0/100</span></label>
+      <div data-state="dep-adjust dep-err-negative"><span class="wf-input full val">현금 반환</span></div>
+      <div data-state="dep-err-reason"><span class="wf-input full err">사유</span><div class="wf-text err">정정 사유를 적어 주세요.</div></div></div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span>
+      <span data-state="dep-adjust"><span class="wf-btn primary" data-go="#dep-adjust-confirm">정정</span></span>
+      <span data-state="dep-err-reason dep-err-negative"><span class="wf-btn primary">정정</span></span></div>
+  </div>
+
+  <!-- [20] 정정 확인 창 -->
+  <div class="modal" data-state="dep-adjust-confirm"><span class="n abs">20</span>
+    <h2>예치금 정정</h2>
+    <div class="wf-text">안성1구역 예치금을 −10,000원 정정합니다. 정정 뒤 잔액 110,000원</div>
+    <div class="foot"><span class="wf-btn" data-go="#dep-adjust">취소</span><span class="wf-btn primary" data-go="#dep-adjusted">정정</span></div>
+  </div>
+
+  <!-- [14] 토스트 -->
+  <div class="toast" data-state="saved"><span class="n abs">14</span>저장되었습니다</div>
+  <div class="toast" data-state="dep-saved"><span class="n abs">14</span>예치금을 기록했습니다. 잔액 170,000원</div>
+  <div class="toast" data-state="dep-adjusted"><span class="n abs">14</span>예치금을 기록했습니다. 잔액 110,000원</div>
+</div>
+</body>
+</html>

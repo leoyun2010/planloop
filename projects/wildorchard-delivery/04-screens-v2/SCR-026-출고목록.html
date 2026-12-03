@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-026 출고 목록 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-026 출고 목록</strong> · v0.8 · 상태: 초안 · 정의서: <a href="SCR-026-출고목록.md">SCR-026-출고목록.md</a>
+  <div class="tags">REQ-026, REQ-027, REQ-028, REQ-054, REQ-056 · POL-013, POL-018, POL-022, POL-023, POL-025, POL-029, POL-033, POL-037, POL-039, POL-043, POL-063, POL-066, POL-070, POL-072 · REQ-065 · /logistics · PC 틀(1280px) · 관리자 전용(D-89 — 역할 물류 없음)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본(출고 대기)</button>
+  <button data-s="all" onclick="setState('all')">전체 보기</button>
+  <button data-s="stage" onclick="setState('stage')">출고 단계 필터</button>
+  <button data-s="cutoff" onclick="setState('cutoff')">출고 마감 필터</button>
+  <button data-s="ship-date" onclick="setState('ship-date')">출고일 필터</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="empty-filter" onclick="setState('empty-filter')">빈 상태: 필터 결과 없음</button>
+  <button data-s="selected" onclick="setState('selected')">행 선택</button>
+  <button data-s="box-manual" onclick="setState('box-manual')">박스 수 직접 구성</button>
+  <button data-s="pack-dialog" onclick="setState('pack-dialog')">포장 대기로 묶기 창</button>
+  <button data-s="err-pack-date" onclick="setState('err-pack-date')">에러: 출고일</button>
+  <button data-s="err-pack-nothing" onclick="setState('err-pack-nothing')">에러: 묶을 배송지 없음</button>
+  <button data-s="err-pack-taken" onclick="setState('err-pack-taken')">에러: 이미 다른 묶음</button>
+  <button data-s="tab-packings" onclick="setState('tab-packings')">포장 묶음 탭</button>
+  <button data-s="tab-packings-empty" onclick="setState('tab-packings-empty')">포장 묶음 탭: 빈 상태</button>
+  <button data-s="exported-skip" onclick="setState('exported-skip')">내보내기: 일부 빠짐</button>
+  <button data-s="err-box" onclick="setState('err-box')">에러: 박스 수 범위</button>
+  <button data-s="err-box-locked" onclick="setState('err-box-locked')">에러: 박스 수 잠김</button>
+  <button data-s="invoice-edit" onclick="setState('invoice-edit')">송장번호 수정</button>
+  <button data-s="err-invoice" onclick="setState('err-invoice')">에러: 송장번호 수정</button>
+  <button data-s="saved" onclick="setState('saved')">저장 완료</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통) — 관리자 사이드바 (D-89: 물류 사이드바 없음) -->
+  <div>
+    <div class="gnb"><span class="n abs">1</span>
+      <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+      <a href="SCR-036-대시보드.html">대시보드</a>
+      <div class="side-label">판매</div>
+      <a href="SCR-017-주문현황.html">주문 현황</a>
+      <a href="SCR-045-판매관리.html">판매 관리</a>
+      <a href="SCR-020-상품관리.html">상품 관리</a>
+      <div class="side-label">재고</div>
+      <a href="SCR-043-재고현황.html">재고 현황</a>
+      <a href="SCR-044-입고관리.html">입고 관리</a>
+      <div class="side-label">출고</div>
+      <a class="on" href="SCR-026-출고목록.html">출고 목록</a>
+      <a href="SCR-027-송장업로드.html">송장 업로드</a>
+      <div class="side-label">관리</div>
+      <a href="SCR-023-그룹관리.html">그룹 관리</a>
+      <a href="SCR-024-사용자관리.html">사용자 관리</a>
+      <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+      <a href="SCR-033-공지관리.html">공지 관리</a>
+      <div class="side-label">분석</div>
+      <a href="SCR-037-운영통계.html">운영 통계</a>
+      <a href="SCR-038-처리기록.html">처리 기록</a>
+      <div class="side-label">설정</div>
+      <a href="SCR-025-운영설정.html">운영 설정</a>
+      <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+      <div class="spacer"></div>
+      <div class="me">김관리 · 관리자</div>
+      <a href="SCR-016-내정보.html">내 정보</a>
+      <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><h1>출고 목록</h1><span class="spacer"></span></div>
+
+    <!-- [15] 탭 -->
+    <div data-state="default ship-date all stage cutoff loading empty empty-filter selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved err-load"><div class="tabs"><span class="n abs">15</span>
+      <div class="on">배송지</div><div data-go="#tab-packings">포장 묶음</div>
+    </div></div>
+    <div data-state="tab-packings tab-packings-empty"><div class="tabs"><span class="n abs">15</span>
+      <div data-go="#default">배송지</div><div class="on">포장 묶음</div>
+    </div></div>
+
+    <!-- ===== [배송지] 탭 ===== -->
+    <div data-state="default ship-date all stage cutoff loading empty empty-filter selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved err-load">
+    <!-- [3] 필터바 -->
+    <div class="filterbar"><span class="n abs">3</span>
+      보기:
+      <span data-state="default ship-date stage cutoff loading empty empty-filter selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked saved err-load"><span class="radio on"></span>출고 대기 <span class="radio" data-go="#all"></span>전체</span>
+      <span data-state="all invoice-edit err-invoice"><span class="radio" data-go="#default"></span>출고 대기 <span class="radio on"></span>전체</span>
+      <span data-state="default ship-date all cutoff loading empty empty-filter selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved err-load"><span class="wf-input wf-sel" data-go="#stage">출고 단계: 전체</span></span>
+      <span data-state="stage"><span class="wf-input wf-sel val">출고 단계: 포장 대기</span></span>
+      <span data-state="default ship-date all stage cutoff loading empty selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved err-load"><span class="wf-input wf-sel">상품: 전체</span></span>
+      <span data-state="empty-filter"><span class="wf-input wf-sel val">상품: 우유</span></span>
+      <span data-state="default all stage cutoff loading empty empty-filter selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved err-load"><span class="wf-input wf-sel" data-go="#ship-date" title="전체 · 일반 · 구독">종류: 전체</span></span>
+      <span data-state="ship-date"><span class="wf-input wf-sel val">종류: 구독</span></span>
+      <span class="wf-input wf-sel">그룹·지역: 전체</span>
+      <span class="wf-input clearable" data-ph="결제 완료일 시작">결제 완료일 시작</span> ~ <span class="wf-input clearable" data-ph="결제 완료일 끝">결제 완료일 끝</span>
+      <span style="position:relative"><span class="n">13</span><span class="flabel">출고 마감</span> 결제 완료 ~ <span data-state="default ship-date all stage loading empty empty-filter selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved err-load"><span class="wf-input clearable" data-ph="일시 고르기" data-go="#cutoff">일시 고르기</span></span><span data-state="cutoff"><span class="wf-input val clearable" data-ph="일시 고르기">11월 25일(수) 14:00</span></span>까지 <span class="wf-text sm">(일반 주문 행)</span></span>
+      <!-- [20] 출고일 필터 — 구독 행에만 (POL-022 예외, POL-070) -->
+      <span style="position:relative"><span class="n">20</span><span class="flabel">출고일</span> <span data-state="default all stage cutoff loading empty empty-filter selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved err-load"><span class="wf-input clearable" data-ph="날짜 고르기" data-go="#ship-date">날짜 고르기</span></span><span data-state="ship-date"><span class="wf-input val clearable" data-ph="날짜 고르기">12월 3일(목)</span></span> <span class="wf-text sm">(구독 행)</span></span>
+      <div class="wf-text sm">출고 단계 「발송」은 보기 「전체」일 때만 고를 수 있다(「제안」) · 출고 마감은 일반 주문 행에만, 출고일은 구독 행에만 걸린다 — 종류로 한쪽만 볼 수 있다(「제안값」, POL-022)</div>
+    </div>
+    <!-- [13] 출고 마감 필터 요약 -->
+    <div class="banner info" data-state="cutoff">11월 25일(수) 14:00까지 결제된 주문 3건 · 배송지 4곳
+      <div class="wf-text sm">결제 완료 시각이 이 일시 이하인 일반 주문 행만 보입니다 (D-40, POL-022). 구독 행은 이 필터로 빠지지 않습니다(출고일 필터로 거름, 요약 숫자에도 넣지 않음 — 「제안값」). 목요일 출고 고기는 「수요일 14:00」(D-65)로 거른 뒤 출고일 목요일로 묶습니다(POL-066).</div></div>
+
+    <!-- [11] 안내 배너 -->
+    <div class="banner info" data-state="exported-skip"><span class="n abs">11</span>취소되었거나 이미 송장이 등록된 1건은 빼고 만들었습니다.
+      <div class="wf-text sm">내려받은 파일: 송장_261126-1030.xlsx</div></div>
+
+    <!-- [4] 선택 바 -->
+    <div class="wf-box" style="padding:6px 10px"><span class="n abs">4</span>
+      <div class="row">
+        <span data-state="default ship-date all stage cutoff loading empty empty-filter box-manual exported-skip err-box err-box-locked invoice-edit err-invoice saved err-load"><span class="check"></span>0건 선택</span>
+        <span data-state="selected pack-dialog err-pack-date err-pack-nothing err-pack-taken"><span class="check on"></span><b>3건 선택</b></span>
+        <span class="wf-btn sm link" data-go="#selected">조건에 맞는 출고 대기 4건 모두 고르기</span>
+        <span class="grow"></span>
+        <!-- [16] 포장 대기로 묶기 -->
+        <span style="position:relative"><span class="n">16</span>
+          <span data-state="default ship-date all stage cutoff loading empty empty-filter box-manual exported-skip err-box err-box-locked invoice-edit err-invoice saved err-load"><span class="wf-btn dis">포장 대기로 묶기</span></span>
+          <span data-state="selected pack-dialog err-pack-date err-pack-nothing err-pack-taken"><span class="wf-btn primary" data-go="#pack-dialog">포장 대기로 묶기</span></span>
+        </span>
+        <span data-state="default ship-date all stage cutoff empty empty-filter box-manual exported-skip err-box err-box-locked invoice-edit err-invoice saved err-load"><span class="wf-btn dis">송장 엑셀 다운로드</span></span>
+        <span data-state="loading"><span class="wf-btn dis">만드는 중…</span></span>
+        <span data-state="selected pack-dialog err-pack-date err-pack-nothing err-pack-taken"><span class="wf-btn" data-go="#exported-skip">송장 엑셀 다운로드</span></span>
+      </div>
+    </div>
+
+    <!-- [5] 출고 목록 표 -->
+    <div class="wf-box solid" style="padding:8px"><span class="n abs">5</span>
+      <div data-state="default ship-date all stage cutoff selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved"><div class="list-head"><span class="lh-left"></span><span class="lh-right"><span class="wf-btn" data-go="SCR-027-송장업로드.html">송장 업로드</span></span></div>
+<table class="wf" data-total="134" data-per="50">
+        <tr><th></th><th>박스 번호</th><th>주문번호</th><th class="num">결제 순번</th><th>결제 완료</th><th>그룹·지역</th><th>유형</th><th>수령인</th><th><span class="n">7</span>연락처</th><th>주소</th><th>상품별 수량</th><th><span class="n">6</span>박스 수</th><th><span class="n">8</span>송장번호</th><th><span class="n">18</span>출고 단계</th></tr>
+        <!-- [21] 결제완료 구독 행 — 결제 순번이 있어 결제 순서대로 (POL-022) -->
+        <tr data-state="default ship-date all cutoff selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved">
+          <td><span data-state="default ship-date all cutoff box-manual exported-skip err-box err-box-locked invoice-edit err-invoice saved"><span class="check"></span></span><span data-state="selected pack-dialog err-pack-date err-pack-nothing err-pack-taken"><span class="check"></span></span></td>
+          <td>261123-0031-01</td><td><span style="position:relative"><span class="n">21</span>261123-0031 <span class="chip">구독</span></span><div class="wf-text sm">12월 3일(목) 출고</div></td><td class="num">38</td><td>11월 23일(월) 오후 3:00</td><td>안성3구역·안성</td><td>모임집</td><td>안성교회</td><td>031-***-1188</td><td>경기 안성시 ○○면 ○○로 56</td><td>유정란 12줄</td>
+          <td><span class="wf-input xs val">2</span></td><td>—</td><td><span class="st wait">출고 전</span> <span class="chip">엑셀 0회</span></td></tr>
+        <!-- 발송 행: 전체 보기에서만 -->
+        <tr class="dim" data-state="all invoice-edit err-invoice">
+          <td><span class="check" style="border-color:#ccc;background:#eee"></span></td><td>261124-0003-01</td><td>261124-0003</td><td class="num">40</td><td>11월 24일(화) 오전 10:12</td><td>안산3구역·안산</td><td>개별</td><td>수령인C</td><td>010-****-9012</td><td>경기 안산시 ○○구 ○○로 00, 101동 101호</td><td>유정란 6줄</td><td class="num">1</td>
+          <td>123456789012 <span class="wf-btn sm" data-go="#invoice-edit">송장번호 수정</span></td><td><span class="st done">발송</span> <a href="SCR-041-포장묶음.html#done">PK-261125-01</a> <span class="chip">엑셀 1회</span></td></tr>
+        <!-- 열린 묶음에 든 행: 선택 불가 -->
+        <tr data-state="default all stage cutoff selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved">
+          <td><span class="check" style="border-color:#ccc;background:#eee" title="열린 포장 묶음에 든 배송지"></span></td>
+          <td>261124-0007-01</td><td>261124-0007</td><td class="num">41</td><td>11월 24일(화) 오후 1:20</td><td>안성전체·안성</td><td>모임집</td><td>안성 모임집</td><td>031-***-7890</td><td>경기 안성시 ○○면 ○○길 00</td><td>유정란 60줄</td>
+          <td><span class="wf-input xs val">10</span></td><td>—</td><td><span class="st">포장 대기</span> <a href="SCR-041-포장묶음.html">PK-261127-01</a> <span class="chip">엑셀 0회</span></td></tr>
+        <tr data-state="default all cutoff selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved">
+          <td><span data-state="default ship-date all cutoff box-manual exported-skip err-box err-box-locked invoice-edit err-invoice saved"><span class="check"></span></span><span data-state="selected pack-dialog err-pack-date err-pack-nothing err-pack-taken"><span class="check on"></span></span></td>
+          <td>261124-0012-01</td><td>261124-0012</td><td class="num">42</td><td>11월 24일(화) 오후 9:05</td><td>안산3구역·안산</td><td>개별</td><td>수령인A</td><td>010-****-5678</td><td>경기 안산시 ○○구 ○○로 00, 102동 202호</td><td>흑돈 삼겹살 24팩</td>
+          <td><span data-state="default ship-date all cutoff selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box invoice-edit err-invoice saved"><span class="wf-input xs val">2</span></span><span data-state="err-box-locked"><span class="wf-input xs val err">3</span></span>
+            <div class="wf-text err" data-state="err-box-locked">송장이 등록된 배송지는 박스 수를 바꿀 수 없습니다.</div></td>
+          <td>—</td><td><span class="st wait">출고 전</span> <span class="chip">엑셀 0회</span></td></tr>
+        <tr data-state="default all cutoff selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved">
+          <td><span data-state="default ship-date all cutoff box-manual exported-skip err-box err-box-locked invoice-edit err-invoice saved"><span class="check"></span></span><span data-state="selected pack-dialog err-pack-date err-pack-nothing err-pack-taken"><span class="check on"></span></span></td>
+          <td>261124-0012-02</td><td>261124-0012</td><td class="num">42</td><td>11월 24일(화) 오후 9:05</td><td>안산3구역·안산</td><td>모임집</td><td>안산 모임집</td><td>031-***-4567</td><td>경기 안산시 ○○구 ○○로 00</td><td>흑돈 삼겹살 20팩, 육우 불고기 4팩</td>
+          <td><span data-state="default ship-date all cutoff exported-skip err-box-locked invoice-edit err-invoice saved"><span class="wf-input xs val">2</span></span>
+            <span data-state="box-manual selected pack-dialog err-pack-date err-pack-nothing err-pack-taken"><span class="wf-input xs val">3</span> <span class="chip">직접 구성</span> <span class="wf-text sm">자동 2개</span></span>
+            <span data-state="err-box"><span class="wf-input xs val err">100</span></span>
+            <div class="wf-text err" data-state="err-box">박스 수는 1~99 사이 숫자로 입력해 주세요.</div></td>
+          <td>—</td><td><span class="st wait">출고 전</span> <span class="chip">엑셀 1회</span></td></tr>
+        <tr data-state="default all cutoff selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved">
+          <td><span data-state="default ship-date all cutoff box-manual exported-skip err-box err-box-locked invoice-edit err-invoice saved"><span class="check"></span></span><span data-state="selected pack-dialog err-pack-date err-pack-nothing err-pack-taken"><span class="check on"></span></span></td>
+          <td>261124-0015-01</td><td>261124-0015</td><td class="num">43</td><td>11월 25일(수) 오전 8:40</td><td>안성3구역·안성</td><td>개별</td><td>수령인B</td><td>010-****-1234</td><td>경기 안성시 ○○읍 ○○로 00</td><td>유정란 12줄, 우유 2병</td>
+          <td><span class="wf-input xs val">2</span></td><td>—</td><td><span class="st wait">출고 전</span> <span class="chip">엑셀 0회</span></td></tr>
+        <tr data-state="default all selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved"><td><span class="check"></span></td>
+          <td>261125-0004-01</td><td>261125-0004</td><td class="num">44</td><td>11월 25일(수) 오후 3:10</td><td>안성전체·안성</td><td>개별</td><td>수령인D</td><td>010-****-3456</td><td>경기 안성시 ○○면 ○○길 00</td><td>육우 불고기 4팩</td>
+          <td><span class="wf-input xs val">1</span></td><td>—</td><td><span class="st wait">출고 전</span> <span class="chip">엑셀 0회</span></td></tr>
+        <!-- [21] 미수 구독 행 — 결제 완료 행 뒤, 출고일 → 주문번호 순 (POL-022 「제안값」) -->
+        <tr data-state="default ship-date all cutoff selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved">
+          <td><span data-state="default ship-date all cutoff box-manual exported-skip err-box err-box-locked invoice-edit err-invoice saved"><span class="check"></span></span><span data-state="selected pack-dialog err-pack-date err-pack-nothing err-pack-taken"><span class="check"></span></span></td>
+          <td>261123-0035-01</td><td>261123-0035 <span class="chip">구독</span><div class="wf-text sm">12월 3일(목) 출고</div></td><td class="num">—</td><td><span class="st urgent">미수</span></td><td>안성5구역·안성</td><td>개별</td><td>수령인E</td><td>010-****-2345</td><td>경기 안성시 ○○동 ○○로 00</td><td>유정란 6줄</td>
+          <td><span class="wf-input xs val">1</span></td><td>—</td><td><span class="st wait">출고 전</span> <span class="chip">엑셀 0회</span></td></tr>
+        <tr data-state="default all cutoff selected box-manual pack-dialog err-pack-date err-pack-nothing err-pack-taken exported-skip err-box err-box-locked invoice-edit err-invoice saved">
+          <td><span data-state="default all cutoff box-manual exported-skip err-box err-box-locked invoice-edit err-invoice saved"><span class="check"></span></span><span data-state="selected pack-dialog err-pack-date err-pack-nothing err-pack-taken"><span class="check"></span></span></td>
+          <td>261123-0036-01</td><td>261123-0036 <span class="chip">구독</span><div class="wf-text sm">12월 10일(목) 출고</div></td><td class="num">—</td><td><span class="st urgent">미수</span></td><td>안성5구역·안성</td><td>개별</td><td>수령인E</td><td>010-****-2345</td><td>경기 안성시 ○○동 ○○로 00</td><td>유정란 6줄</td>
+          <td><span class="wf-input xs val">1</span></td><td>—</td><td><span class="st wait">출고 전</span> <span class="chip">엑셀 0회</span></td></tr>
+      </table></div>
+      <div class="wf-text sm" data-state="default ship-date cutoff box-manual">정렬: 결제 순번(결제 완료 시각) ↑, 같은 주문은 박스 번호 ↑, 결제 순번이 없는 미수 구독 행은 맨 뒤 출고일 → 주문번호 순(「제안값」) · 구독 행은 「구독」 + 「{출고일} 출고」, 미수는 빨간 글자 「미수」(POL-022, NFR-002) · 구독 행은 송장이 들어가도 주문 상태는 그대로, 출고 단계만 발송(POL-024) · 연락처는 가운데를 가림(엑셀은 원문) · 송장번호가 있는 행·열린 포장 묶음에 든 행은 선택 불가 · 박스 수 기본값 = 박스 자동 구성(POL-063, 흑돈 삼겹살 500g 24팩 = 12kg → 2개, 유정란 12줄 → 2개·우유는 첫 박스에), 바꾸면 「직접 구성」(배송비 불변)</div>
+      <div data-state="loading"><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+      <div class="center" data-state="empty"><div class="ic"></div>출고 대기 중인 배송지가 없습니다.</div>
+      <div class="center" data-state="empty-filter"><div class="ic"></div>조건에 맞는 배송지가 없습니다.</div>
+      <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><br><span class="wf-btn" data-go="#default">다시 시도</span></div>
+    </div>
+
+    <!-- [9] 페이지 이동 -->
+    <div class="pager" style="position:relative"><span class="n abs">9</span><span class="wf-btn pg-nav dis">‹ 이전</span><span class="pg-num on">1</span><span class="pg-num">2</span><span class="pg-num">3</span><span class="wf-btn pg-nav">다음 ›</span></div>
+    <div class="wf-text sm pager-note">쪽을 넘겨도 고른 행 유지</div>
+    </div>
+
+    <!-- ===== [포장 묶음] 탭 ===== -->
+    <!-- [19] 포장 묶음 목록 -->
+    <div class="wf-box solid" style="padding:8px" data-state="tab-packings"><span class="n abs">19</span>
+      <div class="fld"><label>열림 (2)</label></div>
+      <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span class="wf-btn" data-go="SCR-027-송장업로드.html">송장 업로드</span></span></div>
+      <table class="wf" data-per="50">
+        <tr><th>묶음 번호</th><th>출고일</th><th>상태</th><th class="num">배송지</th><th class="num">총 박스</th><th class="num">송장 등록</th><th>만든 사람·일시</th></tr>
+        <tr><td><a href="SCR-041-포장묶음.html">PK-261127-01</a></td><td>11월 27일(금)</td><td><span class="st">열림</span></td><td class="num">1곳</td><td class="num">10개</td><td class="num">0/1</td><td>이직원 · 11월 25일(수) 오후 4:10</td></tr>
+        <tr><td><a href="SCR-041-포장묶음.html">PK-261126-01</a></td><td>11월 26일(목)</td><td><span class="st">열림</span></td><td class="num">3곳</td><td class="num">7개</td><td class="num">0/3</td><td>이직원 · 11월 26일(목) 오전 9:30</td></tr>
+      </table>
+      <div class="fld" style="margin-top:14px"><label>완료 (12)</label></div>
+      <table class="wf">
+        <tr><th>묶음 번호</th><th>출고일</th><th>상태</th><th class="num">배송지</th><th class="num">총 박스</th><th class="num">송장 등록</th><th>만든 사람·일시</th></tr>
+        <tr class="dim"><td><a href="SCR-041-포장묶음.html#done">PK-261125-01</a></td><td>11월 25일(수)</td><td><span class="st done">완료</span></td><td class="num">18곳</td><td class="num">31개</td><td class="num">18/18</td><td>이직원 · 11월 24일(화) 오후 3:00</td></tr>
+        <tr class="dim"><td><a href="SCR-041-포장묶음.html#done">PK-261119-01</a></td><td>11월 19일(목)</td><td><span class="st done">완료</span></td><td class="num">22곳</td><td class="num">40개</td><td class="num">22/22</td><td>김관리 · 11월 18일(수) 오후 2:40</td></tr>
+      </table>
+      <div class="wf-text sm">열림은 출고일 최근 순(POL-066), 완료도 출고일 최근 순·50건/쪽(「제안」) · 배송지 수는 남은 행 기준 · 송장 등록·만든 사람 열은 「제안」 · 묶음 번호 → SCR-041</div>
+      <div class="pager"><span class="wf-btn pg-nav dis">‹ 이전</span><span class="pg-num on">1</span><span class="wf-btn pg-nav dis">다음 ›</span></div>
+    </div>
+    <div class="wf-box solid" data-state="tab-packings-empty"><span class="n abs">19</span>
+      <div class="center"><div class="ic"></div>포장 묶음이 없습니다. [배송지] 탭에서 배송지를 골라 [포장 대기로 묶기]를 눌러 주세요.
+        <div class="note" style="margin-top:6px">「제안」 문구</div></div>
+    </div>
+
+    <!-- [10] 송장번호 수정 창 -->
+    <div class="dim-bg" data-state="invoice-edit err-invoice"></div>
+    <div class="modal" data-state="invoice-edit err-invoice"><span class="n abs">10</span><span class="x-close" data-go="#all" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+      <h2>송장번호 수정 — 261124-0003-01</h2>
+      <div class="kv" style="margin-bottom:10px"><b>현재 송장번호</b> 123456789012</div>
+      <div class="fld"><label class="req">새 송장번호</label>
+        <div data-state="invoice-edit"><span class="wf-input full val">123456789013</span></div>
+        <div data-state="err-invoice"><span class="wf-input full val err">12345</span></div>
+        <div class="wf-text err" data-state="err-invoice">송장번호 형식이 맞지 않습니다. 숫자 9~14자리입니다.</div></div>
+      <div class="fld"><label class="req">사유 <span class="cnt" data-state="invoice-edit">8/100</span><span class="cnt" data-state="err-invoice">0/100</span></label>
+        <div data-state="invoice-edit"><span class="wf-input full val">택배사 송장 재발급</span></div>
+        <div data-state="err-invoice"><span class="wf-input full err">사유</span></div>
+        <div class="wf-text err" data-state="err-invoice">송장번호를 고치는 사유를 적어 주세요.</div></div>
+      <div class="fld"><span class="check"></span>송장번호를 지우고 출고 대기로 되돌리기
+        <div class="wf-text sm">직원은 관리자뿐이라 늘 보인다(D-89) · 체크하면 새 송장번호 칸 비활성 · 주문 상태는 일부 발송 또는 결제완료로 다시 계산</div></div>
+      <div class="foot"><span class="wf-btn" data-go="#all">취소</span><span class="wf-btn primary" data-go="#saved">저장</span></div>
+    </div>
+
+    <!-- [17] 포장 대기로 묶기 창 -->
+    <div class="dim-bg" data-state="pack-dialog err-pack-date err-pack-nothing err-pack-taken"></div>
+    <div class="modal" data-state="pack-dialog err-pack-date err-pack-nothing err-pack-taken"><span class="n abs">17</span><span class="x-close" data-go="#selected" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+      <h2>포장 대기로 묶기</h2>
+      <div class="wf-text" style="margin-bottom:10px">고른 배송지 3곳을 포장 묶음으로 만듭니다.</div>
+      <div class="fld"><label class="req">출고일</label>
+        <div data-state="pack-dialog err-pack-nothing err-pack-taken"><span class="wf-input full wf-sel val">2026-11-26 (목)</span></div>
+        <div data-state="err-pack-date"><span class="wf-input full wf-sel val err">2026-11-25 (수)</span></div>
+        <div class="wf-text sm">오늘이나 그 뒤 날짜</div>
+        <div class="wf-text err" data-state="err-pack-date">출고일을 확인해 주세요. 오늘이나 그 뒤 날짜여야 합니다.</div></div>
+      <div class="banner" data-state="err-pack-nothing">고른 배송지가 모두 취소되었거나 이미 송장이 등록되어 묶을 배송지가 없습니다.
+        <div class="wf-text sm">묶음을 만들지 않았다(409 PACKING_NOTHING_LEFT). [취소]로 닫으면 선택을 비우고 목록을 다시 조회한다.</div></div>
+      <div class="banner" data-state="err-pack-nothing err-pack-taken">이미 다른 포장 묶음에 들어 있는 배송지가 있습니다: 261124-0012-02 (PK-261126-02)
+        <div class="wf-text sm">묶음을 만들지 않았다(409 PACKING_ROW_TAKEN). [취소]로 닫으면 목록을 다시 조회하고 그 행은 선택 칸이 회색이 된다.</div></div>
+      <div class="wf-text sm">묶음 번호는 PK-{출고일 YYMMDD}-{NN}. 출고일은 묶음의 이름표이며 출고 마감 필터와 따로다(POL-066).</div>
+      <div class="foot"><span class="wf-btn" data-go="#selected">취소</span><span class="wf-btn primary" data-go="SCR-041-포장묶음.html#created">묶기</span></div>
+    </div>
+
+    <!-- [12] 토스트 -->
+    <div class="toast" data-state="saved box-manual"><span class="n abs">12</span>저장되었습니다</div>
+    <!-- [14] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">14</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

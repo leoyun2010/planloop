@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-042 박스별 품목표 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .stage { background:#d9d9d9; padding:20px 12px 40px; position:relative; }
+  .tools { max-width:794px; margin:0 auto 10px; display:flex; gap:8px; align-items:center; position:relative; }
+  .tools .sum { flex:1; font-size:13px; color:#333; }
+  .msg { max-width:794px; margin:0 auto 10px; position:relative; }
+  .paper { max-width:794px; aspect-ratio:210/297; margin:0 auto 16px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.25); padding:28px 40px; position:relative; display:flex; flex-direction:column; color:#222; }
+  .paper .pno { position:absolute; right:10px; bottom:6px; font-size:11px; color:#999; }
+  .lbl { flex:1; padding:14px 4px; position:relative; font-size:14px; line-height:1.6; }
+  .lbl .head { display:flex; align-items:baseline; gap:14px; border-bottom:2px solid #333; padding-bottom:6px; margin-bottom:10px; position:relative; }
+  .lbl .head .box { font-size:22px; font-weight:bold; letter-spacing:1px; }
+  .lbl .head .seq { margin-left:auto; font-size:20px; font-weight:bold; border:2px solid #333; padding:0 10px; }
+  .lbl .f { display:flex; gap:10px; margin-bottom:4px; position:relative; }
+  .lbl .f b { min-width:84px; color:#555; font-weight:normal; }
+  .lbl .items { font-size:17px; font-weight:bold; }
+  .lbl .manual { display:inline-block; border:2px dashed #333; padding:2px 10px; font-weight:bold; }
+  .cut { border-top:2px dashed #888; position:relative; height:0; }
+  .cut span { position:absolute; left:50%; top:-10px; transform:translateX(-50%); background:#fff; padding:0 8px; font-size:11px; color:#888; }
+  .lbl.blank { color:#bbb; display:flex; align-items:center; justify-content:center; }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    .tools, .msg, .wf-meta, .pinbar, .n, .cut span, .paper .pno { display:none !important; }
+    .stage { background:none; padding:0; }
+    .paper { box-shadow:none; margin:0; page-break-after:always; }
+  }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-042 박스별 품목표(인쇄용)</strong> · v0.2 · 상태: 초안 · 정의서: <a href="SCR-042-박스별품목표.md">SCR-042-박스별품목표.md</a>
+  <div class="tags">REQ-057 · POL-001, POL-033, POL-035, POL-037, POL-063, POL-067 · /logistics/packings/:id/labels · 인쇄용 단독 레이아웃(A4 세로, 한 장에 박스 2개) · 물류, 관리자</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="print" onclick="setState('print')">기본: 인쇄 미리보기</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="err-forbidden" onclick="setState('err-forbidden')">에러: 권한 없음</button>
+  <button data-s="err-session" onclick="setState('err-session')">에러: 세션 만료</button>
+</div>
+
+<div class="stage">
+  <!-- [1] 인쇄 도구 줄 (인쇄 시 숨김) -->
+  <div class="tools" data-state="default loading empty err-load err-session">
+    <span class="n abs">1</span>
+    <span class="sum" data-state="default">PK-261126-01 · 박스 5개 · A4 3장</span>
+    <span class="sum" data-state="loading empty err-load err-session">PK-261126-01</span>
+    <span class="wf-btn primary" data-state="default" data-go="#print">인쇄</span>
+    <span class="wf-btn primary dis" data-state="loading empty err-load err-session">인쇄</span>
+    <span class="wf-btn" data-go="SCR-041-포장묶음.html">닫기</span>
+  </div>
+
+  <!-- [2] 안내·오류 영역 (화면에서만) -->
+  <div class="msg" data-state="empty err-load err-session err-forbidden">
+    <span class="n abs">2</span>
+    <div class="banner info" data-state="empty">남은 배송지가 없습니다.</div>
+    <div class="banner" data-state="err-load">잠시 후 다시 시도해 주세요. <span class="wf-btn sm" data-go="#loading">다시 시도</span></div>
+    <div class="banner" data-state="err-session">로그인 시간이 지났습니다. 다시 로그인해 주세요.</div>
+    <div class="note" data-state="err-session">[확인] 후 <a href="SCR-035-직원로그인.html">SCR-035 직원 로그인</a>(returnTo=/logistics/packings/{id}/labels)</div>
+    <div class="note" data-state="err-forbidden">403 FORBIDDEN(담당자) → <a href="SCR-006-권한없음.html">SCR-006 권한 없음</a> 「접근 권한이 없습니다.」로 바꾼다.</div>
+  </div>
+
+  <!-- 인쇄 미리보기 설명 -->
+  <div class="msg" data-state="print"><div class="note">브라우저 인쇄 창 모습: [1]·[2]가 빠지고 종이만 A4 세로로, 종이마다 새 장으로 인쇄된다. 「PDF로 저장」을 고르면 파일로 저장된다. [인쇄]를 누른 시점에 처리 기록을 남긴다(POL-067).</div></div>
+
+  <!-- ===== A4 1장 ===== -->
+  <div class="paper" data-state="default print"><span class="n abs">3</span>
+    <!-- 박스: 261124-0012-01 1/2 -->
+    <div class="lbl">
+      <div class="head"><span class="n abs">5</span><span>PK-261126-01</span><span class="box">261124-0012-01</span><span class="seq">박스 1/2</span></div>
+      <div class="f"><span class="n abs">6</span><b>받는 분</b> 수령인A <b style="margin-left:24px">연락처</b> 010-****-5678</div>
+      <div class="f"><b>주소</b> (15012) 경기 안산시 ○○구 ○○로 00, 102동 202호</div>
+      <div class="f"><span class="n abs">7</span><b>배송 메시지</b> 경비실에 맡겨 주세요</div>
+      <div class="f"><span class="n abs">8</span><b>품목</b> <span class="items">흑돈 삼겹살 20팩</span></div>
+      <div class="f"><span class="n abs">9</span><b>박스 무게</b> 10kg</div>
+    </div>
+    <div class="cut"><span class="n abs">4</span><span>자르는 선</span></div>
+    <!-- 박스: 261124-0012-01 2/2 -->
+    <div class="lbl">
+      <div class="head"><span>PK-261126-01</span><span class="box">261124-0012-01</span><span class="seq">박스 2/2</span></div>
+      <div class="f"><b>받는 분</b> 수령인A <b style="margin-left:24px">연락처</b> 010-****-5678</div>
+      <div class="f"><b>주소</b> (15012) 경기 안산시 ○○구 ○○로 00, 102동 202호</div>
+      <div class="f"><b>배송 메시지</b> 경비실에 맡겨 주세요</div>
+      <div class="f"><b>품목</b> <span class="items">흑돈 삼겹살 4팩</span></div>
+      <div class="f"><b>박스 무게</b> 2kg</div>
+    </div>
+    <span class="pno">1 / 3</span>
+  </div>
+
+  <!-- ===== A4 2장 ===== -->
+  <div class="paper" data-state="default print">
+    <!-- 박스: 261124-0012-02 직접 구성 — 합계 1장 -->
+    <div class="lbl">
+      <div class="head"><span>PK-261126-01</span><span class="box">261124-0012-02</span><span class="seq">박스 1/1</span></div>
+      <div class="f"><b>받는 분</b> 안산 모임집 <b style="margin-left:24px">연락처</b> 031-***-4567</div>
+      <div class="f"><b>주소</b> (15012) 경기 안산시 ○○구 ○○로 00</div>
+      <div class="f"><b>배송 메시지</b> —</div>
+      <div class="f"><b>품목</b> <span class="items">흑돈 삼겹살 20팩, 육우 불고기 4팩</span></div>
+      <div class="f"><span class="manual">박스 3개 — 직접 구성</span></div>
+    </div>
+    <div class="cut"><span>자르는 선</span></div>
+    <!-- 박스: 261124-0015-01 1/2 (묶음 박스, 무게 줄 없음, 우유는 첫 박스) -->
+    <div class="lbl">
+      <div class="head"><span>PK-261126-01</span><span class="box">261124-0015-01</span><span class="seq">박스 1/2</span></div>
+      <div class="f"><b>받는 분</b> 수령인B <b style="margin-left:24px">연락처</b> 010-****-1234</div>
+      <div class="f"><b>주소</b> (17543) 경기 안성시 ○○읍 ○○로 00</div>
+      <div class="f"><b>배송 메시지</b> 문 앞에 놓아 주세요</div>
+      <div class="f"><b>품목</b> <span class="items">유정란 6줄, 우유 2병</span></div>
+    </div>
+    <span class="pno">2 / 3</span>
+  </div>
+
+  <!-- ===== A4 3장 ===== -->
+  <div class="paper" data-state="default print">
+    <div class="lbl">
+      <div class="head"><span>PK-261126-01</span><span class="box">261124-0015-01</span><span class="seq">박스 2/2</span></div>
+      <div class="f"><b>받는 분</b> 수령인B <b style="margin-left:24px">연락처</b> 010-****-1234</div>
+      <div class="f"><b>주소</b> (17543) 경기 안성시 ○○읍 ○○로 00</div>
+      <div class="f"><b>배송 메시지</b> 문 앞에 놓아 주세요</div>
+      <div class="f"><b>품목</b> <span class="items">유정란 6줄</span></div>
+    </div>
+    <div class="cut"><span>자르는 선</span></div>
+    <div class="lbl blank">(박스 수가 홀수라 아래 칸은 비운다)</div>
+    <span class="pno">3 / 3</span>
+  </div>
+
+  <!-- 로딩 -->
+  <div class="paper" data-state="loading"><span class="n abs">3</span>
+    <div class="lbl"><div class="sk w60" style="height:22px"></div><div class="sk w80"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+    <div class="cut"></div>
+    <div class="lbl"><div class="sk w60" style="height:22px"></div><div class="sk w80"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+  </div>
+</div>
+</body>
+</html>

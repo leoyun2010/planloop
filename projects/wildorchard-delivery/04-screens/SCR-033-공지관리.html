@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-033 공지 관리 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .editor { border-left:1px solid #d8d2c4; padding-left:14px; }
+  .phone { width:300px; border:1px solid #bbb; border-radius:10px; padding:10px; background:#fff; display:inline-block; vertical-align:top; margin-right:12px; }
+  .phone .img { height:110px; background:#e9e2d2; border-radius:6px; margin-bottom:8px; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-033 공지 관리</strong> · v0.2 · 상태: 초안 · 정의서: <a href="SCR-033-공지관리.md">SCR-033-공지관리.md</a>
+  <div class="tags">REQ-037 · POL-001, POL-033, POL-035, POL-043, POL-046 · /admin/notices · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="new" onclick="setState('new')">등록</button>
+  <button data-s="edit" onclick="setState('edit')">수정</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="err-title" onclick="setState('err-title')">에러: 제목 범위</button>
+  <button data-s="err-body" onclick="setState('err-body')">에러: 본문 길이</button>
+  <button data-s="err-image" onclick="setState('err-image')">에러: 이미지 형식·크기</button>
+  <button data-s="err-period" onclick="setState('err-period')">에러: 게시 기간</button>
+  <button data-s="preview" onclick="setState('preview')">창: 미리보기</button>
+  <button data-s="del-confirm" onclick="setState('del-confirm')">창: 공지 삭제 확인</button>
+  <button data-s="saved" onclick="setState('saved')">저장 완료</button>
+  <button data-s="deleted" onclick="setState('deleted')">삭제 완료</button>
+  <button data-s="err-save" onclick="setState('err-save')">에러: 저장 실패</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-019-결제환불현황.html">결제·환불 현황</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a class="on" href="SCR-033-공지관리.html">공지 관리</a>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <div class="two">
+      <!-- 왼쪽: 목록 -->
+      <div>
+        <!-- [2] 페이지 머리 -->
+        <div class="pagehead"><span class="n abs">2</span><h1>공지 관리</h1><span class="spacer"></span>
+          <span class="wf-btn primary" data-go="#new">새 공지</span></div>
+
+        <!-- [3] 상태 탭 -->
+        <div class="tabs"><span class="n abs">3</span>
+          <div class="on">전체 <span data-state="default new edit err-title err-body err-image err-period preview del-confirm saved err-save">4</span><span data-state="deleted">3</span><span data-state="loading err-load">…</span><span data-state="empty">0</span></div>
+          <div>게시 중 <span data-state="default new edit err-title err-body err-image err-period preview del-confirm saved err-save">2</span><span data-state="deleted">1</span><span data-state="loading err-load">…</span><span data-state="empty">0</span></div>
+          <div>게시 예정 <span data-state="default new edit err-title err-body err-image err-period preview del-confirm saved err-save deleted">1</span><span data-state="loading err-load">…</span><span data-state="empty">0</span></div>
+          <div>게시 끝 <span data-state="default new edit err-title err-body err-image err-period preview del-confirm saved err-save deleted">1</span><span data-state="loading err-load">…</span><span data-state="empty">0</span></div>
+        </div>
+
+        <!-- [4] 공지 목록 -->
+        <div class="wf-box solid" style="padding:8px"><span class="n abs">4</span>
+          <table class="wf" data-state="default new edit err-title err-body err-image err-period preview del-confirm saved deleted err-save">
+            <tr><th>상태</th><th>제목</th><th>게시 기간</th><th>작성</th><th>동작</th></tr>
+            <tr data-state="default new edit err-title err-body err-image err-period preview del-confirm saved err-save">
+              <td><span class="st ok">게시 중</span></td>
+              <td><span class="wf-btn link" data-go="#edit">재래란 가격 조정 안내</span><br><span class="chip">고정</span><span class="chip">팝업</span><span class="chip">이미지</span></td>
+              <td>11월 24일(화) 오전 9:00 ~<br>12월 7일(월) 오후 11:59</td><td>김관리 · 11/24 08:50</td>
+              <td><span class="wf-btn sm" data-go="#edit">수정</span> <span class="wf-btn sm link" data-go="#del-confirm">지우기</span></td>
+            </tr>
+            <tr>
+              <td><span class="st ok">게시 중</span></td>
+              <td><span class="wf-btn link" data-go="#edit">12월 고기 출고 일정</span></td>
+              <td>11월 20일(금) 오전 10:00 ~ (계속)</td><td>조엘 · 11/20 09:40</td>
+              <td><span class="wf-btn sm" data-go="#edit">수정</span> <span class="wf-btn sm link" data-go="#del-confirm">지우기</span></td>
+            </tr>
+            <tr>
+              <td><span class="st wait">게시 예정</span></td>
+              <td><span class="wf-btn link" data-go="#edit">연말 배송 휴무 안내</span><br><span class="chip">팝업</span></td>
+              <td>12월 20일(일) 오전 12:00 ~<br>1월 3일(일) 오후 11:59</td><td>조엘 · 11/23 16:10</td>
+              <td><span class="wf-btn sm" data-go="#edit">수정</span> <span class="wf-btn sm link" data-go="#del-confirm">지우기</span></td>
+            </tr>
+            <tr>
+              <td><span class="st cancel" style="text-decoration:none">게시 끝</span></td>
+              <td><span class="wf-btn link" data-go="#edit">11월 먹거리 미팅 안내</span></td>
+              <td>11월 2일(월) 오전 9:00 ~<br>11월 3일(화) 오후 11:59</td><td>김관리 · 11/1 18:00</td>
+              <td><span class="wf-btn sm" data-go="#edit">수정</span> <span class="wf-btn sm link" data-go="#del-confirm">지우기</span></td>
+            </tr>
+          </table>
+          <div class="wf-text sm" data-state="default new edit err-title err-body err-image err-period preview del-confirm saved deleted err-save" style="margin-top:6px">상태는 지금 시각으로 계산 (POL-046) · 정렬: 게시 시작 최근순 · 50개/쪽 · 행을 누르면 [수정]</div>
+          <div data-state="loading"><div class="sk"></div><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+          <div class="center" data-state="empty"><div class="ic"></div>공지가 없습니다.<div style="margin-top:10px"><span class="wf-btn primary" data-go="#new">새 공지</span></div></div>
+          <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><div style="margin-top:10px"><span class="wf-btn" data-go="#default">다시 시도</span></div></div>
+        </div>
+
+        <!-- [16] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+        <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">16</span>
+          {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+          <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+        </div>
+      </div>
+
+      <!-- 오른쪽: [5] 등록·수정 패널 -->
+      <div class="narrow editor" style="flex:0 0 420px;position:relative" data-state="new edit err-title err-body err-image err-period preview err-save"><span class="n abs">5</span>
+        <div class="row"><h2 class="grow" style="margin:0"><span data-state="new">새 공지</span><span data-state="edit err-title err-body err-image err-period preview err-save">공지 수정</span></h2><span class="wf-btn sm" data-go="#default">×</span></div>
+        <!-- [6] 제목 -->
+        <div class="fld"><label class="req"><span class="n">6</span>제목 <span class="cnt" data-state="new">0/40</span><span class="cnt" data-state="edit err-body err-image err-period preview err-save">11/40</span><span class="cnt" data-state="err-title">0/40</span></label>
+          <div data-state="new"><span class="wf-input full">제목</span></div>
+          <div data-state="edit err-body err-image err-period preview err-save"><span class="wf-input full val">재래란 가격 조정 안내</span></div>
+          <div data-state="err-title"><span class="wf-input full err">제목</span><div class="wf-text err">제목을 확인해 주세요. 1~40자입니다.</div></div>
+        </div>
+        <!-- [7] 본문 -->
+        <div class="fld"><label><span class="n">7</span>본문 <span class="cnt" data-state="new">0/2,000</span><span class="cnt" data-state="edit err-title err-image err-period preview err-save">182/2,000</span><span class="cnt" data-state="err-body">2,000/2,000</span></label>
+          <div data-state="new"><span class="wf-input area">본문 (선택)</span></div>
+          <div data-state="edit err-title err-image err-period preview err-save"><span class="wf-input area val">12월 첫 판매부터 재래란 가격을 조정합니다.<br>재래란은 산란율이 낮아 … (줄바꿈 그대로)</span></div>
+          <div data-state="err-body"><span class="wf-input area val err">12월 첫 판매부터 … (2,000자)</span><div class="wf-text err">본문은 2,000자까지 쓸 수 있습니다.</div></div>
+          <div class="wf-text sm">줄바꿈만 그대로 보입니다.</div>
+        </div>
+        <!-- [8] 이미지 -->
+        <div class="fld"><label><span class="n">8</span><span data-state="new">이미지 (0/1장)</span><span data-state="edit err-title err-body err-image err-period preview err-save">이미지 (1/1장)</span></label>
+          <div data-state="new"><span class="wf-btn" data-go="#err-image">이미지 올리기</span></div>
+          <div data-state="edit err-title err-body err-image err-period preview err-save"><span class="wf-box" style="display:inline-block;width:72px;height:72px;margin:0 8px 0 0;padding:0;vertical-align:middle;background:#e9e2d2"></span><span class="wf-btn sm" data-go="#err-image">바꾸기</span> <span class="wf-btn sm link">지우기</span></div>
+          <div class="wf-text err" data-state="err-image">이미지는 jpg·png·webp 파일, 5MB까지 올릴 수 있습니다.</div>
+          <div class="wf-text sm">jpg·png·webp, 5MB까지</div>
+        </div>
+        <!-- [9] 게시 시작 -->
+        <div class="fld"><label class="req"><span class="n">9</span>게시 시작</label>
+          <div data-state="new"><span class="wf-input val">11월 24일(화) 오후 3:20</span> <span class="wf-text sm">(지금)</span></div>
+          <div data-state="edit err-title err-body err-image err-period preview err-save"><span class="wf-input val">11월 24일(화) 오전 9:00</span></div>
+        </div>
+        <!-- [10] 게시 끝 -->
+        <div class="fld"><label><span class="n">10</span>게시 끝</label>
+          <div data-state="new"><span class="wf-input">날짜·시각 고르기 (선택)</span></div>
+          <div data-state="edit err-title err-body err-image preview err-save"><span class="wf-input val">12월 7일(월) 오후 11:59</span></div>
+          <div data-state="err-period"><span class="wf-input val err">11월 20일(금) 오후 11:59</span><div class="wf-text err">게시 끝 일시는 시작 일시보다 뒤여야 합니다.</div></div>
+          <div class="wf-text sm">비우면 계속 게시합니다.</div>
+        </div>
+        <!-- [11] 팝업·고정 -->
+        <div class="fld" style="position:relative"><span class="n">11</span>
+          <div data-state="new"><div class="kv"><span class="check"></span>팝업으로 보이기</div><div class="kv"><span class="check"></span>위에 고정</div></div>
+          <div data-state="edit err-title err-body err-image err-period preview err-save"><div class="kv"><span class="check on"></span>팝업으로 보이기</div><div class="kv"><span class="check on"></span>위에 고정</div></div>
+          <div class="wf-text sm">팝업: 담당자 상품 목록을 열 때 게시 중 팝업 공지를 최근 순 최대 3개 (POL-046)</div>
+        </div>
+        <!-- [12] 패널 버튼 -->
+        <div class="wf-text err" data-state="err-save">잠시 후 다시 시도해 주세요.</div>
+        <div class="foot" style="position:relative"><span class="n">12</span>
+          <span class="wf-btn" data-go="#preview">미리보기</span><span class="spacer" style="flex:1"></span>
+          <span class="wf-btn" data-go="#default">취소</span>
+          <span data-state="new"><span class="wf-btn primary dis">저장</span></span>
+          <span data-state="edit err-title err-body err-image err-period preview err-save"><span class="wf-btn primary" data-go="#saved">저장</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 창 배경 -->
+  <div class="dim-bg" data-state="preview del-confirm"></div>
+
+  <!-- [13] 미리보기 창 -->
+  <div class="modal wide" data-state="preview"><span class="n abs">13</span>
+    <div class="row"><h2 class="grow" style="margin:0">미리보기 — 담당자 화면</h2><span class="wf-btn sm" data-go="#edit">닫기</span></div>
+    <div class="line"></div>
+    <div class="phone"><div class="wf-text sm">팝업 (SCR-007 상품 목록 위)</div>
+      <div class="img"></div><b>재래란 가격 조정 안내</b>
+      <div class="wf-text sm">12월 첫 판매부터 재래란 가격을 조정합니다. 재래란은 산란율이 낮아 …</div>
+      <div class="foot" style="justify-content:space-between"><span class="wf-btn sm">오늘 하루 보지 않기</span><span class="wf-btn sm primary">닫기</span></div>
+    </div>
+    <div class="phone"><div class="wf-text sm">공지 상세 (SCR-032)</div>
+      <b>재래란 가격 조정 안내</b><div class="wf-text sm">11월 24일(화) 오전 9:00</div>
+      <div class="img"></div>
+      <div class="wf-text">12월 첫 판매부터 재래란 가격을 조정합니다.<br>재래란은 산란율이 낮아 … (본문 전체)</div>
+    </div>
+  </div>
+
+  <!-- [14] 공지 삭제 확인 창 -->
+  <div class="modal" data-state="del-confirm"><span class="n abs">14</span>
+    <h2>공지 삭제</h2>
+    <div class="wf-text">재래란 가격 조정 안내 공지를 지울까요? 지운 공지는 되돌릴 수 없습니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn danger" data-go="#deleted">지우기</span></div>
+  </div>
+
+  <!-- [15] 토스트 -->
+  <div class="toast" data-state="saved"><span class="n abs">15</span>저장되었습니다</div>
+  <div class="toast" data-state="deleted"><span class="n abs">15</span>삭제되었습니다</div>
+</div>
+</body>
+</html>

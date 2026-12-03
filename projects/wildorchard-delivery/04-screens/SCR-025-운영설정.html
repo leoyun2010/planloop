@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-025 운영 설정 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-025 운영 설정</strong> · v0.6 · 상태: 초안 · 정의서: <a href="SCR-025-운영설정.md">SCR-025-운영설정.md</a>
+  <div class="tags">REQ-013, REQ-023, REQ-029, REQ-034, REQ-039, REQ-059 · POL-026, POL-028, POL-032, POL-033, POL-034, POL-035, POL-043, POL-045, POL-048, POL-059 · /admin/settings · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(처음 설정)</button>
+  <button data-s="err-deadline" onclick="setState('err-deadline')">에러: 결제 기한 범위</button>
+  <button data-s="err-url" onclick="setState('err-url')">에러: 서비스 주소</button>
+  <button data-s="err-tracking" onclick="setState('err-tracking')">에러: 조회 URL 틀</button>
+  <button data-s="err-biz" onclick="setState('err-biz')">에러: 사업자 정보</button>
+  <button data-s="err-body" onclick="setState('err-body')">에러: 본문 길이</button>
+  <button data-s="saved" onclick="setState('saved')">저장 완료</button>
+  <button data-s="err-save" onclick="setState('err-save')">에러: 저장 실패</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="cat-name" onclick="setState('cat-name')">카테고리: 이름 범위</button>
+  <button data-s="cat-dup" onclick="setState('cat-dup')">카테고리: 이름 중복</button>
+  <button data-s="cat-limit" onclick="setState('cat-limit')">카테고리: 20개 초과</button>
+  <button data-s="cat-inuse" onclick="setState('cat-inuse')">카테고리: 쓰는 상품 있음</button>
+  <button data-s="cat-del-confirm" onclick="setState('cat-del-confirm')">창: 카테고리 삭제 확인</button>
+  <button data-s="cat-saved" onclick="setState('cat-saved')">카테고리 저장 완료</button>
+  <button data-s="cat-edit" onclick="setState('cat-edit')">카테고리 속성 수정</button>
+  <button data-s="cat-rate-err" onclick="setState('cat-rate-err')">에러: 선교비율 범위</button>
+  <button data-s="cat-bundle-err" onclick="setState('cat-bundle-err')">에러: 묶음 수량</button>
+  <button data-s="cat-attr-confirm" onclick="setState('cat-attr-confirm')">창: 카테고리 설정 변경 확인</button>
+  <button data-s="cat-weight-warn" onclick="setState('cat-weight-warn')">속성 저장: 포장 중량 없는 상품 경고</button>
+  <button data-s="cat-weight-sale-err" onclick="setState('cat-weight-sale-err')">에러: 판매 중 상품 포장 중량 없음</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-019-결제환불현황.html">결제·환불 현황</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <a class="on" href="SCR-025-운영설정.html">운영 설정</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><h1>운영 설정</h1><span class="spacer"></span>
+      <span class="wf-text sm">그룹 목록은 <a href="SCR-023-그룹관리.html">[그룹 관리]</a>에서 관리합니다.</span></div>
+
+    <!-- [3] PG 심사 안내 -->
+    <div class="banner" data-state="empty"><span class="n abs">3</span><span class="wf-text err">사업자 정보와 약관·정책은 PG 심사에 필요합니다. 비어 있는 사업자 정보는 화면 하단에서 숨겨지고, 비어 있는 약관은 「준비 중입니다.」로 보입니다.</span></div>
+
+    <div class="center" data-state="loading"><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+
+    <div class="wf-box solid" data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved empty cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err">
+      <b>결제·운영</b>
+      <!-- [4] 결제 기한 시간 -->
+      <div class="fld"><label class="req"><span class="n">4</span>결제 기한 시간</label>
+        <span data-state="default err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved empty cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-input xs val">24</span></span>
+        <span data-state="err-deadline"><span class="wf-input xs val err">0</span></span> 시간
+        <div class="wf-text err" data-state="err-deadline">결제 기한을 확인해 주세요. 1~168 사이 정수(시간)입니다.</div>
+        <div class="wf-text sm">주문 접수 후 이 시간 안에 결제가 끝나지 않으면 주문이 자동 취소됩니다. 가상계좌 입금 기한도 같습니다.<br>바꾼 값은 저장한 뒤 접수되는 주문부터 적용됩니다. 이미 접수된 주문의 기한은 그대로입니다.</div>
+      </div>
+      <!-- [5] 관리자 연락처 -->
+      <div class="fld"><label><span class="n">5</span>관리자 연락처 <span class="cnt" data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err">16/50</span><span class="cnt" data-state="empty">0/50</span></label>
+        <span data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-input full val">조엘 010-0000-0000</span></span><span data-state="empty"><span class="wf-input full">관리자 연락처</span></span>
+        <div class="wf-text sm">비밀번호 분실 안내 화면의 문의 안내에 보입니다.</div></div>
+      <!-- [6] 서비스 주소 -->
+      <div class="fld"><label class="req"><span class="n">6</span>서비스 주소</label>
+        <span data-state="default err-deadline err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-input full val">https://market.wildorchardfarmstead.com</span></span>
+        <span data-state="err-url"><span class="wf-input full val err">market.wildorchardfarmstead.com</span></span>
+        <span data-state="empty"><span class="wf-input full">https://</span></span>
+        <div class="wf-text err" data-state="err-url">서비스 주소를 확인해 주세요. https://로 시작하는 주소입니다.</div>
+        <div class="wf-text sm">판매 오픈 안내 문구의 주문 주소로 들어갑니다.</div></div>
+      <!-- [7] 택배사 조회 URL 틀 -->
+      <div class="fld"><label><span class="n">7</span>택배사 조회 URL 틀</label>
+        <span data-state="default err-deadline err-url err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-input full val">https://(택배사 조회 주소)?invoice={invoice}</span></span>
+        <span data-state="err-tracking"><span class="wf-input full val err">http://(택배사 조회 주소)?invoice=</span></span>
+        <span data-state="empty"><span class="wf-input full">https://…{invoice}</span></span>
+        <div class="wf-text err" data-state="err-tracking">조회 주소는 https://로 시작하고 {invoice}를 한 번 넣어 주세요.</div>
+        <div class="wf-text sm" data-state="default err-deadline err-url err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err">미리보기: https://(택배사 조회 주소)?invoice=123456789012</div>
+        <div class="wf-text sm">{invoice} 자리에 송장번호가 들어갑니다. 비워 두면 주문 상세에 [배송 조회] 버튼이 보이지 않습니다.</div></div>
+    </div>
+
+    <!-- [8] 사업자 정보 -->
+    <div class="wf-box solid" data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved empty cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="n abs">8</span>
+      <b>사업자 정보 (모든 화면 하단에 공개)</b>
+      <div class="two">
+        <div><div class="fld"><label>상호</label><span data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-input val">와일드오차드</span></span><span data-state="empty"><span class="wf-input">&nbsp;</span></span></div><div class="fld"><label>대표자</label><span data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-input val">○○○</span></span><span data-state="empty"><span class="wf-input">&nbsp;</span></span></div>
+          <div class="fld"><label>사업자등록번호</label>
+            <span data-state="default err-deadline err-url err-tracking err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-input val">123-45-67890</span></span>
+            <span data-state="err-biz"><span class="wf-input val err">123-45-678</span></span><span data-state="empty"><span class="wf-input">&nbsp;</span></span>
+            <div class="wf-text err" data-state="err-biz">사업자등록번호를 확인해 주세요. 숫자 10자리입니다.</div></div></div>
+        <div><div class="fld"><label>통신판매업 신고번호</label><span data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-input val">제2026-제주-0000호</span></span><span data-state="empty"><span class="wf-input">&nbsp;</span></span></div><div class="fld"><label>주소</label><span data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-input val">제주특별자치도 ○○시 ○○로 00</span></span><span data-state="empty"><span class="wf-input">&nbsp;</span></span></div><div class="fld"><label>고객센터 전화</label><span data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-input val">064-000-0000</span></span><span data-state="empty"><span class="wf-input">&nbsp;</span></span></div></div>
+      </div>
+      <div class="wf-text sm" data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err">미리보기: 와일드오차드 · 대표 ○○○ · 사업자등록번호 123-45-67890 · 통신판매업 신고 제2026-제주-0000호 · 제주특별자치도 ○○시 ○○로 00 · 고객센터 064-000-0000</div>
+      <div class="wf-text sm" data-state="empty">미리보기: (비어 있음)</div>
+    </div>
+
+    <!-- [9] 약관·정책 본문 -->
+    <div class="wf-box solid" data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved empty cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="n abs">9</span>
+      <b>약관·정책 본문 (/policies 에 공개)</b>
+      <div class="tabs"><div class="on">이용약관</div><div>개인정보처리방침</div><div>배송·환불 정책</div></div>
+      <div data-state="default err-deadline err-url err-tracking err-biz saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><div class="wf-input area val" style="min-height:90px">제1조(목적) 이 약관은 와일드오차드가 운영하는 주문 사이트의 이용 조건을 정합니다. …</div><div class="wf-text sm">3,412/20,000</div></div>
+      <div data-state="err-body"><div class="wf-input area val err" style="min-height:90px">제1조(목적) … (20,000자 초과)</div><div class="wf-text err">약관·정책 본문을 확인해 주세요. 20,000자까지입니다.</div></div>
+      <div data-state="empty"><div class="wf-input area" style="min-height:90px">(비어 있으면 공개 페이지에 「준비 중입니다.」)</div><div class="wf-text sm">0/20,000</div></div>
+      <div class="row"><span class="wf-text sm grow">줄바꿈만 그대로 보이고, HTML 태그는 글자로 보입니다.</span><span class="wf-btn sm" data-go="SCR-030-약관정책.html#terms">공개 페이지 보기</span></div>
+    </div>
+
+    <!-- [10] 저장 -->
+    <div class="foot" style="position:relative" data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved empty cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="n">10</span>
+      <div class="wf-text err" data-state="err-save">잠시 후 다시 시도해 주세요.</div>
+      <span data-state="default saved cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-btn primary dis">저장</span></span>
+      <span data-state="empty err-deadline err-url err-tracking err-biz err-body err-save"><span class="wf-btn primary" data-go="#saved">저장</span></span>
+    </div>
+
+    <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><br><span class="wf-btn" data-go="#default">다시 시도</span></div>
+
+    <!-- [13] 카테고리 (바로 저장, [10]과 별개) -->
+    <div class="wf-box solid" data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save empty cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="n abs">13</span>
+      <div class="row"><b class="grow">카테고리 (<span data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-inuse cat-del-confirm cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err">5</span><span data-state="cat-saved">6</span><span data-state="cat-limit">20</span><span data-state="empty">0</span>/20개)</b><span class="wf-text sm">바꾸면 바로 저장됩니다 · 담당자 상품 목록 탭 순서</span></div>
+      <table class="wf" data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err">
+        <tr><th>순서</th><th>이름</th><th class="num">선교비율</th><th>포장 방식</th><th class="num">묶음 수량</th><th>예치금 차감</th><th class="num">쓰는 상품</th><th>동작</th></tr>
+        <tr><td><span class="wf-btn sm">↑</span><span class="wf-btn sm">↓</span></td><td>육우</td><td class="num">3.0%</td><td>무게</td><td class="num">—</td><td>아니오</td><td class="num">6</td><td><span class="wf-btn sm link">수정</span> <span class="wf-btn sm link" data-go="#cat-inuse">지우기</span></td></tr>
+        <tr><td><span class="wf-btn sm">↑</span><span class="wf-btn sm">↓</span></td><td>흑돼지</td><td class="num">3.0%</td><td>무게</td><td class="num">—</td><td>아니오</td><td class="num">6</td><td><span class="wf-btn sm link">수정</span> <span class="wf-btn sm link" data-go="#cat-inuse">지우기</span></td></tr>
+        <tr><td><span class="wf-btn sm">↑</span><span class="wf-btn sm">↓</span></td><td>계란</td><td class="num">5.0%</td><td>묶음</td><td class="num">6</td><td>예</td><td class="num">2</td><td><span class="wf-btn sm link">수정</span> <span class="wf-btn sm link" data-go="#cat-inuse">지우기</span></td></tr>
+        <tr data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved"><td><span class="wf-btn sm">↑</span><span class="wf-btn sm">↓</span></td><td>채소</td><td class="num">0.0%</td><td>묶음</td><td class="num">1</td><td>아니오</td><td class="num">5</td><td><span class="wf-btn sm link" data-go="#cat-edit">수정</span> <span class="wf-btn sm link" data-go="#cat-inuse">지우기</span></td></tr>
+        <tr data-state="cat-edit cat-attr-confirm cat-weight-sale-err" class="sel"><td></td><td><span class="wf-input xs val">채소</span></td><td class="num"><span class="wf-input xs val">0.0</span> %</td><td><span class="wf-input wf-sel val">무게</span></td><td class="num"><span class="wf-input xs dis" style="background:#eee">—</span></td><td><span class="wf-input wf-sel val">아니오</span></td><td class="num">5</td><td><span class="wf-btn sm primary" data-go="#cat-attr-confirm">저장</span> <span class="wf-btn sm" data-go="#default">취소</span></td></tr>
+        <tr data-state="cat-rate-err" class="sel"><td></td><td><span class="wf-input xs val">채소</span></td><td class="num"><span class="wf-input xs val err">30.5</span> %</td><td><span class="wf-input wf-sel val">묶음</span></td><td class="num"><span class="wf-input xs val">1</span></td><td><span class="wf-input wf-sel val">아니오</span></td><td class="num">5</td><td><span class="wf-btn sm primary">저장</span> <span class="wf-btn sm" data-go="#default">취소</span></td></tr>
+        <tr data-state="cat-bundle-err" class="sel"><td></td><td><span class="wf-input xs val">채소</span></td><td class="num"><span class="wf-input xs val">0.0</span> %</td><td><span class="wf-input wf-sel val">묶음</span></td><td class="num"><span class="wf-input xs err">&nbsp;</span></td><td><span class="wf-input wf-sel val">아니오</span></td><td class="num">5</td><td><span class="wf-btn sm primary">저장</span> <span class="wf-btn sm" data-go="#default">취소</span></td></tr>
+        <tr data-state="cat-weight-warn" class="hl"><td><span class="wf-btn sm">↑</span><span class="wf-btn sm">↓</span></td><td>채소</td><td class="num">0.0%</td><td>무게</td><td class="num">—</td><td>아니오</td><td class="num">5</td><td><span class="wf-btn sm link">수정</span> <span class="wf-btn sm link" data-go="#cat-inuse">지우기</span></td></tr>
+        <tr><td><span class="wf-btn sm">↑</span><span class="wf-btn sm">↓</span></td><td>우유</td><td class="num">0.0%</td><td>없음</td><td class="num">—</td><td>아니오</td><td class="num">0</td><td><span class="wf-btn sm link">수정</span> <span class="wf-btn sm link" data-go="#cat-del-confirm">지우기</span></td></tr>
+        <tr data-state="cat-saved"><td><span class="wf-btn sm">↑</span><span class="wf-btn sm">↓</span></td><td>버섯</td><td class="num">0.0%</td><td>없음</td><td class="num">—</td><td>아니오</td><td class="num">0</td><td><span class="wf-btn sm link">수정</span> <span class="wf-btn sm link">지우기</span></td></tr>
+      </table>
+      <div class="wf-text sm">선교비율: 칸(상품×받는 곳)마다 상품 금액에서 빼는 비율, 0~30% · 0.1% 단위 · 포장 방식: 무게 = 상품 포장 중량으로 박스·고기 배송비 계산 / 묶음 = 받는 곳마다 묶음 수량의 배수로만 주문, 묶음 수량당 1박스 / 없음 = 받는 곳 첫 박스에 함께 · 예치금 차감: 예 = 그 카테고리의 입금할 금액에서 그룹 계란 예치금을 먼저 씀 (POL-059·POL-060·POL-063·POL-065) · 바꾼 값은 작성 중 주문서와 새 주문부터 적용</div>
+      <div class="center" data-state="empty">카테고리가 없습니다. 상품을 등록하려면 카테고리를 먼저 만들어 주세요.</div>
+      <div class="row" style="margin-top:6px">
+        <span data-state="default err-deadline err-url err-tracking err-biz err-body saved err-save empty cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err"><span class="wf-input" style="min-width:200px">새 카테고리 이름</span> <span class="wf-btn" data-go="#cat-saved">추가</span></span>
+        <span data-state="cat-name"><span class="wf-input err" style="min-width:200px">수산물·건어물·젓갈류</span> <span class="wf-btn">추가</span></span>
+        <span data-state="cat-dup"><span class="wf-input val err" style="min-width:200px">육우</span> <span class="wf-btn">추가</span></span>
+        <span data-state="cat-limit"><span class="wf-input" style="min-width:200px">새 카테고리 이름</span> <span class="wf-btn dis">추가</span></span>
+        <span class="wf-text sm">&nbsp;1~10자, 20개까지 · 새 카테고리는 선교비율 0% · 포장 방식 없음 · 예치금 차감 아니오로 만든 뒤 [수정]으로 바꿉니다</span>
+      </div>
+      <div class="wf-text err" data-state="cat-name">카테고리 이름을 확인해 주세요. 1~10자입니다.</div>
+      <div class="wf-text err" data-state="cat-dup">같은 이름의 카테고리가 있습니다.</div>
+      <div class="wf-text err" data-state="cat-limit">카테고리는 20개까지 만들 수 있습니다.</div>
+      <div class="wf-text err" data-state="cat-inuse">이 카테고리를 쓰는 상품이 있어 지울 수 없습니다. 이름만 바꿀 수 있습니다.</div>
+      <div class="wf-text err" data-state="cat-rate-err">선교비율을 확인해 주세요. 0~30% 사이, 소수 첫째 자리까지입니다.</div>
+      <div class="wf-text err" data-state="cat-bundle-err">묶음 수량을 확인해 주세요. 1~99 사이 정수입니다.</div>
+      <div class="wf-text err" data-state="cat-weight-sale-err">포장 중량이 없는 판매 중 상품이 있어 바꿀 수 없습니다: 양배추</div>
+      <div class="banner" data-state="cat-weight-warn"><span class="wf-text err">포장 중량이 없는 상품 3개는 판매를 열 수 없습니다. 상품 관리에서 포장 중량을 넣어 주세요.</span> <span class="wf-btn sm" data-go="SCR-020-상품관리.html">상품 관리</span></div>
+    </div>
+
+    <!-- [12] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">12</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+
+  <div class="dim-bg" data-state="cat-del-confirm cat-attr-confirm"></div>
+  <!-- [14] 카테고리 삭제 확인 창 -->
+  <div class="modal" data-state="cat-del-confirm"><span class="n abs">14</span>
+    <h2>카테고리 삭제</h2>
+    <div class="wf-text">우유 카테고리를 지울까요?</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn danger" data-go="#cat-saved">지우기</span></div>
+  </div>
+
+  <!-- [15] 카테고리 설정 변경 확인 창 -->
+  <div class="modal" data-state="cat-attr-confirm"><span class="n abs">15</span>
+    <h2>카테고리 설정 변경</h2>
+    <div class="wf-text">채소 설정을 바꿉니다. 이미 제출된 주문의 금액·박스는 바뀌지 않고, 작성 중 주문서와 새 주문부터 적용됩니다.</div>
+    <div class="wf-text sm" style="margin-top:6px">포장 방식 묶음 → 무게 · 묶음 수량 1 → —</div>
+    <div class="foot"><span class="wf-btn" data-go="#cat-edit">취소</span><span class="wf-btn primary" data-go="#cat-weight-warn">바꾸기</span></div>
+  </div>
+
+  <!-- [11] 토스트 -->
+  <div class="toast" data-state="saved cat-saved cat-weight-warn"><span class="n abs">11</span>저장되었습니다</div>
+</div>
+</body>
+</html>

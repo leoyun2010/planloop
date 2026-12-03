@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-029 판매 상세·등록 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  /* ---- 판매 폼: 표 형태 (SCR-021 룩과 동일) ---- */
+  .qv { font-weight: 600; margin-right: 4px; }
+  .qbtn { box-sizing: border-box; height: var(--ctl-h); padding-top: 0; padding-bottom: 0; white-space: nowrap; }   /* 입력칸 높이와 동일 */
+
+  /* [6] 상품 카드: 정사각 썸네일(120px, 기존 40px의 3배) + 정보 3행, 가로 직사각형, 라운드 */
+  .pcard { display: inline-flex; align-items: center; gap: 18px; padding: 14px 28px 14px 14px; min-width: 360px; border: 1px solid var(--a-line); border-radius: 14px; background: #fff; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+  .pcard:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(31, 42, 31, .14); }
+  .pthumb { width: 120px; height: 120px; border-radius: 10px; background: #e9e2d2; flex: none; }
+  .pthumb.none { background: #fff; border: 1.5px dashed var(--a-line2); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--a-muted); box-sizing: border-box; }
+  .pinfo { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--a-ink2); }
+  .pinfo b { font-size: 18px; color: var(--a-ink); }
+
+  /* [9] 날짜·시간 선택 */
+  .dtp-in { display: flex; gap: 8px; align-items: center; }
+  .dtp-in input { flex: 1; font: inherit; font-size: 14px; outline: none; }
+  .dtp-in input:focus { border-color: var(--a-green); }
+  .dtp-in { align-items: stretch; }
+  .dtp-in .wf-btn { min-width: 72px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
+  .dtp-body { display: flex; gap: 16px; margin-top: 12px; align-items: stretch; }
+  .cal { width: 300px; border: 1px solid var(--a-line); border-radius: 12px; padding: 12px; background: #fff; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .cal-nav { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--a-green); font-size: 18px; }
+  .cal-nav:hover { background: var(--a-green-lt); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 13px; }
+  .cal-grid .dow { font-size: 11px; color: var(--a-muted); padding: 4px 0; }
+  .cal-grid .dow.sun, .cal-grid .d.sun { color: var(--a-red); }
+  .cal-grid .d { height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 8px; cursor: pointer; }
+  .cal-grid .d:hover { background: var(--a-green-lt); }
+  .cal-grid .d.past { color: #ccc4b3; cursor: default; background: none; }
+  .cal-grid .d.today { box-shadow: inset 0 0 0 1.5px var(--a-green); }
+  .cal-grid .d.sel { background: var(--a-green); color: #fff; font-weight: 700; }
+  .wheel { width: 150px; border: 1px solid var(--a-line); border-radius: 12px; padding: 12px; background: #fff; display: flex; flex-direction: column; }
+  .wheel-label { font-weight: 700; margin-bottom: 8px; text-align: center; }
+  .wheel-box { position: relative; height: 200px; flex: 1; }
+  .wheel-band { position: absolute; left: 0; right: 0; top: 50%; height: 40px; margin-top: -20px; background: var(--a-green-lt); border-radius: 8px; pointer-events: none; }
+  .wheel-list { position: absolute; inset: 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0;
+    -webkit-mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+  .wheel-list::-webkit-scrollbar { display: none; }
+  .wheel-list .t { height: 40px; line-height: 40px; text-align: center; scroll-snap-align: center; cursor: pointer; color: var(--a-muted); font-size: 14px; position: relative; }
+  .wheel-list .t.mid { color: var(--a-ink); font-weight: 700; font-size: 16px; }
+
+  .quick { width: 180px; border: 1px solid var(--a-line); border-radius: 12px; padding: 12px; background: #fff; display: flex; flex-direction: column; }
+  .quick-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .quick-list .wf-btn { padding: 8px 0; }
+  .quick-list .wf-btn.on { background: var(--a-green); border-color: var(--a-green); color: #fff; }
+  .quick .hint { margin-top: auto; padding-top: 10px; }
+
+  /* 스텝퍼 (SCR-021과 같은 룩) */
+  #saleTabs[data-tab="info"] .tab-disc, #saleTabs[data-tab="disc"] .tab-info { display: none !important; }
+
+  /* [되돌리기] 아이콘 버튼: 입력칸과 같은 높이의 정사각형, 글자 없음 */
+  .dtp-in .dtp-revert { box-sizing: border-box; width: var(--ctl-h); min-width: var(--ctl-h); height: var(--ctl-h); padding: 0; }
+  .dtp-in .dtp-revert svg { width: 17px; height: 17px; }
+
+  /* 섹션 제목: 판매 정보 · 기간 한정 할인 · 판매 수량 이력 */
+  .disc-price { align-items: stretch; }
+  .disc-price > span:not(.wf-btn) { display: flex; align-items: center; }
+  .disc-price > .wf-btn { padding-top: 0; padding-bottom: 0; white-space: nowrap; }
+
+  /* [11] 버튼: 중앙 정렬, 크게 */
+</style>
+<script>
+/* 날짜·시간 선택기 (여러 개): 입력칸 ↔ 달력(오늘 기준) ↔ 시간 슬롯(오후 12:00 중앙, 30분) ↔ 간편 설정(N일 뒤 다음 날 자정) 동기화
+   사용처: [9] 판매 마감 일시, [18] 할인 시작 일시·종료 일시. 상태별 초기값은 아래 STATE_VALUES */
+(function () {
+  var DOW = ["일", "월", "화", "수", "목", "금", "토"];
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  function fmtTime(m) { var h = Math.floor(m / 60), mm = m % 60, ap = h < 12 ? "오전" : "오후", h12 = h % 12 === 0 ? 12 : h % 12; return ap + " " + h12 + ":" + (mm < 10 ? "0" : "") + mm; }
+  function fmt(d, m) { return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일(" + DOW[d.getDay()] + ") " + fmtTime(m); }
+  function parse(v) {   // "2026년 12월 5일 오후 6:00", "12월 5일 오후 6:00", "2026/12/5 18:00" — 연도를 빼면 오늘 이후로 맞춤
+    var m = v.match(/(?:(\d{4})\s*(?:년|\/|\.|-)\s*)?(\d{1,2})\s*(?:월|\/|\.|-)\s*(\d{1,2})\s*일?[^0-9오]*?(오전|오후)?\s*(\d{1,2})(?::(\d{2}))?/);
+    if (!m) return null;
+    var h = +m[5], mm = m[6] ? +m[6] : 0;
+    if (m[4] === "오후" && h < 12) h += 12; if (m[4] === "오전" && h === 12) h = 0;
+    var d = new Date(m[1] ? +m[1] : today.getFullYear(), +m[2] - 1, +m[3]); if (!m[1] && d < today) d.setFullYear(d.getFullYear() + 1);
+    return { d: d, min: h * 60 + mm };
+  }
+
+  function Picker(root, opt) {
+    var q = function (s) { return root.querySelector(s); };
+    var inp = q(".dtp-input"), grid = q(".cal-grid"), title = q(".cal-title"), wheel = q(".wheel-list"), modeEl = q(".dtp-mode"), errEl = q(".dtp-err");
+    var P = { selDate: null, selMin: 12 * 60, view: new Date(today.getFullYear(), today.getMonth(), 1), onChange: null };
+    function minDate() { return opt.minDate ? opt.minDate() : today; }
+    function quickOff() { root.querySelectorAll(".quick-list .wf-btn").forEach(function (b) { b.classList.remove("on"); }); }
+    function clearErr() { inp.classList.remove("err"); if (errEl) errEl.style.display = "none"; }
+    function mode() {
+      var rv = q(".dtp-revert"); if (rv) rv.classList.toggle("dis", inp.value === P.savedText);   // 저장된 값과 같으면 되돌리기 비활성
+      var xb = q(".dtp-x"); if (xb) xb.style.display = inp.value ? "" : "none";   // 지우기 X는 값이 있을 때만
+      if (!modeEl) return;
+      var v = inp.value.trim();
+      if (v && P.selDate && P.selDate < today) { modeEl.innerHTML = "마감 일시가 지났습니다. 다시 열려면 마감 일시를 바꾸거나 비워 주세요."; return; }
+      modeEl.innerHTML = v ? "마감 방식: <b>자동 마감</b> — " + v + "에 판매가 자동으로 마감됩니다."
+                           : "마감 방식: <b>직접 마감</b> — 날짜와 시간을 고르지 않으면 직접 마감할 때까지 판매합니다.";
+    }
+    function renderCal() {
+      title.textContent = P.view.getFullYear() + "년 " + (P.view.getMonth() + 1) + "월";
+      grid.innerHTML = ""; var lo = minDate();
+      DOW.forEach(function (w, i) { var e = document.createElement("div"); e.className = "dow" + (i === 0 ? " sun" : ""); e.textContent = w; grid.appendChild(e); });
+      var first = P.view.getDay(), days = new Date(P.view.getFullYear(), P.view.getMonth() + 1, 0).getDate();
+      for (var i = 0; i < first; i++) grid.appendChild(document.createElement("div"));
+      for (var d = 1; d <= days; d++) {
+        var dt = new Date(P.view.getFullYear(), P.view.getMonth(), d), e = document.createElement("div");
+        e.className = "d" + (dt.getDay() === 0 ? " sun" : "") + (dt < lo ? " past" : "") + (+dt === +today ? " today" : "") + (P.selDate && +dt === +P.selDate ? " sel" : "");
+        e.textContent = d;
+        if (dt >= lo) (function (dt) { e.onclick = function () { P.selDate = dt; quickOff(); apply(); }; })(dt);
+        grid.appendChild(e);
+      }
+    }
+    function slot(m) { return Math.round(m / 30) * 30 % (24 * 60); }
+    function renderWheel() {
+      wheel.innerHTML = "";
+      for (var m = 0; m < 24 * 60; m += 30) { var e = document.createElement("div"); e.className = "t"; e.dataset.m = m; e.textContent = fmtTime(m);
+        (function (m) { e.onclick = function () { P.selMin = m; quickOff(); centerWheel(true); if (P.selDate) apply(); }; })(m); wheel.appendChild(e); }
+    }
+    function centerWheel(smooth) {
+      var s = slot(P.selMin), el = wheel.querySelector('[data-m="' + s + '"]'); if (!el || !wheel.clientHeight) return;
+      var top = el.offsetTop - wheel.clientHeight / 2 + el.offsetHeight / 2;
+      wheel.scrollTo({ top: top, behavior: smooth && Math.abs(top - wheel.scrollTop) < 240 ? "smooth" : "auto" });
+      wheel.querySelectorAll(".t").forEach(function (t) { t.classList.toggle("mid", +t.dataset.m === s); });
+    }
+    function apply() {
+      clearErr(); inp.value = fmt(P.selDate, P.selMin);
+      if (P.selDate.getMonth() !== P.view.getMonth() || P.selDate.getFullYear() !== P.view.getFullYear()) P.view = new Date(P.selDate.getFullYear(), P.selDate.getMonth(), 1);
+      renderCal(); centerWheel(true); mode(); if (P.onChange) P.onChange();
+    }
+    P.set = function (d, min, err) {   // 상태별 초기값
+      quickOff(); if (errEl) errEl.style.display = "";
+      P.selDate = d; P.selMin = d ? min : 12 * 60; inp.value = d ? fmt(d, min) : "";
+      P.saved = { d: d, min: min }; P.savedText = inp.value;   // 이미 저장된 값(되돌리기 기준)
+      P.view = d ? new Date(d.getFullYear(), d.getMonth(), 1) : new Date(today.getFullYear(), today.getMonth(), 1);
+      inp.classList.toggle("err", !!err); renderCal(); mode(); requestAnimationFrame(function () { centerWheel(false); });
+    };
+    P.refresh = function () { renderCal(); centerWheel(false); };
+    P.setSaved = function (d, min) { P.saved = { d: d, min: min }; P.savedText = d ? fmt(d, min) : ""; mode(); };   // 화면 값과 저장 값이 다를 때(입력 에러 상태)
+    var rv = q(".dtp-revert");   // [되돌리기] 비우기·다른 날짜로 바꾼 것을 이미 저장된 값으로 (수정 화면에만 있음)
+    if (rv) rv.onclick = function () {
+      if (rv.classList.contains("dis")) return;
+      P.set(P.saved.d, P.saved.min, false); clearErr(); centerWheel(true); if (P.onChange) P.onChange();
+    };
+    renderCal(); renderWheel(); mode();
+    q(".cal-prev").onclick = function () { P.view = new Date(P.view.getFullYear(), P.view.getMonth() - 1, 1); renderCal(); };
+    q(".cal-next").onclick = function () { P.view = new Date(P.view.getFullYear(), P.view.getMonth() + 1, 1); renderCal(); };
+    var clr = q(".dtp-x"); if (clr) clr.onclick = function () { quickOff(); clearErr(); inp.value = ""; P.selDate = null; P.selMin = 12 * 60; P.view = new Date(today.getFullYear(), today.getMonth(), 1); renderCal(); centerWheel(true); mode(); if (P.onChange) P.onChange(); };
+    root.querySelectorAll(".quick-list .wf-btn").forEach(function (b) {
+      b.onclick = function () {   // 기준일 + N일 → 그 다음 날 자정(오전 12:00)
+        var base = opt.quickBase ? opt.quickBase() : today, n = +b.getAttribute("data-days");
+        P.selDate = new Date(base.getFullYear(), base.getMonth(), base.getDate() + n + 1); P.selMin = 0;
+        apply(); quickOff(); b.classList.add("on");
+      };
+    });
+    inp.addEventListener("input", function () {
+      quickOff(); clearErr(); var p = parse(this.value);
+      if (p) { P.selDate = p.d; P.selMin = p.min; P.view = new Date(p.d.getFullYear(), p.d.getMonth(), 1); renderCal(); centerWheel(true); if (P.onChange) P.onChange(); }
+      else if (!this.value.trim()) { P.selDate = null; renderCal(); }
+      mode();
+    });
+    var tmr; wheel.addEventListener("scroll", function () { clearTimeout(tmr); tmr = setTimeout(function () {
+      var mid = wheel.scrollTop + wheel.clientHeight / 2, best = null, bd = 1e9;
+      wheel.querySelectorAll(".t").forEach(function (t) { var c = t.offsetTop + t.offsetHeight / 2, dd = Math.abs(c - mid); if (dd < bd) { bd = dd; best = t; } });
+      if (best && +best.dataset.m !== slot(P.selMin)) { P.selMin = +best.dataset.m; quickOff(); wheel.querySelectorAll(".t").forEach(function (t) { t.classList.toggle("mid", t === best); }); if (P.selDate) { clearErr(); inp.value = fmt(P.selDate, P.selMin); mode(); if (P.onChange) P.onChange(); } }
+    }, 120); });
+    return P;
+  }
+
+  // 상태별 초기값: [월(0부터), 일, 분] / null = 비어 있음 / 3번째 true = 에러 표시
+  var G_OPEN = "default err-range err-price err-state qty err-reason err-qty err-stock-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended disc-quick".split(" ");
+  var G_SUB = "sub-open err-sub-locked err-sub-shortage".split(" ");   // 구독 판매중: 판매 마감 12월 3일(목) 오후 2:00, 할인 없음
+  var G_PREP = "empty open-confirm del-confirm err-del err-open-weight err-open-shiprule disc-delete-confirm".split(" ");
+  function V(mo, d, min) { return { d: new Date(2026, mo, d), min: min }; }
+  function stateValues(s) {
+    var r = { close: null, dStart: null, dEnd: null, closeErr: false, dEndErr: false };
+    if (G_SUB.indexOf(s) >= 0) { r.close = V(11, 3, 14 * 60); return r; }
+    if (s === "closed" || s === "err-reopen-closeat") { r.close = V(10, 5, 18 * 60); r.closeErr = s === "err-reopen-closeat"; }
+    else if (s === "err-closeat-past") { r.close = V(10, 20, 18 * 60); r.closeErr = true; }
+    else if (G_OPEN.indexOf(s) >= 0 || s === "") r.close = V(10, 30, 18 * 60);
+    if (G_OPEN.indexOf(s) >= 0 || s === "err-closeat-past" || s === "") {
+      r.dStart = V(10, 26, 10 * 60);
+      r.dEnd = s === "disc-err-period" ? V(10, 25, 18 * 60) : s === "disc-ended" ? V(10, 26, 11 * 60 + 20) : V(10, 30, 18 * 60);
+      r.dEndErr = s === "disc-err-period";
+    } else if (G_PREP.indexOf(s) >= 0) { r.dStart = V(11, 1, 10 * 60); r.dEnd = V(11, 3, 18 * 60); }
+    return r;
+  }
+
+  // 스텝퍼 탭 전환
+  var NOSTEP2 = ["new", "err-live", "err-stock-new", "sub-new", "err-sub-month"];
+  window.setSaleTab = function (t) {
+    var w = document.getElementById("saleTabs"), s = location.hash.slice(1); if (!w) return;
+    if (t === "disc" && NOSTEP2.indexOf(s) >= 0) return;
+    w.setAttribute("data-tab", t);
+    w.querySelectorAll(".psteps .step").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === t); b.classList.toggle("dis", b.getAttribute("data-tab") === "disc" && NOSTEP2.indexOf(s) >= 0); });
+    window.dispatchEvent(new Event("saletab"));
+  };
+  function syncTab() { var s = location.hash.slice(1); setSaleTab(s.indexOf("disc-") === 0 ? "disc" : "info"); }
+  window.addEventListener("hashchange", syncTab);
+  document.addEventListener("DOMContentLoaded", syncTab);
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var close = Picker(document.getElementById("pkClose"), {});
+    var dStart = Picker(document.getElementById("pkDiscStart"), {});
+    var dEnd = Picker(document.getElementById("pkDiscEnd"), {
+      minDate: function () { return dStart.selDate && dStart.selDate > today ? dStart.selDate : today; },   // 종료 일시는 시작일 이후만
+      quickBase: function () { return dStart.selDate || today; }                                          // 간편 설정은 시작일 기준
+    });
+    dStart.onChange = function () { dEnd.refresh(); };
+    function init() {
+      var v = stateValues(location.hash.slice(1));
+      close.set(v.close && v.close.d, v.close && v.close.min, v.closeErr);
+      if (location.hash.slice(1) === "err-closeat-past") close.setSaved(new Date(2026, 10, 30), 18 * 60);   // 저장된 값은 11월 30일, 화면은 잘못 고친 11월 20일
+      dStart.set(v.dStart && v.dStart.d, v.dStart && v.dStart.min, false);
+      dEnd.set(v.dEnd && v.dEnd.d, v.dEnd && v.dEnd.min, v.dEndErr);
+      if (location.hash.slice(1) === "disc-err-period") dEnd.setSaved(new Date(2026, 10, 30), 18 * 60);   // 저장된 종료 일시는 11월 30일, 화면은 잘못 고친 11월 25일
+    }
+    window.addEventListener("hashchange", init); setTimeout(init, 30);
+    window.addEventListener("saletab", function () { requestAnimationFrame(function () { close.refresh(); dStart.refresh(); dEnd.refresh(); }); });
+  });
+})();
+</script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-029 판매 상세·등록</strong> · v0.10 · 상태: 초안 · 정의서: <a href="SCR-029-판매상세.md">SCR-029-판매상세.md</a>
+  <div class="tags">REQ-012, REQ-013, REQ-014, REQ-016, REQ-017, REQ-051, REQ-060, REQ-061, REQ-063 · POL-013, POL-014, POL-015, POL-016, POL-032, POL-033, POL-035, POL-043, POL-045, POL-048, POL-061, POL-063, POL-068, POL-069, POL-070, POL-072 · /admin/sales/:id, /admin/sales/new?product=:id · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본: 판매중</button>
+  <button data-s="closed" onclick="setState('closed')">기본: 마감</button>
+  <button data-s="new" onclick="setState('new')">기본: 새 판매 등록</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(준비 판매)</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="err-open" onclick="setState('err-open')">에러: 오픈 조건 미충족</button>
+  <button data-s="open-confirm" onclick="setState('open-confirm')">창: 판매 오픈 확인</button>
+  <button data-s="err-range" onclick="setState('err-range')">에러: 입력값 범위</button>
+  <button data-s="err-closeat-past" onclick="setState('err-closeat-past')">에러: 마감 일시 과거</button>
+  <button data-s="err-live" onclick="setState('err-live')">에러: 같은 상품 판매 있음</button>
+  <button data-s="err-stock-new" onclick="setState('err-stock-new')">에러: 재고 부족 — 판매 등록</button>
+  <button data-s="err-price" onclick="setState('err-price')">에러: 단가 잠김</button>
+  <button data-s="err-reopen-closeat" onclick="setState('err-reopen-closeat')">에러: 다시 열기 — 마감 일시 지남</button>
+  <button data-s="err-reopen-stock" onclick="setState('err-reopen-stock')">에러: 다시 열기 — 재고 부족</button>
+  <button data-s="err-state" onclick="setState('err-state')">에러: 판매 상태 바뀜</button>
+  <button data-s="qty" onclick="setState('qty')">창: 판매 수량 변경</button>
+  <button data-s="err-reason" onclick="setState('err-reason')">에러: 사유 없음</button>
+  <button data-s="err-qty" onclick="setState('err-qty')">에러: 판매 수량 형식</button>
+  <button data-s="err-stock-qty" onclick="setState('err-stock-qty')">에러: 재고 부족 — 판매 수량 변경</button>
+  <button data-s="del-confirm" onclick="setState('del-confirm')">창: 판매 삭제 확인</button>
+  <button data-s="err-del" onclick="setState('err-del')">에러: 연 적 있는 판매 삭제</button>
+  <button data-s="saved" onclick="setState('saved')">저장 완료</button>
+  <button data-s="err-open-weight" onclick="setState('err-open-weight')">에러: 오픈 조건 — 포장 중량 없음</button>
+  <button data-s="err-open-shiprule" onclick="setState('err-open-shiprule')">에러: 오픈 조건 — 배송비 규칙 없음</button>
+  <button data-s="disc-confirm" onclick="setState('disc-confirm')">창: 할인 저장 확인</button>
+  <button data-s="disc-err-price" onclick="setState('disc-err-price')">에러: 할인가 범위</button>
+  <button data-s="disc-err-period" onclick="setState('disc-err-period')">에러: 할인 기간</button>
+  <button data-s="disc-end-confirm" onclick="setState('disc-end-confirm')">창: 할인 끝내기 확인</button>
+  <button data-s="disc-ended" onclick="setState('disc-ended')">할인 끝냄</button>
+  <button data-s="disc-delete-confirm" onclick="setState('disc-delete-confirm')">창: 예정 할인 지우기 확인</button>
+  <button data-s="disc-deleted" onclick="setState('disc-deleted')">예정 할인 지움</button>
+  <button data-s="disc-quick" onclick="setState('disc-quick')">간편 할인 비율 고르기</button>
+  <button data-s="sub-new" onclick="setState('sub-new')">기본: 구독 판매 등록</button>
+  <button data-s="sub-open" onclick="setState('sub-open')">기본: 구독 판매중</button>
+  <button data-s="err-sub-month" onclick="setState('err-sub-month')">에러: 구독 월 지남</button>
+  <button data-s="err-sub-locked" onclick="setState('err-sub-locked')">에러: 구독 항목 잠김</button>
+  <button data-s="err-sub-shortage" onclick="setState('err-sub-shortage')">에러: 구독 판매 수량 줄임</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a class="on" href="SCR-045-판매관리.html">판매 관리</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a href="SCR-043-재고현황.html">재고 현황</a>
+    <a href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 · [3] 상태 동작 -->
+    <div class="pagehead"><span class="n abs">2</span>
+      <span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved loading err-load disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty disc-quick"><span class="wf-btn sm" data-go="SCR-045-판매관리.html">← 판매 목록</span> <h1 style="display:inline">유정란 판매</h1> <span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty sub-open err-sub-locked err-sub-shortage disc-quick"><span class="st ok">판매중</span> <span class="st">품절</span></span></span>
+      <span data-state="closed err-reopen-closeat err-reopen-stock"><span class="wf-btn sm" data-go="SCR-045-판매관리.html">← 판매 목록</span> <h1 style="display:inline">감자 판매</h1> <span class="st cancel" style="text-decoration:none">마감</span></span>
+      <span data-state="empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm disc-deleted err-open-shiprule"><span class="wf-btn sm" data-go="SCR-045-판매관리.html">← 판매 목록</span> <h1 style="display:inline">흑돈 삼겹살 판매</h1> <span class="st">준비</span></span>
+      <span data-state="err-open"><span class="wf-btn sm" data-go="SCR-045-판매관리.html">← 판매 목록</span> <h1 style="display:inline">당근 판매</h1> <span class="st">준비</span></span>
+      <span data-state="new err-live err-stock-new sub-new err-sub-month"><span class="wf-btn sm" data-go="SCR-045-판매관리.html">← 판매 목록</span> <h1 style="display:inline">새 판매 — 감자</h1></span>
+      <span data-state="sub-new err-sub-month"><span class="wf-btn sm" data-go="SCR-045-판매관리.html">← 판매 목록</span> <h1 style="display:inline">새 판매 — 유정란 구독 — 토요일 수령</h1></span>
+      <span data-state="sub-open err-sub-locked err-sub-shortage"><span class="wf-btn sm" data-go="SCR-045-판매관리.html">← 판매 목록</span> <h1 style="display:inline">유정란 구독 — 금요일 수령 판매</h1> <span class="st ok">판매중</span> <span class="chip">구독</span></span>
+      <span class="spacer"></span>
+      <span style="position:relative" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved closed err-reopen-closeat empty open-confirm del-confirm err-del err-open disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-open-weight disc-delete-confirm disc-deleted err-open-shiprule err-stock-qty err-reopen-stock sub-open err-sub-locked err-sub-shortage disc-quick"><span class="n">3</span>
+        <span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty sub-open err-sub-locked err-sub-shortage disc-quick"><span class="wf-btn" data-go="SCR-020-상품관리.html#opened">안내 문구 만들기</span> <span class="wf-btn">마감</span></span>
+        <span data-state="closed err-reopen-closeat"><span class="wf-btn" data-go="#err-reopen-closeat">다시 열기</span></span>
+        <span data-state="err-reopen-stock"><span class="wf-btn dis" title="판매 수량과 단가를 입력하고 상품 사진을 1장 이상 올려야 판매를 열 수 있습니다.&#10;재고가 부족합니다. 배정할 수 있는 재고 0박스">다시 열기</span></span>
+        <span data-state="empty open-confirm del-confirm err-del disc-delete-confirm disc-deleted"><span class="wf-btn danger" data-go="#del-confirm">삭제</span> <span class="wf-btn primary" data-go="#open-confirm">판매 오픈</span></span>
+        <span data-state="err-open-weight"><span class="wf-btn danger">삭제</span> <span class="wf-btn primary dis" title="판매 수량과 단가를 입력하고 상품 사진을 1장 이상 올려야 판매를 열 수 있습니다.&#10;포장 중량을 입력해 주세요.">판매 오픈</span></span>
+        <span data-state="err-open-shiprule"><span class="wf-btn danger">삭제</span> <span class="wf-btn primary dis" title="판매 수량과 단가를 입력하고 상품 사진을 1장 이상 올려야 판매를 열 수 있습니다.&#10;카테고리 배송비 규칙을 정해 주세요.">판매 오픈</span></span>
+        <span data-state="err-open"><span class="wf-btn danger">삭제</span> <span class="wf-btn primary dis" title="판매 수량과 단가를 입력하고 상품 사진을 1장 이상 올려야 판매를 열 수 있습니다.&#10;상품정보 제공고시의 필수 항목을 채워 주세요: 생산자, 소비기한 또는 품질유지기한">판매 오픈</span></span>
+      </span>
+    </div>
+    <div class="wf-text sm" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty sub-open err-sub-locked err-sub-shortage disc-quick">오픈 11월 9일(월) 오전 10:00 · 김관리</div>
+    <div class="wf-text sm" data-state="closed err-reopen-closeat">마감 11월 5일(목) 오후 6:00 · 자동 마감</div>
+    <div class="wf-text sm" data-state="err-reopen-stock">마감 11월 20일(금) 오후 3:00 · 김관리</div>
+
+    <!-- [4] 오픈 조건 안내 -->
+    <div class="banner" data-state="err-open"><span class="n abs">4</span><span class="wf-text err">판매 수량과 단가를 입력하고 상품 사진을 1장 이상 올려야 판매를 열 수 있습니다.<br>상품정보 제공고시의 필수 항목을 채워 주세요: 생산자, 소비기한 또는 품질유지기한</span>
+      <span class="wf-btn sm" data-go="SCR-021-상품상세.html#no-photo">상품 정보 채우기</span></div>
+    <div class="banner" data-state="err-open-weight"><span class="wf-text err">판매 수량과 단가를 입력하고 상품 사진을 1장 이상 올려야 판매를 열 수 있습니다.<br>포장 중량을 입력해 주세요.</span>
+      <span class="wf-btn sm" data-go="SCR-021-상품상세.html#err-weight">상품 정보 채우기</span></div>
+    <div class="banner" data-state="err-open-shiprule"><span class="wf-text err">판매 수량과 단가를 입력하고 상품 사진을 1장 이상 올려야 판매를 열 수 있습니다.<br>카테고리 배송비 규칙을 정해 주세요.</span>
+      <span class="wf-btn sm" data-go="SCR-046-카테고리설정.html">배송비 규칙 정하기</span></div>
+    <div class="banner" data-state="err-reopen-stock"><span class="wf-text err">판매 수량과 단가를 입력하고 상품 사진을 1장 이상 올려야 판매를 열 수 있습니다.<br>재고가 부족합니다. 배정할 수 있는 재고 0박스</span>
+      <span class="wf-btn sm" data-go="SCR-044-입고관리.html">입고 관리</span></div>
+    <!-- 동작 실패 배너 -->
+    <div class="banner" data-state="err-live"><span class="wf-text err">이 상품에는 준비 중이거나 판매 중인 판매가 이미 있습니다. 그 판매를 마감한 뒤 새로 열어 주세요.</span> <span class="wf-text muted">(구독 판매면: 「이 상품에는 준비 중이거나 판매 중인 판매가 이미 있습니다. 구독 판매는 구독 월이 다르면 하나 더 둘 수 있습니다.」)</span> <span class="wf-btn sm link" data-go="#default">그 판매 보기</span><div class="note">[등록] 때, `마감` 판매를 [다시 열기]할 때(POL-013 openSale), 그리고 `준비` 판매의 판매 종류나 구독 월을 바꿔 [저장]할 때도 같은 검사(409 SALE_LIVE_EXISTS, POL-013 liveConflict, spec-review 2026-12-03 #6). 구독 판매는 구독 월이 다르면 2개까지(D-91)</div></div>
+    <div class="banner" data-state="err-price"><span class="wf-text err">판매를 연 뒤에는 단가를 바꿀 수 없습니다. 이 판매를 마감하고 새 판매를 열어 주세요.</span></div>
+    <div class="banner" data-state="err-reopen-closeat"><span class="wf-text err">판매 마감 일시가 지났습니다. 마감 일시를 바꾸거나 비운 뒤 다시 열어 주세요.</span></div>
+    <div class="banner" data-state="err-state"><span class="wf-text err">판매 상태가 바뀌었습니다. 화면을 새로고침해 주세요.</span></div>
+    <div class="banner" data-state="err-del"><span class="wf-text err">판매를 연 적이 있는 판매는 지울 수 없습니다. 마감해 주세요.</span></div>
+    <div class="banner" data-state="err-sub-locked"><span class="wf-text err">판매를 연 뒤에는 판매 종류·구독 월·수령 요일을 바꿀 수 없습니다.</span></div>
+
+    <!-- [5] 수량 요약 -->
+    <div class="wf-box" style="padding:8px 12px" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved closed err-reopen-closeat empty open-confirm del-confirm err-del err-open loading disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-open-weight disc-delete-confirm disc-deleted err-open-shiprule err-stock-qty err-reopen-stock sub-open err-sub-locked err-sub-shortage disc-quick"><span class="n abs">5</span>
+      <span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty disc-quick">판매 500줄 · 결제대기 60줄 · 결제완료 440줄 · 발송 20줄 · 남은 0줄 <b>(품절)</b></span>
+      <span data-state="closed err-reopen-closeat">판매 150박스 · 결제대기 0박스 · 결제완료 150박스 · 발송 150박스 · 남은 0박스</span>
+      <span data-state="err-reopen-stock">판매 150박스 · 결제대기 0박스 · 결제완료 120박스 · 발송 120박스 · 남은 30박스</span>
+      <span data-state="empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm disc-deleted err-open-shiprule">판매 200팩 · 결제대기 0팩 · 결제완료 0팩 · 발송 0팩 · 남은 200팩</span>
+      <span data-state="err-open">판매 300박스 · 결제대기 0박스 · 결제완료 0박스 · 발송 0박스 · 남은 300박스</span>
+      <span data-state="sub-open err-sub-locked err-sub-shortage">판매 1,500줄 · 미수 240줄 · 결제완료 60줄 · 발송 0줄 · 남은 1,200줄</span>
+      <span data-state="loading"><span class="sk w60"></span></span>
+    </div>
+
+    <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><div style="margin-top:10px"><span class="wf-btn" data-go="#default">다시 시도</span> <span class="wf-btn" data-go="SCR-045-판매관리.html">← 판매 목록</span></div></div>
+
+    <div class="wf-box" data-state="loading"><div class="sk"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+    <!-- 스텝퍼: ① 판매 정보 / ② 기간 한정 할인. disc-* 상태는 ②가 자동으로 열린다. 새 판매 등록 중에는 ② 비활성 -->
+    <div class="stab" id="saleTabs" data-tab="info">
+      <div class="psteps" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved closed err-reopen-closeat empty open-confirm del-confirm err-del err-open new err-live disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-open-weight disc-delete-confirm disc-deleted err-open-shiprule err-stock-new err-stock-qty err-reopen-stock sub-new err-sub-month sub-open err-sub-locked err-sub-shortage disc-quick">
+        <button type="button" class="step on" data-tab="info" onclick="setSaleTab('info')"><span class="num">1</span>판매 정보</button>
+        <span class="bar"></span>
+        <button type="button" class="step" data-tab="disc" onclick="setSaleTab('disc')"><span class="num">2</span>기간 한정 할인</button>
+        <span class="step-note" data-state="new err-live err-stock-new sub-new err-sub-month">판매를 등록한 뒤 할인을 설정할 수 있습니다.</span>
+      </div>
+    <!-- [6] 상품 요약(카드) · [7]~[11] 판매 폼 — 표 형태 -->
+    <div class="wf-box solid sform tab-info" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved closed err-reopen-closeat empty open-confirm del-confirm err-del err-open new err-live disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-open-weight disc-delete-confirm disc-deleted err-open-shiprule err-stock-new err-stock-qty err-reopen-stock sub-new err-sub-month sub-open err-sub-locked err-sub-shortage disc-quick">
+      <div class="sec-title">판매 정보</div>
+      <table class="form">
+        <colgroup><col style="width:170px"><col><col style="width:170px"><col></colgroup>
+
+        <!-- [6] 상품: 카드를 누르면 상품 상세(SCR-021)로 이동 -->
+        <tr>
+          <th class="top"><span class="n">6</span>상품</th>
+          <td colspan="3">
+            <div class="pcard" data-go="SCR-021-상품상세.html" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty disc-quick">
+              <div class="pthumb"></div>
+              <div class="pinfo"><b>유정란</b><span>판매 단위 - 줄</span><span>등록된 사진 2장</span></div>
+            </div>
+            <div class="pcard" data-go="SCR-021-상품상세.html" data-state="closed err-reopen-closeat new err-live err-stock-new err-reopen-stock">
+              <div class="pthumb"></div>
+              <div class="pinfo"><b>감자</b><span>판매 단위 - 박스</span><span>등록된 사진 1장</span></div>
+            </div>
+            <div class="pcard" data-go="SCR-021-상품상세.html" data-state="empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm disc-deleted err-open-shiprule">
+              <div class="pthumb"></div>
+              <div class="pinfo"><b>흑돈 삼겹살</b><span>판매 단위 - 팩</span><span>등록된 사진 2장</span></div>
+            </div>
+            <div class="pcard" data-go="SCR-021-상품상세.html#no-photo" data-state="err-open">
+              <div class="pthumb none">사진 없음</div>
+              <div class="pinfo"><b>당근</b><span>판매 단위 - 박스</span><span>등록된 사진 0장</span></div>
+            </div>
+            <div class="pcard" data-go="SCR-021-상품상세.html" data-state="sub-open err-sub-locked err-sub-shortage">
+              <div class="pthumb"></div>
+              <div class="pinfo"><b>유정란 구독 — 금요일 수령</b><span>판매 단위 - 줄</span><span>등록된 사진 1장</span></div>
+            </div>
+            <div class="pcard" data-go="SCR-021-상품상세.html" data-state="sub-new err-sub-month">
+              <div class="pthumb"></div>
+              <div class="pinfo"><b>유정란 구독 — 토요일 수령</b><span>판매 단위 - 줄</span><span>등록된 사진 1장</span></div>
+            </div>
+            <div class="hint">카드를 누르면 상품 상세에서 상품 정보를 고칠 수 있습니다.</div>
+          </td>
+        </tr>
+
+        <!-- [22] 판매 종류 (POL-070, D-84) — 등록 모드만 고를 수 있고, 판매를 연 뒤에는 잠김 -->
+        <tr>
+          <th><span class="n">22</span><span class="req">판매 종류</span></th>
+          <td colspan="3">
+            <div class="radios" data-state="new err-live err-stock-new"><label class="opt"><input type="radio" name="kind-n" checked> 일반</label><label class="opt" data-go="#sub-new"><input type="radio" name="kind-n"> 구독</label></div>
+            <div class="radios" data-state="sub-new err-sub-month"><label class="opt" data-go="#new"><input type="radio" name="kind-s"> 일반</label><label class="opt"><input type="radio" name="kind-s" checked> 구독</label></div>
+            <div data-state="empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm disc-deleted err-open-shiprule err-open"><div class="radios"><label class="opt"><input type="radio" name="kind-e" checked> 일반</label><label class="opt"><input type="radio" name="kind-e"> 구독</label></div></div>
+            <div data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved closed err-reopen-closeat disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty err-reopen-stock disc-quick"><span class="wf-input val locked">일반 <span class="lock">잠김</span></span></div>
+            <div data-state="sub-open err-sub-locked err-sub-shortage"><span class="wf-input val locked">구독 <span class="lock">잠김</span></span></div>
+            <div class="hint" data-state="new err-live err-stock-new sub-new err-sub-month empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm disc-deleted err-open-shiprule err-open">구독 판매는 담당자의 구독 화면에서만 신청합니다. 상품 보기·주문서에는 나오지 않습니다.</div>
+            <div class="hint" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved closed err-reopen-closeat disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty err-reopen-stock sub-open err-sub-locked err-sub-shortage disc-quick">판매를 연 뒤에는 판매 종류·구독 월·수령 요일을 바꿀 수 없습니다.</div>
+          </td>
+        </tr>
+
+        <!-- [23] 구독 월·수령 요일 + 주차 미리보기 (판매 종류 구독일 때만, POL-070) -->
+        <tr data-state="sub-new err-sub-month sub-open err-sub-locked err-sub-shortage">
+          <th class="top"><span class="n">23</span><span class="req">구독 월 · 수령 요일</span></th>
+          <td colspan="3">
+            <div class="unit" data-state="sub-new"><span class="wf-input val wf-sel">2027년 1월</span><span class="wf-input val wf-sel">토요일</span></div>
+            <div data-state="err-sub-month"><div class="unit"><span class="wf-input val wf-sel err">2026년 11월</span><span class="wf-input val wf-sel">토요일</span></div><div class="wf-text err hint">구독 월을 확인해 주세요. 이번 달이나 그 뒤 달이어야 합니다.</div></div>
+            <div class="unit" data-state="sub-open err-sub-locked err-sub-shortage"><span class="wf-input val locked">2026년 12월 <span class="lock">잠김</span></span><span class="wf-input val locked">금요일 <span class="lock">잠김</span></span></div>
+            <div class="hint">수령 요일: 금요일 · 토요일 중 하나. 금요일 수령과 토요일 수령은 상품을 나눠 만듭니다.</div>
+            <div class="wf-text sm" style="margin-top:8px" data-state="sub-new">주차 미리보기(5주) — 1주차 · 1월 2일(토) 수령 · 1월 1일(금) 출고 / 2주차 · 1월 9일(토) 수령 · 1월 8일(금) 출고 / 3주차 · 1월 16일(토) 수령 · 1월 15일(금) 출고 / 4주차 · 1월 23일(토) 수령 · 1월 22일(금) 출고 / 5주차 · 1월 30일(토) 수령 · 1월 29일(금) 출고</div>
+            <div class="wf-text sm" style="margin-top:8px" data-state="sub-open err-sub-locked err-sub-shortage">주차 미리보기(4주) — 1주차 · 12월 4일(금) 수령 · 12월 3일(목) 출고 / 2주차 · 12월 11일(금) 수령 · 12월 10일(목) 출고 / 3주차 · 12월 18일(금) 수령 · 12월 17일(목) 출고 / 4주차 · 12월 25일(금) 수령 · 12월 24일(목) 출고</div>
+          </td>
+        </tr>
+
+        <!-- [7] 단가 · [8] 판매 수량 -->
+        <tr>
+          <th><span class="n">7</span><span class="req">단가</span></th>
+          <td>
+            <div data-state="default err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty disc-quick"><div class="unit"><span class="wf-input val locked">12,000 <span class="lock">잠김</span></span>원</div><div class="hint">판매를 연 뒤에는 단가를 바꿀 수 없습니다. 이 판매를 마감하고 새 판매를 열어 주세요.</div></div>
+            <div data-state="closed err-reopen-closeat err-reopen-stock"><div class="unit"><span class="wf-input val locked">20,000 <span class="lock">잠김</span></span>원</div><div class="hint">판매를 연 뒤에는 단가를 바꿀 수 없습니다. 이 판매를 마감하고 새 판매를 열어 주세요.</div></div>
+            <div data-state="empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm disc-deleted err-open-shiprule"><div class="unit"><span class="wf-input val">15,000</span>원</div></div>
+            <div data-state="err-open"><div class="unit"><span class="wf-input val">25,000</span>원</div></div>
+            <div data-state="new err-live err-stock-new"><div class="unit"><span class="wf-input val">20,000</span>원</div><div class="hint">직전 판매 단가를 채워 둠</div></div>
+            <div data-state="sub-new err-sub-month"><div class="unit"><span class="wf-input val">9,900</span>원</div><div class="hint">직전 판매 단가를 채워 둠</div></div>
+            <div data-state="sub-open err-sub-locked err-sub-shortage"><div class="unit"><span class="wf-input val locked">9,900 <span class="lock">잠김</span></span>원</div><div class="hint">판매를 연 뒤에는 단가를 바꿀 수 없습니다. 이 판매를 마감하고 새 판매를 열어 주세요.</div></div>
+            <div data-state="err-range"><div class="unit"><span class="wf-input val err">0</span>원</div><div class="wf-text err hint">단가를 확인해 주세요. 1원~10,000,000원 사이 정수입니다.</div></div>
+          </td>
+          <th><span class="n">8</span><span class="req">판매 수량</span></th>
+          <td>
+            <div class="unit" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty disc-quick"><span class="qv">500줄</span><span class="wf-btn qbtn" data-go="#qty">판매 수량 변경</span></div>
+            <div class="unit" data-state="closed err-reopen-closeat err-reopen-stock"><span class="qv">150박스</span><span class="wf-btn qbtn" data-go="#qty">판매 수량 변경</span></div>
+            <div class="unit" data-state="empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm disc-deleted err-open-shiprule"><span class="qv">200팩</span><span class="wf-btn qbtn">판매 수량 변경</span></div>
+            <div class="unit" data-state="err-open"><span class="qv">300박스</span><span class="wf-btn qbtn">판매 수량 변경</span></div>
+            <div class="unit" data-state="new err-live"><span class="wf-input">판매 수량</span>박스</div>
+            <div data-state="err-stock-new"><div class="unit"><span class="wf-input val err">100</span>박스</div><div class="wf-text err hint">재고가 부족합니다. 배정할 수 있는 재고 0박스</div></div>
+            <div class="unit" data-state="sub-new err-sub-month"><span class="wf-input val">1,500</span>줄</div>
+            <div class="unit" data-state="sub-open err-sub-locked err-sub-shortage"><span class="qv">1,500줄</span><span class="wf-btn qbtn" data-go="#err-sub-shortage">판매 수량 변경</span></div>
+            <!-- 배정 가능 재고 (POL-068) -->
+            <div class="hint" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty disc-quick">배정 가능 재고 20줄</div>
+            <div class="hint" data-state="closed err-reopen-closeat new err-live">배정 가능 재고 0박스</div>
+            <div class="hint" data-state="err-reopen-stock">배정 가능 재고 0박스</div>
+            <div class="hint" data-state="empty open-confirm del-confirm err-del err-open-weight err-open-shiprule disc-delete-confirm disc-deleted">배정 가능 재고 100팩</div>
+            <div class="hint" data-state="err-open">배정 가능 재고 20박스</div>
+            <div class="hint" data-state="sub-new err-sub-month">배정 가능 재고 1,800줄</div>
+            <div class="hint" data-state="sub-open err-sub-locked err-sub-shortage">배정 가능 재고 200줄</div>
+          </td>
+        </tr>
+
+        <!-- [9] 판매 마감 일시 -->
+        <tr>
+          <th class="top"><span class="n">9</span>판매 마감 일시</th>
+          <td colspan="3">
+            <!-- 입력칸 + 달력 + 시간 슬롯 + 간편 마감 (공통 선택기, 상태별 값은 스크립트 stateValues) -->
+            <div class="dtp" id="pkClose">
+              <div class="dtp-in">
+                <span class="dtp-field"><input type="text" class="wf-input val full dtp-input" placeholder="예: 2026년 12월 5일 오후 6:00 — 비워 두면 직접 마감" autocomplete="off"><span class="dtp-x" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></span>
+                <span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved closed err-reopen-closeat empty open-confirm del-confirm err-del err-open disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-open-weight disc-delete-confirm disc-deleted err-open-shiprule err-stock-qty err-reopen-stock sub-open err-sub-locked err-sub-shortage disc-quick"><span class="wf-btn dtp-revert dis" title="저장된 값으로 되돌리기" aria-label="저장된 값으로 되돌리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span></span>
+              </div>
+              <div class="wf-text err hint dtp-err" data-state="err-closeat-past">판매 마감 일시를 확인해 주세요. 지금보다 뒤의 일시여야 합니다.</div>
+              <div class="dtp-body">
+                <div class="cal">
+                  <div class="cal-head"><span class="cal-nav cal-prev">‹</span><b class="cal-title"></b><span class="cal-nav cal-next">›</span></div>
+                  <div class="cal-grid"></div>
+                </div>
+                <div class="wheel">
+                  <div class="wheel-label">시간</div>
+                  <div class="wheel-box"><div class="wheel-band"></div><div class="wheel-list"></div></div>
+                </div>
+                <div class="quick">
+                  <div class="wheel-label">간편 마감 설정</div>
+                  <div class="quick-list">
+                    <span class="wf-btn" data-days="7">7일</span><span class="wf-btn" data-days="10">10일</span><span class="wf-btn" data-days="15">15일</span>
+                    <span class="wf-btn" data-days="20">20일</span><span class="wf-btn" data-days="25">25일</span><span class="wf-btn" data-days="30">30일</span>
+                  </div>
+                  <div class="hint">오늘부터 N일 뒤, 그 다음 날 자정(오전 12:00)에 마감</div>
+                </div>
+              </div>
+              <div class="hint dtp-mode"></div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- [10] 출고 안내 -->
+        <tr>
+          <th><span class="n">10</span>출고 안내</th>
+          <td colspan="3">
+            <div data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty disc-quick"><span class="wf-input full val">월~화 결제분은 목요일 발송</span><div class="cntrow"><span class="hint">예: 「월 24시까지 결제하면 화요일 출고」. 상품 목록·주문서·판매 안내 문구·주문 상세에 보입니다.</span><span class="cnt">15/100</span></div></div>
+            <div data-state="empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm disc-deleted err-open-shiprule"><span class="wf-input full val">월 24시까지 결제하면 화요일 출고</span><div class="cntrow"><span class="hint">예: 「월 24시까지 결제하면 화요일 출고」. 상품 목록·주문서·판매 안내 문구·주문 상세에 보입니다.</span><span class="cnt">19/100</span></div></div>
+            <div data-state="closed err-reopen-closeat err-open new err-live err-stock-new err-reopen-stock sub-new err-sub-month"><span class="wf-input full">출고 안내 (선택)</span><div class="cntrow"><span class="hint">예: 「월 24시까지 결제하면 화요일 출고」. 상품 목록·주문서·판매 안내 문구·주문 상세에 보입니다.</span><span class="cnt">0/100</span></div></div>
+            <div data-state="sub-open err-sub-locked err-sub-shortage"><span class="wf-input full val">주차마다 수령일 하루 전(목요일) 출고</span><div class="cntrow"><span class="hint">예: 「월 24시까지 결제하면 화요일 출고」. 상품 목록·주문서·판매 안내 문구·주문 상세에 보입니다.</span><span class="cnt">20/100</span></div></div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- [11] 버튼 -->
+      <div class="actions"><span class="n">11</span>
+        <span class="wf-btn">취소</span>
+        <span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved closed err-reopen-closeat empty open-confirm del-confirm err-del err-open disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-open-weight disc-delete-confirm disc-deleted err-open-shiprule err-stock-qty err-reopen-stock sub-open err-sub-locked err-sub-shortage disc-quick"><span class="wf-btn primary dis">저장</span></span>
+        <span data-state="new err-live err-stock-new sub-new err-sub-month"><span class="wf-btn primary" data-go="#empty">등록</span></span>
+      </div>
+    </div>
+
+    <!-- [18] 기간 한정 할인 (POL-061) -->
+    <div class="wf-box solid sform tab-disc" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended closed err-reopen-closeat empty open-confirm del-confirm err-del err-open-weight err-open disc-delete-confirm disc-deleted err-open-shiprule err-stock-qty err-reopen-stock sub-open err-sub-locked err-sub-shortage disc-quick"><span class="n abs">18</span>
+      <div class="row" style="margin-bottom:12px"><div class="sec-title grow" style="margin:0">기간 한정 할인</div>
+        <span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period err-stock-qty disc-quick"><span class="st ok">할인 중</span> 9,600원(20% 할인) · 11월 26일(목) 오전 10:00 ~ 11월 30일(월) 오후 6:00</span>
+        <span data-state="disc-ended"><span class="st cancel" style="text-decoration:none">할인 끝남</span> 9,600원(20% 할인) · 11월 26일(목) 오전 10:00 ~ 11월 26일(목) 오전 11:20</span>
+        <span data-state="closed err-reopen-closeat err-reopen-stock"><span class="st cancel" style="text-decoration:none">할인 끝남</span> 16,000원(20% 할인) · 11월 2일(월) 오전 10:00 ~ 11월 4일(수) 오후 6:00</span>
+        <span data-state="empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm err-open-shiprule"><span class="st">할인 예정</span> 12,000원(20% 할인) · 12월 1일(화) 오전 10:00 ~ 12월 3일(목) 오후 6:00</span>
+        <span data-state="err-open disc-deleted sub-open err-sub-locked err-sub-shortage" class="wf-text sm">설정된 할인이 없습니다.</span>
+      </div>
+      <div class="wf-text sm" data-state="closed err-reopen-closeat err-reopen-stock">마감된 판매에는 할인을 넣거나 바꿀 수 없습니다.</div>
+      <div data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended empty open-confirm del-confirm err-del err-open-weight err-open disc-delete-confirm disc-deleted err-open-shiprule err-stock-qty sub-open err-sub-locked err-sub-shortage disc-quick">
+        <table class="form">
+          <colgroup><col style="width:170px"><col></colgroup>
+          <!-- 할인가 -->
+          <tr>
+            <th><span class="req">할인가</span></th>
+            <td>
+              <div class="unit disc-price" style="max-width:560px">
+                <span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-period disc-ended err-stock-qty disc-quick" style="flex:1"><span class="wf-input full val">9,600</span></span>
+                <span data-state="disc-err-price" style="flex:1"><span class="wf-input full val err">12,000</span></span>
+                <span data-state="empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm err-open-shiprule" style="flex:1"><span class="wf-input full val">12,000</span></span>
+                <span data-state="err-open disc-deleted sub-open err-sub-locked err-sub-shortage" style="flex:1"><span class="wf-input full">할인가</span></span>
+                원
+                <!-- 간편 할인 비율 선택 (D-88, POL-061): 5%~50% 5% 단위. 고르면 할인가 칸에 ⌊정가 × (100 − 비율) ÷ 100⌋원을 채움, 저장 안 함 -->
+                <span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-period disc-ended err-stock-qty" class="wf-input val wf-sel" style="min-width:150px" data-go="#disc-quick" title="간편 할인 비율">20% 할인</span>
+                <span data-state="disc-quick" class="wf-input val wf-sel" style="min-width:150px;border-color:var(--a-green)" title="간편 할인 비율">20% 할인</span>
+                <span data-state="disc-err-price empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm err-open-shiprule err-open disc-deleted sub-open err-sub-locked err-sub-shortage" class="wf-input wf-sel" style="min-width:150px" title="간편 할인 비율">간편 할인 비율</span>
+              </div>
+              <div class="wf-box" data-state="disc-quick" style="max-width:560px;margin-top:6px;padding:8px 12px">
+                <div class="wf-text sm"><b>간편 할인 비율</b> — 정가 12,000원 기준 할인가</div>
+                <div class="wf-text sm">5% → 11,400원 · 10% → 10,800원 · 15% → 10,200원 · <b>20% → 9,600원 ✓</b> · 25% → 9,000원 · 30% → 8,400원 · 35% → 7,800원 · 40% → 7,200원 · 45% → 6,600원 · 50% → 6,000원</div>
+              </div>
+              <div class="hint">간편 할인 비율을 고르면 할인가 칸에 정가 × (100 − 비율) ÷ 100(원 미만 버림)을 채웁니다. 저장은 하지 않습니다.</div>
+              <div class="wf-text err hint" data-state="disc-err-price">할인가를 확인해 주세요. 1원 이상, 정가(12,000원)보다 낮은 정수입니다.</div>
+              <div class="hint"><span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty disc-quick">정가 12,000원</span><span data-state="empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm disc-deleted err-open-shiprule">정가 15,000원</span><span data-state="err-open">정가 25,000원</span><span data-state="sub-open err-sub-locked err-sub-shortage">정가 9,900원</span></div>
+            </td>
+          </tr>
+          <!-- 시작 일시: 달력 + 시간 슬롯 -->
+          <tr>
+            <th class="top"><span class="req">시작 일시</span></th>
+            <td>
+              <div class="dtp" id="pkDiscStart">
+                <div class="dtp-in">
+                  <span class="dtp-field"><input type="text" class="wf-input val full dtp-input" placeholder="예: 2026년 12월 1일 오전 10:00" autocomplete="off"><span class="dtp-x" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></span>
+                  <span class="wf-btn dtp-revert dis" title="저장된 값으로 되돌리기" aria-label="저장된 값으로 되돌리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span>
+                </div>
+                <div class="dtp-body">
+                  <div class="cal">
+                    <div class="cal-head"><span class="cal-nav cal-prev">‹</span><b class="cal-title"></b><span class="cal-nav cal-next">›</span></div>
+                    <div class="cal-grid"></div>
+                  </div>
+                  <div class="wheel">
+                    <div class="wheel-label">시간</div>
+                    <div class="wheel-box"><div class="wheel-band"></div><div class="wheel-list"></div></div>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <!-- 종료 일시: 달력 + 시간 슬롯 + 간편 설정(시작일 기준) -->
+          <tr>
+            <th class="top"><span class="req">종료 일시</span></th>
+            <td>
+              <div class="dtp" id="pkDiscEnd">
+                <div class="dtp-in">
+                  <span class="dtp-field"><input type="text" class="wf-input val full dtp-input" placeholder="예: 2026년 12월 3일 오후 6:00" autocomplete="off"><span class="dtp-x" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></span>
+                  <span class="wf-btn dtp-revert dis" title="저장된 값으로 되돌리기" aria-label="저장된 값으로 되돌리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span>
+                </div>
+                <div class="wf-text err hint dtp-err" data-state="disc-err-period">할인 기간을 확인해 주세요. 종료 일시는 시작 일시와 지금보다 뒤여야 합니다.</div>
+                <div class="dtp-body">
+                  <div class="cal">
+                    <div class="cal-head"><span class="cal-nav cal-prev">‹</span><b class="cal-title"></b><span class="cal-nav cal-next">›</span></div>
+                    <div class="cal-grid"></div>
+                  </div>
+                  <div class="wheel">
+                    <div class="wheel-label">시간</div>
+                    <div class="wheel-box"><div class="wheel-band"></div><div class="wheel-list"></div></div>
+                  </div>
+                  <div class="quick">
+                    <div class="wheel-label">간편 설정</div>
+                    <div class="quick-list">
+                      <span class="wf-btn" data-days="7">7일</span><span class="wf-btn" data-days="10">10일</span><span class="wf-btn" data-days="15">15일</span>
+                      <span class="wf-btn" data-days="20">20일</span><span class="wf-btn" data-days="25">25일</span><span class="wf-btn" data-days="30">30일</span>
+                    </div>
+                    <div class="hint">시작일부터 N일 뒤, 그 다음 날 자정(오전 12:00)에 끝</div>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </table>
+        <div class="row" style="margin-top:12px">
+          <span class="wf-text sm grow">주문을 제출한 시각이 할인 기간 안이면 할인가, 아니면 정가로 그 주문의 단가가 정해집니다. 이미 제출된 주문은 바뀌지 않습니다.</span>
+          <span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period err-stock-qty disc-quick"><span class="wf-btn danger" data-go="#disc-end-confirm">할인 끝내기</span></span>
+          <span data-state="empty open-confirm del-confirm err-del err-open-weight disc-delete-confirm err-open-shiprule"><span class="wf-btn danger" data-go="#disc-delete-confirm">할인 지우기</span></span>
+          <span data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-ended empty open-confirm del-confirm err-del err-open-weight err-open disc-delete-confirm disc-deleted err-open-shiprule err-stock-qty sub-open err-sub-locked err-sub-shortage disc-quick"><span class="wf-btn primary" data-go="#disc-confirm">할인 저장</span></span>
+          <span data-state="disc-err-price disc-err-period"><span class="wf-btn primary">할인 저장</span></span>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- [12] 판매 수량 이력 -->
+    <div class="wf-box solid" style="padding:8px" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved closed err-reopen-closeat empty open-confirm del-confirm err-del err-open disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-open-weight disc-delete-confirm disc-deleted err-open-shiprule err-stock-qty err-reopen-stock sub-open err-sub-locked err-sub-shortage disc-quick"><span class="n abs">12</span>
+      <div class="sec-title">판매 수량 이력</div>
+      <table class="wf" data-state="default err-range err-closeat-past err-price err-state qty err-reason err-qty saved disc-confirm disc-end-confirm disc-err-price disc-err-period disc-ended err-stock-qty disc-quick">
+        <tr><th>일시</th><th class="num">변경 전</th><th class="num">변경 후</th><th class="num">증감</th><th>사유</th><th>처리자</th><th>구분</th></tr>
+        <tr><td>11월 10일(화) 오후 2:10</td><td class="num">400</td><td class="num">500</td><td class="num">+100</td><td>제주 추가 수량 확인</td><td>김관리</td><td></td></tr>
+        <tr><td>11월 9일(월) 오후 6:20</td><td class="num">450</td><td class="num">400</td><td class="num">−50</td><td>제주 출고 가능 수량 400줄 확인</td><td>김관리</td><td><span class="chip">부족 처리</span></td></tr>
+      </table>
+      <table class="wf" data-state="closed err-reopen-closeat err-reopen-stock">
+        <tr><th>일시</th><th class="num">변경 전</th><th class="num">변경 후</th><th class="num">증감</th><th>사유</th><th>처리자</th><th>구분</th></tr>
+        <tr><td>11월 3일(화) 오전 9:00</td><td class="num">120</td><td class="num">150</td><td class="num">+30</td><td>추가 수확</td><td>김관리</td><td></td></tr>
+      </table>
+      <div class="center" data-state="empty open-confirm del-confirm err-del err-open err-open-weight disc-delete-confirm disc-deleted err-open-shiprule sub-open err-sub-locked err-sub-shortage"><div class="ic"></div>판매 수량 변경 이력이 없습니다.</div>
+    </div>
+
+    <!-- [17] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">17</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+
+  <div class="dim-bg" data-state="open-confirm qty err-reason err-qty del-confirm disc-confirm disc-end-confirm disc-delete-confirm err-stock-qty err-sub-shortage"></div>
+
+  <!-- [13] 판매 오픈 확인 창 -->
+  <div class="modal" data-state="open-confirm"><span class="n abs">13</span><span class="x-close" data-go="#empty" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>판매 오픈</h2>
+    <div class="wf-text">흑돈 삼겹살 200팩, 15,000원으로 판매를 엽니다. 연 뒤에는 단가를 바꿀 수 없습니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#empty">취소</span><span class="wf-btn primary" data-go="SCR-020-상품관리.html#opened">판매 열기</span></div>
+  </div>
+
+  <!-- [14] 판매 수량 변경 창 -->
+  <div class="modal" data-state="qty err-reason err-qty err-stock-qty err-sub-shortage"><span class="n abs">14</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <div data-state="qty err-reason err-qty err-stock-qty"><h2>판매 수량 변경 — 유정란</h2>
+    <div class="kv"><b>지금 판매 수량</b> 500줄</div>
+    <div class="kv"><b>주문된 수량</b> 500줄 (결제대기 60 + 결제완료 440)</div>
+    <div class="kv" style="margin-bottom:10px"><b>배정 가능 재고</b> 20줄</div></div>
+    <div data-state="err-sub-shortage"><h2>판매 수량 변경 — 유정란 구독 — 금요일 수령</h2>
+    <div class="kv"><b>지금 판매 수량</b> 1,500줄</div>
+    <div class="kv"><b>주문된 수량</b> 300줄 (미수 240 + 결제완료 60)</div>
+    <div class="kv" style="margin-bottom:10px"><b>배정 가능 재고</b> 200줄</div></div>
+    <div class="fld"><label class="req">새 판매 수량</label>
+      <div data-state="qty err-reason"><span class="wf-input val">400</span> 줄</div>
+      <div data-state="err-stock-qty"><span class="wf-input val err">600</span> 줄<div class="wf-text err">재고가 부족합니다. 배정할 수 있는 재고 20줄</div></div>
+      <div data-state="err-qty"><span class="wf-input val err">-10</span> 줄<div class="wf-text err">판매 수량은 0 이상 정수로 입력해 주세요.</div></div>
+      <div data-state="err-sub-shortage"><span class="wf-input val err">250</span> 줄<div class="wf-text err">구독 판매는 주문 현황의 구독 주문 탭에서 주문을 줄여 주세요.</div></div>
+    </div>
+    <div class="fld"><label class="req">사유 <span class="cnt" data-state="qty err-qty">18/100</span><span class="cnt" data-state="err-stock-qty">9/100</span><span class="cnt" data-state="err-reason">0/100</span><span class="cnt" data-state="err-sub-shortage">9/100</span></label>
+      <div data-state="qty err-qty"><span class="wf-input full val">제주 출고 가능 수량 400줄 확인</span></div>
+      <div data-state="err-stock-qty"><span class="wf-input full val">추가 입고분 판매</span></div>
+      <div data-state="err-reason"><span class="wf-input full err">사유</span><div class="wf-text err">판매 수량을 바꾸는 사유를 적어 주세요.</div></div>
+      <div data-state="err-sub-shortage"><span class="wf-input full val">농장 산란 감소</span></div>
+    </div>
+    <div class="note" data-state="qty err-reason err-qty">새 값(400) &lt; 주문된 수량(500) → [변경]을 누르면 저장하지 않고 SCR-022 출고 부족 처리로 간다 (POL-015)</div>
+    <div class="note" data-state="err-stock-qty">새 값(600) &gt; 지금 판매 수량(500) → 늘어난 100줄을 재고에서 배정해야 하는데 배정 가능 재고(20줄)보다 많아 막힘. 창은 열린 채로 둔다 (POL-015, POL-068 STOCK_NOT_ENOUGH)</div>
+    <div class="note" data-state="err-sub-shortage">구독 판매: 새 값(250) &lt; 주문된 수량(300) → 출고 부족 처리(SCR-022)로 가지 않고 저장도 하지 않는다. 창은 열린 채로 두고, 관리자는 주문 현황 「구독 주문」 탭에서 구독 주문을 줄인다 (POL-016 예외, POL-072)</div>
+    <div class="foot" data-state="qty err-reason err-qty err-stock-qty"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="SCR-022-출고부족처리.html">변경</span></div>
+    <div class="foot" data-state="err-sub-shortage"><span class="wf-btn" data-go="#sub-open">취소</span><span class="wf-btn" data-go="SCR-017-주문현황.html#subscription">구독 주문 탭으로</span><span class="wf-btn primary">변경</span></div>
+  </div>
+
+  <!-- [15] 판매 삭제 확인 창 -->
+  <div class="modal" data-state="del-confirm"><span class="n abs">15</span><span class="x-close" data-go="#empty" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>판매 삭제</h2>
+    <div class="wf-text">흑돈 삼겹살 판매(준비)를 지울까요? 지운 판매는 되돌릴 수 없습니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#empty">취소</span><span class="wf-btn danger-fill" data-go="SCR-045-판매관리.html">삭제</span></div>
+  </div>
+
+  <!-- [19] 할인 저장 확인 창 -->
+  <div class="modal" data-state="disc-confirm"><span class="n abs">19</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>할인 저장</h2>
+    <div class="wf-text">유정란 할인가 9,600원(20% 할인)을 11월 26일(목) 오전 10:00부터 11월 30일(월) 오후 6:00까지 적용합니다. 이미 제출된 주문의 금액은 바뀌지 않습니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="#saved">할인 저장</span></div>
+  </div>
+
+  <!-- [20] 할인 끝내기 확인 창 -->
+  <div class="modal" data-state="disc-end-confirm"><span class="n abs">20</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>할인 끝내기</h2>
+    <div class="wf-text">지금부터 정가 12,000원으로 팝니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn danger-fill" data-go="#disc-ended">할인 끝내기</span></div>
+  </div>
+
+  <!-- [21] 예정 할인 지우기 확인 창 -->
+  <div class="modal" data-state="disc-delete-confirm"><span class="n abs">21</span><span class="x-close" data-go="#empty" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>할인 지우기</h2>
+    <div class="wf-text">예정된 할인을 지웁니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#empty">취소</span><span class="wf-btn danger-fill" data-go="#disc-deleted">할인 지우기</span></div>
+  </div>
+
+  <!-- [16] 토스트 -->
+  <div class="toast" data-state="saved disc-ended disc-deleted"><span class="n abs">16</span>저장되었습니다</div>
+</div>
+</body>
+</html>

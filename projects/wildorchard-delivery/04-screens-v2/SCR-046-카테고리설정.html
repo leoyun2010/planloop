@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-046 상품 카테고리 설정 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  /* 표 형태 폼 · 섹션 제목 · 가운데 버튼 (SCR-021·029와 같은 룩) */
+  table.form .wf-input.full, .sform .wf-input.area { width: 100%; box-sizing: border-box; }
+  .actions { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 20px 0 8px; position: relative; }
+  /* [수정] 행 입력칸: 포장 방식·배송비 규칙 선택 상자와 같은 높이·곡률·글자 */
+  tr.sel .wf-input { box-sizing: border-box; height: var(--ctl-h); padding: 6px 9px; font-size: 13px; border-radius: 10px; display: inline-flex; align-items: center; vertical-align: middle; }
+  tr.sel .wf-input.xs { width: 72px; min-width: 72px; }
+  /* 카테고리 순서 이동 ↑↓ 버튼: 곡률을 줄인 사각형에 가까운 박스 */
+  .ord-btn { border-radius: 6px; width: 30px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; margin-right: 4px; }
+  /* 섹션 사이 간격 */
+  .sform + .sform { margin-top: 18px; }
+  /* 배송비 규칙 편집 창: 구간 표 */
+  .modal .tier-tbl { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 14px; }
+  .modal .tier-tbl th { text-align: left; font-size: 12px; color: var(--a-ink2); background: #f7f2e7; padding: 8px 10px; border-top: 2px solid var(--a-green); }
+  .modal .tier-tbl td { padding: 6px 10px; border-bottom: 1px solid var(--a-line); vertical-align: middle; }
+  .modal .tier-tbl .wf-input { box-sizing: border-box; height: var(--ctl-h); width: 96px; min-width: 96px; display: inline-flex; align-items: center; justify-content: flex-end; }
+  .modal .tier-tbl .lo { color: var(--a-muted); font-size: 13px; }
+  .tier-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .modal .unit-in { display: inline-flex; align-items: center; gap: 6px; }
+  .modal .unit-in .wf-input { width: 96px; min-width: 96px; justify-content: flex-end; display: inline-flex; }
+  .rule-miss { color: var(--a-red); font-weight: 700; }
+</style>
+</head>
+
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-046 상품 카테고리 설정</strong> · v0.2 · 상태: 초안 · 정의서: <a href="SCR-046-카테고리설정.md">SCR-046-카테고리설정.md</a> (SCR-025 운영 설정에서 분리, D-73 · 배송비 규칙 D-79)
+  <div class="tags">REQ-039, REQ-059, REQ-062 · POL-033, POL-035, POL-043, POL-048, POL-059, POL-063, POL-069 · /admin/settings/categories · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(카테고리 없음)</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="cat-name" onclick="setState('cat-name')">카테고리: 이름 범위</button>
+  <button data-s="cat-dup" onclick="setState('cat-dup')">카테고리: 이름 중복</button>
+  <button data-s="cat-limit" onclick="setState('cat-limit')">카테고리: 20개 초과</button>
+  <button data-s="cat-inuse" onclick="setState('cat-inuse')">카테고리: 적용 상품 있음</button>
+  <button data-s="cat-del-confirm" onclick="setState('cat-del-confirm')">창: 카테고리 삭제 확인</button>
+  <button data-s="cat-saved" onclick="setState('cat-saved')">카테고리 저장 완료</button>
+  <button data-s="cat-edit" onclick="setState('cat-edit')">카테고리 속성 수정</button>
+  <button data-s="cat-rate-err" onclick="setState('cat-rate-err')">에러: 선교비율 범위</button>
+  <button data-s="cat-bundle-err" onclick="setState('cat-bundle-err')">에러: 묶음 수량</button>
+  <button data-s="cat-attr-confirm" onclick="setState('cat-attr-confirm')">창: 카테고리 설정 변경 확인</button>
+  <button data-s="cat-weight-warn" onclick="setState('cat-weight-warn')">속성 저장: 포장 중량 없는 상품 경고</button>
+  <button data-s="cat-weight-sale-err" onclick="setState('cat-weight-sale-err')">에러: 판매 중 상품 포장 중량 없음</button>
+  <button data-s="cat-rule-missing" onclick="setState('cat-rule-missing')">속성 저장: 배송비 규칙 없음 경고</button>
+  <button data-s="ship-add" onclick="setState('ship-add')">창: 배송비 규칙 추가</button>
+  <button data-s="ship-err-dup" onclick="setState('ship-err-dup')">에러: 규칙 이름 중복</button>
+  <button data-s="ship-added" onclick="setState('ship-added')">규칙 추가 완료</button>
+  <button data-s="ship-edit" onclick="setState('ship-edit')">창: 배송비 규칙 수정</button>
+  <button data-s="ship-err-name" onclick="setState('ship-err-name')">에러: 규칙 이름 범위</button>
+  <button data-s="ship-err-box" onclick="setState('ship-err-box')">에러: 박스 최대 중량</button>
+  <button data-s="ship-err-tiers" onclick="setState('ship-err-tiers')">에러: 배송비 구간</button>
+  <button data-s="ship-err-fee" onclick="setState('ship-err-fee')">에러: 구간 배송비 범위</button>
+  <button data-s="ship-confirm" onclick="setState('ship-confirm')">창: 배송비 규칙 변경 확인</button>
+  <button data-s="ship-err-too-small" onclick="setState('ship-err-too-small')">에러: 박스보다 무거운 상품</button>
+  <button data-s="ship-saved" onclick="setState('ship-saved')">규칙 수정 완료</button>
+  <button data-s="ship-del-confirm" onclick="setState('ship-del-confirm')">창: 배송비 규칙 삭제 확인</button>
+  <button data-s="ship-deleted" onclick="setState('ship-deleted')">규칙 삭제 완료</button>
+  <button data-s="ship-err-inuse" onclick="setState('ship-err-inuse')">에러: 쓰는 규칙 삭제</button>
+  <button data-s="ship-err-save" onclick="setState('ship-err-save')">에러: 저장 실패</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-045-판매관리.html">판매 관리</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a href="SCR-043-재고현황.html">재고 현황</a>
+    <a href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a class="on" href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><h1>상품 카테고리 설정</h1><span class="spacer"></span>
+      <span class="wf-text sm">바꾸면 바로 저장됩니다 · 결제 기한·사업자 정보 등은 <a href="SCR-025-운영설정.html">[운영 설정]</a>에서 관리합니다.</span></div>
+
+    <div class="center" data-state="loading"><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+    <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><br><span class="wf-btn" data-go="#default">다시 시도</span></div>
+
+    <!-- [3] 카테고리 (바로 저장) -->
+    <div class="wf-box solid sform" data-state="default cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err cat-rule-missing ship-add ship-err-dup ship-added ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-confirm ship-err-too-small ship-saved ship-del-confirm ship-deleted ship-err-inuse ship-err-save empty"><span class="n abs">3</span>
+      <div class="row" style="margin-bottom:12px"><div class="sec-title grow" style="margin:0">카테고리 (<span data-state="default cat-name cat-dup cat-inuse cat-del-confirm cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err cat-rule-missing ship-add ship-err-dup ship-added ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-confirm ship-err-too-small ship-saved ship-del-confirm ship-deleted ship-err-inuse ship-err-save">5</span><span data-state="cat-saved">6</span><span data-state="cat-limit">20</span><span data-state="empty">0</span>/20개)</div><span class="wf-text sm">바꾸면 바로 저장됩니다 · 담당자 상품 보기 탭 순서</span></div>
+      <table class="wf" data-count="off" data-state="default cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err cat-rule-missing ship-add ship-err-dup ship-added ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-confirm ship-err-too-small ship-saved ship-del-confirm ship-deleted ship-err-inuse ship-err-save">
+        <tr><th>순서</th><th>이름</th><th class="num">선교비율</th><th>포장 방식</th><th class="num">묶음 수량</th><th>배송비 규칙</th><th class="num">적용 상품</th><th>동작</th></tr>
+        <tr><td><span class="wf-btn sm ord-btn">↑</span><span class="wf-btn sm ord-btn">↓</span></td><td>육우</td><td class="num">3.0%</td><td>무게</td><td class="num">—</td><td>고기류 배송비</td><td class="num">6</td><td class="row-acts"><span class="row-ic" role="button" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic del" role="button" data-go="#cat-inuse" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+        <tr><td><span class="wf-btn sm ord-btn">↑</span><span class="wf-btn sm ord-btn">↓</span></td><td>흑돼지</td><td class="num">3.0%</td><td>무게</td><td class="num">—</td><td>고기류 배송비</td><td class="num">6</td><td class="row-acts"><span class="row-ic" role="button" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic del" role="button" data-go="#cat-inuse" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+        <tr><td><span class="wf-btn sm ord-btn">↑</span><span class="wf-btn sm ord-btn">↓</span></td><td>계란</td><td class="num">5.0%</td><td>묶음</td><td class="num">6</td><td>—</td><td class="num">2</td><td class="row-acts"><span class="row-ic" role="button" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic del" role="button" data-go="#cat-inuse" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+        <tr data-state="default cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved ship-add ship-err-dup ship-added ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-confirm ship-err-too-small ship-saved ship-del-confirm ship-deleted ship-err-inuse ship-err-save"><td><span class="wf-btn sm ord-btn">↑</span><span class="wf-btn sm ord-btn">↓</span></td><td>채소</td><td class="num">0.0%</td><td>묶음</td><td class="num">1</td><td>—</td><td class="num">5</td><td class="row-acts"><span class="row-ic" role="button" data-go="#cat-edit" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic del" role="button" data-go="#cat-inuse" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+        <tr data-state="cat-edit cat-attr-confirm cat-weight-sale-err" class="sel"><td></td><td><span class="wf-input xs val">채소</span></td><td class="num"><span class="wf-input xs val">0.0</span> %</td><td><span class="wf-input wf-sel val">무게</span></td><td class="num"><span class="wf-input xs dis" style="background:#eee">—</span></td><td><span class="wf-input wf-sel val">고기류 배송비</span></td><td class="num">5</td><td><span class="wf-btn sm primary" data-go="#cat-attr-confirm">저장</span> <span class="wf-btn sm" data-go="#default">취소</span></td></tr>
+        <tr data-state="cat-rate-err" class="sel"><td></td><td><span class="wf-input xs val">채소</span></td><td class="num"><span class="wf-input xs val err">30.5</span> %</td><td><span class="wf-input wf-sel val">묶음</span></td><td class="num"><span class="wf-input xs val">1</span></td><td><span class="wf-input xs dis" style="background:#eee">—</span></td><td class="num">5</td><td><span class="wf-btn sm primary">저장</span> <span class="wf-btn sm" data-go="#default">취소</span></td></tr>
+        <tr data-state="cat-bundle-err" class="sel"><td></td><td><span class="wf-input xs val">채소</span></td><td class="num"><span class="wf-input xs val">0.0</span> %</td><td><span class="wf-input wf-sel val">묶음</span></td><td class="num"><span class="wf-input xs err">&nbsp;</span></td><td><span class="wf-input xs dis" style="background:#eee">—</span></td><td class="num">5</td><td><span class="wf-btn sm primary">저장</span> <span class="wf-btn sm" data-go="#default">취소</span></td></tr>
+        <tr data-state="cat-weight-warn" class="hl"><td><span class="wf-btn sm ord-btn">↑</span><span class="wf-btn sm ord-btn">↓</span></td><td>채소</td><td class="num">0.0%</td><td>무게</td><td class="num">—</td><td>고기류 배송비</td><td class="num">5</td><td class="row-acts"><span class="row-ic" role="button" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic del" role="button" data-go="#cat-inuse" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+        <tr data-state="cat-rule-missing" class="hl"><td><span class="wf-btn sm ord-btn">↑</span><span class="wf-btn sm ord-btn">↓</span></td><td>채소</td><td class="num">0.0%</td><td>무게</td><td class="num">—</td><td><span class="rule-miss">규칙 없음</span></td><td class="num">5</td><td class="row-acts"><span class="row-ic" role="button" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic del" role="button" data-go="#cat-inuse" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+        <tr><td><span class="wf-btn sm ord-btn">↑</span><span class="wf-btn sm ord-btn">↓</span></td><td>우유</td><td class="num">0.0%</td><td>없음</td><td class="num">—</td><td>—</td><td class="num">0</td><td class="row-acts"><span class="row-ic" role="button" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic del" role="button" data-go="#cat-del-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+        <tr data-state="cat-saved"><td><span class="wf-btn sm ord-btn">↑</span><span class="wf-btn sm ord-btn">↓</span></td><td>버섯</td><td class="num">0.0%</td><td>없음</td><td class="num">—</td><td>—</td><td class="num">0</td><td class="row-acts"><span class="row-ic" role="button" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic del" role="button" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+      </table>
+      <div class="wf-text sm" data-state="default cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err cat-rule-missing ship-add ship-err-dup ship-added ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-confirm ship-err-too-small ship-saved ship-del-confirm ship-deleted ship-err-inuse ship-err-save">선교비율: 칸(상품×배송지)마다 상품 금액에서 빼는 비율, 0~30% · 0.1% 단위 · 포장 방식: 무게 = 상품 포장 중량으로 박스·배송비 계산 / 묶음 = 배송지마다 묶음 수량의 배수로만 주문, 묶음 수량당 1박스 / 없음 = 배송지 첫 박스에 함께 · 배송비 규칙: 포장 방식이 무게일 때만 고름(아래 [6] 배송비 규칙) · 선교비율 0%인 카테고리의 상품에는 선교비가 없음 · 예치금은 카테고리와 관계없이 결제 때 [예치금으로 결제]로 씀 (POL-059·POL-060·POL-063·POL-065·POL-069) · 바꾼 값은 작성 중 주문서와 새 주문부터 적용</div>
+      <div class="center" data-state="empty">카테고리가 없습니다. 상품을 등록하려면 카테고리를 먼저 만들어 주세요.</div>
+      <div class="row" style="margin-top:6px">
+        <span data-state="default cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err cat-rule-missing ship-add ship-err-dup ship-added ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-confirm ship-err-too-small ship-saved ship-del-confirm ship-deleted ship-err-inuse ship-err-save empty"><span class="wf-input" style="min-width:200px">새 카테고리 이름</span> <span class="wf-btn primary" data-go="#cat-saved">추가</span></span>
+        <span data-state="cat-name"><span class="wf-input err" style="min-width:200px">수산물·건어물·젓갈류</span> <span class="wf-btn primary">추가</span></span>
+        <span data-state="cat-dup"><span class="wf-input val err" style="min-width:200px">육우</span> <span class="wf-btn primary">추가</span></span>
+        <span data-state="cat-limit"><span class="wf-input" style="min-width:200px">새 카테고리 이름</span> <span class="wf-btn primary dis">추가</span></span>
+        <span class="wf-text sm">&nbsp;1~10자, 20개까지 · 새 카테고리는 선교비율 0% · 포장 방식 없음으로 만든 뒤 [수정]으로 바꿉니다</span>
+      </div>
+      <div class="wf-text err" data-state="cat-name">카테고리 이름을 확인해 주세요. 1~10자입니다.</div>
+      <div class="wf-text err" data-state="cat-dup">같은 이름의 카테고리가 있습니다.</div>
+      <div class="wf-text err" data-state="cat-limit">카테고리는 20개까지 만들 수 있습니다.</div>
+      <div class="wf-text err" data-state="cat-inuse">이 카테고리를 쓰는 상품이 있어 지울 수 없습니다. 이름만 바꿀 수 있습니다.</div>
+      <div class="wf-text err" data-state="cat-rate-err">선교비율을 확인해 주세요. 0~30% 사이, 소수 첫째 자리까지입니다.</div>
+      <div class="wf-text err" data-state="cat-bundle-err">묶음 수량을 확인해 주세요. 1~99 사이 정수입니다.</div>
+      <div class="wf-text err" data-state="cat-weight-sale-err">포장 중량이 없는 판매 중 상품이 있어 바꿀 수 없습니다: 양배추</div>
+      <div class="banner" data-state="cat-weight-warn"><span class="wf-text err">포장 중량이 없는 상품 3개는 판매를 열 수 없습니다. 상품 관리에서 포장 중량을 넣어 주세요.</span> <span class="wf-btn sm" data-go="SCR-020-상품관리.html">상품 관리</span></div>
+      <div class="banner" data-state="cat-rule-missing"><span class="wf-text err">배송비 규칙이 없는 카테고리의 상품은 판매를 열 수 없습니다.</span></div>
+    </div>
+
+    <!-- [6] 배송비 규칙 (바로 저장) -->
+    <div class="wf-box solid sform" data-state="default cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err cat-rule-missing ship-add ship-err-dup ship-added ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-confirm ship-err-too-small ship-saved ship-del-confirm ship-deleted ship-err-inuse ship-err-save empty"><span class="n abs">6</span>
+      <div class="row sec-row" style="margin-bottom:12px"><div class="sec-title grow" style="margin:0">배송비 규칙 <span class="sec-sub">포장 방식 무게 카테고리의 박스 배송비</span></div><span class="wf-btn btn-new sec-btn" data-go="#ship-add">규칙 추가</span></div>
+      <table class="wf" data-count="off" data-state="default cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err cat-rule-missing ship-add ship-err-dup ship-added ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-confirm ship-err-too-small ship-saved ship-del-confirm ship-deleted ship-err-inuse ship-err-save">
+        <tr><th>규칙 이름</th><th class="num">박스 최대 중량</th><th>구간</th><th>적용 카테고리</th><th>동작</th></tr>
+        <tr><td><b>고기류 배송비</b></td><td class="num">10kg</td><td><span data-state="default cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err cat-rule-missing ship-add ship-err-dup ship-added ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-confirm ship-err-too-small ship-del-confirm ship-deleted ship-err-inuse ship-err-save">4kg 이하 9,000원</span><span data-state="ship-saved">4kg 이하 9,500원</span> · 8kg 이하 8,000원 · 10kg 이하 7,000원</td><td><span data-state="default cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-sale-err cat-rule-missing ship-add ship-err-dup ship-added ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-confirm ship-err-too-small ship-saved ship-del-confirm ship-deleted ship-err-inuse ship-err-save">육우·흑돼지</span><span data-state="cat-weight-warn">육우·흑돼지·채소</span></td><td class="row-acts"><span class="row-ic" role="button" data-go="#ship-edit" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic del" role="button" data-go="#ship-err-inuse" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+        <tr data-state="ship-added ship-del-confirm"><td><b>선물세트 배송비</b></td><td class="num">5kg</td><td>3kg 이하 6,000원 · 5kg 이하 7,000원</td><td>—</td><td class="row-acts"><span class="row-ic" role="button" data-go="#ship-edit" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic del" role="button" data-go="#ship-del-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+      </table>
+      <div class="wf-text sm" data-state="default cat-name cat-dup cat-limit cat-inuse cat-del-confirm cat-saved cat-edit cat-rate-err cat-bundle-err cat-attr-confirm cat-weight-warn cat-weight-sale-err cat-rule-missing ship-add ship-err-dup ship-added ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-confirm ship-err-too-small ship-saved ship-del-confirm ship-deleted ship-err-inuse ship-err-save" style="margin-top:6px">같은 규칙을 쓰는 카테고리의 상품은 배송지마다 한 박스에 함께 담습니다(무거운 것부터, 박스 최대 중량까지) · 박스마다 담긴 무게가 들어가는 구간의 금액을 매기고 더한 값이 그 배송지의 배송비 · 담당자 주문서 배송비 정책 카드(SCR-008)는 이 규칙을 읽어 보여 줌 · 바꾼 규칙은 작성 중 주문서와 새 주문부터 적용 (POL-063·POL-069)</div>
+      <div class="center" data-state="empty">배송비 규칙이 없습니다. 포장 방식이 무게인 카테고리의 상품은 배송비 규칙을 정해야 판매를 열 수 있습니다.</div>
+      <div class="wf-text err" data-state="ship-err-inuse">이 배송비 규칙을 쓰는 카테고리가 있어 지울 수 없습니다: 육우·흑돼지</div>
+    </div>
+
+    <!-- [11] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">11</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+
+  <div class="dim-bg" data-state="cat-del-confirm cat-attr-confirm ship-add ship-err-dup ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-err-too-small ship-err-save ship-confirm ship-del-confirm"></div>
+  <!-- [4] 카테고리 삭제 확인 창 -->
+  <div class="modal" data-state="cat-del-confirm"><span class="n abs">4</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>카테고리 삭제</h2>
+    <div class="wf-text">우유 카테고리를 지울까요?</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn danger-fill" data-go="#cat-saved">지우기</span></div>
+  </div>
+
+  <!-- [5] 카테고리 설정 변경 확인 창 -->
+  <div class="modal" data-state="cat-attr-confirm"><span class="n abs">5</span><span class="x-close" data-go="#cat-edit" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>카테고리 설정 변경</h2>
+    <div class="wf-text">채소 설정을 바꿉니다. 이미 제출된 주문의 금액·박스는 바뀌지 않고, 작성 중 주문서와 새 주문부터 적용됩니다.</div>
+    <div class="wf-text sm" style="margin-top:6px">포장 방식 묶음 → 무게 · 묶음 수량 1 → — · 배송비 규칙 — → 고기류 배송비</div>
+    <div class="foot"><span class="wf-btn" data-go="#cat-edit">취소</span><span class="wf-btn primary" data-go="#cat-weight-warn">바꾸기</span></div>
+  </div>
+
+  <!-- [7] 배송비 규칙 추가·수정 창 -->
+  <div class="modal wide" data-state="ship-add ship-err-dup ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-err-too-small ship-err-save"><span class="n abs">7</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2><span data-state="ship-add ship-err-dup">배송비 규칙 추가</span><span data-state="ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-err-too-small ship-err-save">배송비 규칙 수정</span></h2>
+    <div class="fld"><label class="req">규칙 이름 <span class="cnt" data-state="ship-add ship-err-dup">8/20</span><span class="cnt" data-state="ship-edit ship-err-box ship-err-tiers ship-err-fee ship-err-too-small ship-err-save">7/20</span><span class="cnt" data-state="ship-err-name">0/20</span></label>
+      <div data-state="ship-add"><span class="wf-input full val">선물세트 배송비</span></div>
+      <div data-state="ship-err-dup"><span class="wf-input full val err">고기류 배송비</span><div class="wf-text err">같은 이름의 배송비 규칙이 있습니다.</div></div>
+      <div data-state="ship-edit ship-err-box ship-err-tiers ship-err-fee ship-err-too-small ship-err-save"><span class="wf-input full val">고기류 배송비</span></div>
+      <div data-state="ship-err-name"><span class="wf-input full err">규칙 이름</span><div class="wf-text err">규칙 이름을 확인해 주세요. 1~20자입니다.</div></div>
+    </div>
+    <div class="fld"><label class="req">박스 최대 중량</label>
+      <div data-state="ship-add ship-err-dup"><span class="unit-in"><span class="wf-input val">5</span>kg</span></div>
+      <div data-state="ship-edit ship-err-name ship-err-tiers ship-err-fee ship-err-save"><span class="unit-in"><span class="wf-input val">10</span>kg</span></div>
+      <div data-state="ship-err-box"><span class="unit-in"><span class="wf-input val err">10.3</span>kg</span><div class="wf-text err">박스 최대 중량을 확인해 주세요. 1~30kg, 0.5kg 단위입니다.</div></div>
+      <div data-state="ship-err-too-small"><span class="unit-in"><span class="wf-input val err">2</span>kg</span><div class="wf-text err">박스 최대 중량보다 무거운 상품이 있습니다: 육우 불고기</div></div>
+      <div class="wf-text sm">1~30kg, 0.5kg 단위 · 한 박스에 담는 상품 포장 중량 합의 최대입니다.</div>
+    </div>
+    <div class="fld"><label class="req">배송비 구간 <span class="cnt" data-state="ship-add ship-err-dup">2/5</span><span class="cnt" data-state="ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-err-save">3/5</span><span class="cnt" data-state="ship-err-too-small">1/5</span></label>
+      <table class="tier-tbl">
+        <tr><th style="width:56px">구간</th><th>박스 무게</th><th>배송비</th></tr>
+        <tr data-state="ship-add ship-err-dup"><td>1</td><td><span class="wf-input val">3</span> kg 이하</td><td><span class="wf-input val">6,000</span> 원</td></tr>
+        <tr data-state="ship-add ship-err-dup"><td>2</td><td><span class="lo">3kg 초과 ~</span> <span class="wf-input val">5</span> kg 이하</td><td><span class="wf-input val">7,000</span> 원</td></tr>
+        <tr data-state="ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-err-save"><td>1</td><td><span class="wf-input val">4</span> kg 이하</td><td><span data-state="ship-edit ship-err-save"><span class="wf-input val">9,500</span></span><span data-state="ship-err-name ship-err-box ship-err-tiers ship-err-fee"><span class="wf-input val">9,000</span></span> 원</td></tr>
+        <tr data-state="ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-err-save"><td>2</td><td><span class="lo">4kg 초과 ~</span> <span class="wf-input val">8</span> kg 이하</td><td><span data-state="ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-save"><span class="wf-input val">8,000</span></span><span data-state="ship-err-fee"><span class="wf-input val err">120,000</span></span> 원</td></tr>
+        <tr data-state="ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-err-save"><td>3</td><td><span class="lo">8kg 초과 ~</span> <span data-state="ship-edit ship-err-name ship-err-box ship-err-fee ship-err-save"><span class="wf-input val">10</span></span><span data-state="ship-err-tiers"><span class="wf-input val err">9</span></span> kg 이하</td><td><span class="wf-input val">7,000</span> 원</td></tr>
+        <tr data-state="ship-err-too-small"><td>1</td><td><span class="wf-input val">2</span> kg 이하</td><td><span class="wf-input val">9,000</span> 원</td></tr>
+      </table>
+      <div class="wf-text err" data-state="ship-err-tiers">배송비 구간을 확인해 주세요. 1~5개, 무게 상한은 작은 것부터, 마지막 상한은 박스 최대 중량(10kg)과 같아야 합니다.</div>
+      <div class="wf-text err" data-state="ship-err-fee">배송비를 확인해 주세요. 0~100,000원 사이 정수입니다.</div>
+      <div class="tier-btns">
+        <span class="wf-btn sm">구간 추가</span>
+        <span data-state="ship-add ship-err-dup ship-edit ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-err-save"><span class="wf-btn sm">구간 빼기</span></span>
+        <span data-state="ship-err-too-small"><span class="wf-btn sm dis">구간 빼기</span></span>
+      </div>
+      <div class="wf-text sm" style="margin-top:6px">구간은 1~5개 · 무게 상한은 작은 것부터, 마지막 상한 = 박스 최대 중량 · 배송비 0~100,000원 · [구간 빼기]는 마지막 구간을 뺍니다 · 담당자 주문서 배송비 정책 카드에 이 구간이 그대로 보입니다.</div>
+    </div>
+    <div class="wf-text err" data-state="ship-err-save" style="text-align:right;margin-top:10px">잠시 후 다시 시도해 주세요.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span>
+      <span data-state="ship-add"><span class="wf-btn primary" data-go="#ship-added">저장</span></span>
+      <span data-state="ship-edit ship-err-save"><span class="wf-btn primary" data-go="#ship-confirm">저장</span></span>
+      <span data-state="ship-err-dup ship-err-name ship-err-box ship-err-tiers ship-err-fee ship-err-too-small"><span class="wf-btn primary">저장</span></span></div>
+  </div>
+
+  <!-- [8] 배송비 규칙 변경 확인 창 -->
+  <div class="modal" data-state="ship-confirm"><span class="n abs">8</span><span class="x-close" data-go="#ship-edit" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>배송비 규칙 변경</h2>
+    <div class="wf-text">고기류 배송비 규칙을 바꿉니다. 이미 제출된 주문의 배송비·박스는 바뀌지 않고, 작성 중 주문서와 새 주문부터 적용됩니다.</div>
+    <div class="wf-text sm" style="margin-top:6px">구간 1 배송비 9,000원 → 9,500원</div>
+    <div class="foot"><span class="wf-btn" data-go="#ship-edit">취소</span><span class="wf-btn primary" data-go="#ship-saved">바꾸기</span></div>
+  </div>
+
+  <!-- [9] 배송비 규칙 삭제 확인 창 -->
+  <div class="modal" data-state="ship-del-confirm"><span class="n abs">9</span><span class="x-close" data-go="#ship-added" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>배송비 규칙 삭제</h2>
+    <div class="wf-text">선물세트 배송비 규칙을 지울까요?</div>
+    <div class="foot"><span class="wf-btn" data-go="#ship-added">취소</span><span class="wf-btn danger-fill" data-go="#ship-deleted">지우기</span></div>
+  </div>
+
+  <!-- [10] 토스트 -->
+  <div class="toast" data-state="cat-saved cat-weight-warn cat-rule-missing ship-added ship-saved"><span class="n abs">10</span>저장되었습니다</div>
+  <div class="toast" data-state="ship-deleted"><span class="n abs">10</span>삭제되었습니다</div>
+</div>
+</body>
+</html>

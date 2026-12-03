@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-038 처리 기록 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  tr.detail td { background: #f6f6f6; }
+  tr.detail table.wf { margin: 4px 0 4px 24px; width: auto; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-038 처리 기록</strong> · v0.1 · 상태: 초안 · 정의서: <a href="SCR-038-처리기록.md">SCR-038-처리기록.md</a>
+  <div class="tags">REQ-046 · POL-001, POL-033, POL-035, POL-043, POL-055 · /admin/audit · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="expanded" onclick="setState('expanded')">펼친 행</button>
+  <button data-s="filter-alert" onclick="setState('filter-alert')">경고만</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="error-range" onclick="setState('error-range')">에러: 시작일이 늦음</button>
+  <button data-s="error-92" onclick="setState('error-92')">에러: 92일 초과</button>
+  <button data-s="error-10000" onclick="setState('error-10000')">에러: 엑셀 10,000건 초과</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-019-결제환불현황.html">결제·환불 현황</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a class="on" href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 + 엑셀 받기 -->
+    <div class="pagehead"><span class="n abs">2</span>
+      <h1>처리 기록</h1><span class="spacer"></span>
+      <span class="wf-btn" data-state="default expanded filter-alert error-10000" data-go="#error-10000">엑셀 받기</span>
+      <span class="wf-btn dis" data-state="loading empty error-range error-92 err-load">엑셀 받기</span>
+    </div>
+    <div class="wf-text sm" style="margin:-6px 0 10px">처리 기록은 고치거나 지울 수 없습니다. 5년 동안 보관합니다.</div>
+    <div class="banner" data-state="error-10000">⚠ 10,000건이 넘습니다. 기간이나 조건을 좁혀 주세요.</div>
+
+    <!-- [3] 필터 바 -->
+    <div class="filterbar"><span class="n abs">3</span>
+      기간
+      <span class="wf-input val" data-state="default expanded filter-alert loading empty error-10000 err-load">2026-11-18</span>
+      <span class="wf-input val err" data-state="error-range">2026-11-30</span>
+      <span class="wf-input val err" data-state="error-92">2026-07-01</span>
+      ~ <span class="wf-input val">2026-11-24</span>
+      <span class="wf-btn sm">오늘</span><span class="wf-btn sm primary">최근 7일</span><span class="wf-btn sm">최근 30일</span>
+      종류
+      <span class="wf-input wf-sel val" data-state="default expanded loading empty error-range error-92 error-10000 err-load" data-go="#filter-alert">전체</span>
+      <span class="wf-input wf-sel val" data-state="filter-alert" data-go="#default">경고</span>
+      세부 종류
+      <span class="wf-input wf-sel val dis" data-state="default expanded loading empty error-range error-92 error-10000 err-load">전체</span>
+      <span class="wf-input wf-sel val" data-state="filter-alert">전체</span>
+      처리자 <span class="wf-input wf-sel" style="min-width:150px">이름 또는 시스템</span>
+      <span class="wf-input" data-state="default expanded filter-alert loading error-range error-92 error-10000 err-load" style="min-width:220px">주문번호·상품명·사용자·그룹</span>
+      <span class="wf-input val" data-state="empty" style="min-width:220px">261199-0001</span>
+      <span class="wf-btn sm" data-go="#loading">검색</span>
+      <span class="wf-btn sm link" data-go="#default">필터 초기화</span>
+      <div style="width:100%" data-state="error-range"><span class="wf-text err">시작일이 종료일보다 늦습니다.</span></div>
+      <div style="width:100%" data-state="error-92"><span class="wf-text err">한 번에 92일까지 찾을 수 있습니다. 기간을 나눠 찾아 주세요.</span></div>
+    </div>
+
+    <!-- [4] 결과 줄 -->
+    <div class="wf-box none"><span class="n abs">4</span>
+      <div style="padding-left:14px">
+        <b data-state="default expanded error-10000 error-range error-92">총 128건</b>
+        <b data-state="filter-alert">총 3건</b>
+        <b data-state="empty">총 0건</b>
+        <span class="wf-text" data-state="loading err-load">…</span>
+        <span class="wf-text sm">· 최신순</span>
+      </div>
+    </div>
+
+    <!-- [5] 기록 표 -->
+    <div class="wf-box none" data-state="default expanded error-10000 error-range error-92 filter-alert"><span class="n abs">5</span>
+      <table class="wf">
+        <thead><tr><th>일시</th><th>종류</th><th>처리자</th><th>대상</th><th>요약</th><th></th></tr></thead>
+        <tbody>
+          <tr data-state="default expanded error-10000 error-range error-92"><td>11월 24일(화) 오후 2:31:05</td><td>결제 · PG 취소 결과</td><td>김관리 · 관리자</td><td><a href="SCR-018-주문상세관리자.html#cancel-pg-failed">261123-0016</a></td><td>카드 부분 취소 18,000원 실패 — (토스 오류 메시지)</td><td><span class="wf-btn sm link">자세히</span></td></tr>
+          <tr data-state="default expanded error-10000 error-range error-92"><td>11월 24일(화) 오후 1:02:44</td><td>계정 · 임시 비밀번호 발급</td><td>김관리 · 관리자</td><td><a href="SCR-024-사용자관리.html">박물류</a></td><td>임시 비밀번호 발급(24시간 유효)</td><td><span class="wf-btn sm link">자세히</span></td></tr>
+          <tr><td>11월 24일(화) 오전 11:00:12</td><td>결제 · 웹훅 수신·반영(금액 불일치)</td><td>토스 웹훅</td><td><a href="SCR-018-주문상세관리자.html#amount-mismatch">261124-0015</a></td><td>금액 불일치 — 토스 40,000원 / 주문 45,000원</td><td><span class="wf-btn sm link">자세히</span></td></tr>
+          <tr data-state="default expanded error-10000 error-range error-92"><td>11월 24일(화) 오전 9:00:00</td><td>상품·판매 · 판매 오픈</td><td>김관리 · 관리자</td><td><a href="SCR-029-판매상세.html">녹차 11/24 오픈 판매</a></td><td>상태 준비 → 판매중</td><td><span class="wf-btn sm link">자세히</span></td></tr>
+          <tr><td>11월 24일(화) 오전 3:00:02</td><td>배송·운영 · 자동 작업 실패(파기)</td><td>시스템(자동 작업)</td><td>—</td><td>파기 작업 실패 — 다음 실행에서 다시 시도</td><td><span class="wf-btn sm link">자세히</span></td></tr>
+          <tr data-state="default expanded error-10000 error-range error-92"><td>11월 23일(월) 오후 6:20:40</td><td>배송·운영 · 운영 설정 변경</td><td>김관리 · 관리자</td><td><a href="SCR-025-운영설정.html">운영 설정</a></td><td>고객센터 전화 변경</td>
+            <td><span class="wf-btn sm link" data-state="default error-10000 error-range error-92" data-go="#expanded">자세히</span><span class="wf-btn sm link" data-state="expanded" data-go="#default">접기</span></td></tr>
+          <tr class="detail" data-state="expanded"><td colspan="6">
+            <table class="wf">
+              <thead><tr><th>항목</th><th>전</th><th>후</th></tr></thead>
+              <tbody><tr><td>고객센터 전화</td><td>064-000-0000</td><td>064-000-1111</td></tr></tbody>
+            </table>
+            <div class="wf-text sm" style="margin-left:24px">사유 —</div>
+          </td></tr>
+          <tr><td>11월 23일(월) 오전 10:15:09</td><td>알림 · 텔레그램 발송 실패</td><td>텔레그램 봇</td><td><a href="SCR-018-주문상세관리자.html#pending">261123-0020</a></td><td>결제 기한 임박 알림 3번 다시 보내도 실패</td><td><span class="wf-btn sm link">자세히</span></td></tr>
+          <tr data-state="default expanded error-10000 error-range error-92"><td>11월 22일(일) 오후 4:40:00</td><td>계정 · 로그인 실패·잠금</td><td>시스템(자동 작업)</td><td><a href="SCR-024-사용자관리.html">이담당</a></td><td>5번 실패 — 11월 22일(일) 오후 4:50까지 잠금</td><td><span class="wf-btn sm link">자세히</span></td></tr>
+        </tbody>
+      </table>
+      <div class="note" style="margin-top:6px">수령인 이름·주소·연락처와 계정 휴대폰번호는 나오지 않는다(사용자는 이름만). 환불 계좌는 뒤 4자리만 (POL-035)</div>
+    </div>
+
+    <!-- 로딩 / 빈 상태 / 에러 -->
+    <div data-state="loading"><div class="sk w80"></div><div class="sk"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk"></div></div>
+    <div class="center" data-state="empty"><div class="ic"></div>조건에 맞는 기록이 없습니다.<div style="margin-top:10px"><span class="wf-btn" data-go="#default">필터 초기화</span></div></div>
+    <div class="center" data-state="err-load"><div class="ic"></div><span class="wf-text err">잠시 후 다시 시도해 주세요.</span><div style="margin-top:10px"><span class="wf-btn" data-go="#loading">다시 시도</span></div></div>
+
+    <!-- [6] 페이지 이동 -->
+    <div class="pager"><span class="n abs">6</span>
+      <span data-state="default expanded error-10000 error-range error-92">‹ 이전 <b>1</b> / 3 다음 › · 50건/쪽</span>
+      <span data-state="filter-alert">‹ 이전 <b>1</b> / 1 다음 › · 50건/쪽</span>
+    </div>
+
+    <!-- [7] 하단 사업자 정보 (POL-043) -->
+    <div class="wf-box none" style="margin-top:24px"><span class="n abs">7</span>
+      <div class="note">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주-0000호 · 제주특별자치도 ○○ · 고객센터 064-000-0000 · <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

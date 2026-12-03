@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-041 포장 묶음 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-041 포장 묶음</strong> · v0.2 · 상태: 초안 · 정의서: <a href="SCR-041-포장묶음.md">SCR-041-포장묶음.md</a>
+  <div class="tags">REQ-026, REQ-027, REQ-056, REQ-057 · POL-022, POL-023, POL-033, POL-035, POL-037, POL-043, POL-063, POL-066, POL-067 · /logistics/packings/:id · PC 틀(1280px) · 물류, 관리자(관리자는 관리자 사이드바 전체)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="created" onclick="setState('created')">만든 직후</button>
+  <button data-s="created-skip" onclick="setState('created-skip')">만든 직후: 일부 빠짐</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="downloading" onclick="setState('downloading')">로딩: 엑셀 만드는 중</button>
+  <button data-s="partial" onclick="setState('partial')">일부 송장 등록</button>
+  <button data-s="changed" onclick="setState('changed')">변경 경고</button>
+  <button data-s="remove-confirm" onclick="setState('remove-confirm')">빼기 확인</button>
+  <button data-s="removed" onclick="setState('removed')">빼기 완료</button>
+  <button data-s="err-remove-invoice" onclick="setState('err-remove-invoice')">에러: 송장 있는 행 빼기</button>
+  <button data-s="done" onclick="setState('done')">완료</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="err-notfound" onclick="setState('err-notfound')">에러: 없는 묶음·권한 없음</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통) — 물류. 관리자는 관리자 사이드바 전체(SCR-026 「관리자 접근」 상태와 같음) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>물류</span></div>
+    <a class="on" href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="spacer"></div>
+    <div class="me">박물류 · 물류</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><h1>포장 묶음 PK-261126-01</h1><span class="spacer"></span>
+      <span class="wf-btn" data-go="SCR-026-출고목록.html#tab-packings">출고 목록으로</span></div>
+
+    <!-- [3] 묶음 정보 -->
+    <div class="wf-box solid" data-state="default created created-skip downloading partial changed remove-confirm removed err-remove-invoice done empty"><span class="n abs">3</span>
+      <div class="row">
+        <span class="kv"><b>묶음 번호</b> PK-261126-01</span>
+        <span class="kv"><b>출고일</b> 11월 26일(목)</span>
+        <span class="kv"><b>상태</b> <span data-state="default created created-skip downloading partial changed remove-confirm removed err-remove-invoice"><span class="st">열림</span></span><span data-state="done empty"><span class="st done">완료</span></span></span>
+        <span class="kv"><b>배송지</b> <span data-state="default created downloading partial remove-confirm err-remove-invoice done">3곳</span><span data-state="created-skip removed changed">2곳</span><span data-state="empty">0곳</span></span>
+        <span class="kv"><b>총 박스</b> <span data-state="default created downloading partial remove-confirm err-remove-invoice done">7개</span><span data-state="created-skip removed">5개</span><span data-state="changed">4개</span><span data-state="empty">0개</span></span>
+      </div>
+      <div class="wf-text sm">송장 등록 <span data-state="default created downloading remove-confirm">0/3</span><span data-state="partial err-remove-invoice">1/3</span><span data-state="created-skip removed changed">0/2</span><span data-state="done">3/3</span><span data-state="empty">0/0</span> · 만든 사람 박물류 · 11월 26일(목) 오전 9:30 <span class="chip">「제안」</span></div>
+    </div>
+    <div class="wf-box solid" data-state="loading"><span class="n abs">3</span><div class="sk w60"></div><div class="sk w40"></div></div>
+
+    <!-- [4] 받기·인쇄 버튼 줄 -->
+    <div class="wf-box" style="padding:6px 10px" data-state="default created created-skip loading downloading partial changed remove-confirm removed err-remove-invoice done empty err-load"><span class="n abs">4</span>
+      <div class="row">
+        <span data-state="default created created-skip partial changed remove-confirm removed err-remove-invoice done"><span class="wf-btn" data-go="#downloading">포장 리스트 받기</span></span>
+        <span data-state="downloading"><span class="wf-btn dis">만드는 중…</span></span>
+        <span data-state="loading empty err-load"><span class="wf-btn dis">포장 리스트 받기</span></span>
+        <span data-state="default created created-skip downloading partial changed remove-confirm removed err-remove-invoice done"><span class="wf-btn primary" data-go="SCR-042-박스별품목표.html">박스별 품목표 인쇄</span><span class="wf-btn">박스별 품목표 엑셀</span></span>
+        <span data-state="loading empty err-load"><span class="wf-btn dis">박스별 품목표 인쇄</span><span class="wf-btn dis">박스별 품목표 엑셀</span></span>
+        <span class="grow"></span>
+        <span data-state="default created created-skip downloading partial changed remove-confirm removed err-remove-invoice"><span class="wf-btn">송장 엑셀 받기</span></span>
+        <span data-state="loading empty err-load done"><span class="wf-btn dis">송장 엑셀 받기</span></span>
+      </div>
+      <div class="wf-text sm">파일: 포장리스트_PK-261126-01.xlsx · 박스별품목표_PK-261126-01.xlsx · 송장_PK-261126-01.xlsx(POST /api/logistics/export {packingId}, 송장 없는 행 전부, 연락처·주소 원문) · 포장 리스트 합계 행: 상품명 「합계」·수량 합계 「박스 7개」·배송지 수 3 · 남은 행 0이면 모두 비활성 · 완료 묶음은 [송장 엑셀 받기]만 비활성(「제안」) · 엑셀 칸 수식 주입 방지</div>
+    </div>
+
+    <!-- [5] 변경 경고 -->
+    <div class="banner" data-state="changed"><span class="n abs">5</span>묶은 뒤 바뀐 배송지가 1곳 있습니다. 포장 리스트와 박스별 품목표를 다시 받아 주세요.
+      <div class="wf-text sm">{n} = 묶은 뒤 수량이 줄었거나 박스 수를 직접 바꾼 행 수(통째 취소 행은 세지 않음). 마지막 변경 뒤 [포장 리스트 받기]와 박스별 품목표(인쇄 또는 엑셀)를 모두 다시 받으면 사라진다(POL-066)</div></div>
+    <!-- [6] 안내 배너 -->
+    <div class="banner info" data-state="created-skip"><span class="n abs">6</span>취소되었거나 이미 송장이 등록된 1건은 빼고 묶었습니다.</div>
+
+    <!-- [7] 배송지 표 -->
+    <div class="wf-box solid" style="padding:8px" data-state="default created created-skip loading downloading partial changed remove-confirm removed err-remove-invoice done empty err-load err-notfound"><span class="n abs">7</span>
+      <div data-state="default created created-skip downloading partial changed remove-confirm removed err-remove-invoice done"><table class="wf">
+        <tr><th>박스 번호</th><th>주문번호</th><th class="num">결제 순번</th><th>그룹·지역</th><th>받는 분</th><th><span class="n">8</span>연락처</th><th>상품·수량</th><th><span class="n">9</span>박스 수</th><th>배송 메시지</th><th>송장번호</th><th>출고 단계</th><th><span class="n">10</span></th></tr>
+        <tr>
+          <td>261124-0012-01</td><td>261124-0012</td><td class="num">42</td><td>안산3구역·안산</td><td>수령인A</td><td>010-****-5678</td>
+          <td><span data-state="default created created-skip downloading partial remove-confirm removed err-remove-invoice done">흑돈 삼겹살 24팩</span><span data-state="changed">흑돈 삼겹살 20팩 <span class="chip">묶은 뒤 바뀜</span></span></td>
+          <td class="num"><span data-state="default created created-skip downloading partial remove-confirm removed err-remove-invoice done">2</span><span data-state="changed">1</span></td>
+          <td>경비실에 맡겨 주세요</td>
+          <td><span data-state="default created created-skip downloading changed remove-confirm removed">—</span><span data-state="partial err-remove-invoice done">512345678900</span></td>
+          <td><span data-state="default created created-skip downloading changed remove-confirm removed"><span class="st">포장 대기</span></span><span data-state="partial err-remove-invoice done"><span class="st done">발송</span></span></td>
+          <td><span data-state="default created created-skip downloading changed remove-confirm removed"><span class="wf-btn sm">묶음에서 빼기</span></span><span data-state="partial err-remove-invoice done"><span class="wf-btn sm dis">묶음에서 빼기</span></span></td></tr>
+        <tr>
+          <td>261124-0012-02</td><td>261124-0012</td><td class="num">42</td><td>안산3구역·안산</td><td>안산 모임집</td><td>031-***-4567</td>
+          <td>흑돈 삼겹살 20팩, 육우 불고기 4팩</td>
+          <td class="num">3 <span class="chip">직접 구성</span></td>
+          <td>—</td>
+          <td><span data-state="default created created-skip downloading partial changed remove-confirm removed err-remove-invoice">—</span><span data-state="done">512345678901</span></td>
+          <td><span data-state="default created created-skip downloading partial changed remove-confirm removed err-remove-invoice"><span class="st">포장 대기</span></span><span data-state="done"><span class="st done">발송</span></span></td>
+          <td><span data-state="default created created-skip downloading partial changed remove-confirm removed err-remove-invoice"><span class="wf-btn sm">묶음에서 빼기</span></span><span data-state="done"><span class="wf-btn sm dis">묶음에서 빼기</span></span></td></tr>
+        <tr data-state="default created downloading partial remove-confirm err-remove-invoice done">
+          <td>261124-0015-01</td><td>261124-0015</td><td class="num">43</td><td>안성3구역·안성</td><td>수령인B</td><td>010-****-1234</td>
+          <td>유정란 12줄, 우유 2병</td><td class="num">2</td><td>문 앞에 놓아 주세요</td>
+          <td><span data-state="default created downloading partial remove-confirm err-remove-invoice">—</span><span data-state="done">512345678902</span></td>
+          <td><span data-state="default created downloading partial remove-confirm err-remove-invoice"><span class="st">포장 대기</span></span><span data-state="done"><span class="st done">발송</span></span></td>
+          <td><span data-state="default created downloading partial remove-confirm err-remove-invoice"><span class="wf-btn sm" data-go="#remove-confirm">묶음에서 빼기</span></span><span data-state="done"><span class="wf-btn sm dis">묶음에서 빼기</span></span></td></tr>
+        <!-- 통째로 취소된 행: 회색 줄로 남음 -->
+        <tr class="dim" data-state="changed">
+          <td>261124-0015-01</td><td>261124-0015</td><td class="num">43</td><td>안성3구역·안성</td><td>수령인B</td><td>010-****-1234</td>
+          <td>유정란 12줄, 우유 2병</td><td class="num">—</td><td>문 앞에 놓아 주세요</td><td>—</td>
+          <td><span class="st cancel">취소되어 빠짐</span></td><td></td></tr>
+      </table></div>
+      <div class="wf-text sm" data-state="default created changed done">정렬: 결제 순번 ↑ → 박스 번호 ↑ · 연락처는 가운데를 가림 · 박스 수는 읽기 전용(고치기는 출고 목록에서, 「제안」), 자동 구성과 다르면 「직접 구성」 · 배송 메시지 없으면 「—」 · 송장이 등록된 행은 뺄 수 없음 · 남은 행이 모두 송장 등록되면 묶음 「완료」</div>
+      <div data-state="loading"><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+      <div class="center" data-state="empty"><div class="ic"></div>남은 배송지가 없습니다.<div class="wf-text sm" style="margin-top:6px">빼기·취소로 남은 행이 0곳이면 묶음은 「완료」가 된다(POL-066)</div></div>
+      <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><br><span class="wf-btn" data-go="#default">다시 시도</span></div>
+      <div class="center" data-state="err-notfound"><div class="ic"></div>포장 묶음을 찾을 수 없습니다.<br><br><span class="wf-btn" data-go="SCR-026-출고목록.html#tab-packings">출고 목록으로</span>
+        <div class="note" style="margin-top:6px">「제안」 문구 · 담당자 등 권한 없는 역할(403)은 <a href="SCR-006-권한없음.html">SCR-006</a> 「접근 권한이 없습니다.」로 바꾼다</div></div>
+    </div>
+
+    <!-- [11] 빼기 확인 창 -->
+    <div class="dim-bg" data-state="remove-confirm"></div>
+    <div class="modal" data-state="remove-confirm"><span class="n abs">11</span>
+      <h2>묶음에서 빼기</h2>
+      <div class="wf-text">261124-0015-01을(를) 이 묶음에서 뺍니다. 출고 단계가 「출고 전」으로 돌아갑니다.</div>
+      <div class="foot">
+        <span class="wf-btn" data-go="#default">취소</span>
+        <span class="wf-btn danger" data-go="#removed">빼기</span>
+      </div>
+    </div>
+
+    <!-- [12] 토스트 -->
+    <div class="toast" data-state="created"><span class="n abs">12</span>포장 묶음 PK-261126-01을(를) 만들었습니다. 배송지 3곳</div>
+    <div class="toast" data-state="created-skip"><span class="n abs">12</span>포장 묶음 PK-261126-01을(를) 만들었습니다. 배송지 2곳</div>
+    <div class="toast" data-state="removed"><span class="n abs">12</span>261124-0015-01을(를) 묶음에서 뺐습니다.</div>
+    <div class="toast" data-state="err-remove-invoice"><span class="n abs">12</span><span class="wf-text err">송장이 등록된 배송지는 뺄 수 없습니다.</span></div>
+
+    <!-- [13] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">13</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

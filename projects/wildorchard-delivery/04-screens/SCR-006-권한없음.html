@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-006 권한 없음 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-006 권한 없음</strong> · v0.4 · 상태: 초안 · 정의서: <a href="SCR-006-권한없음.md">SCR-006-권한없음.md</a>
+  <div class="tags">REQ-007, REQ-034, REQ-043, NFR-001, NFR-002 · POL-001, POL-033, POL-039, POL-043, POL-052 · (모든 경로, 403일 때) · 반응형 담당자 틀 — 모바일 360px(아래 탭 없음) / 데스크톱 1280px(D-72, 상단 메뉴 · 현재 메뉴 없음) — 관리자·물류는 같은 내용을 PC 틀 main 영역에 표시</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(해당 없음)</button>
+  <button data-s="err-session" onclick="setState('err-session')">에러: 세션 만료</button>
+  <button data-s="err-net" onclick="setState('err-net')">에러: 네트워크</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 모바일 상단 바 (공통) -->
+  <div class="mbar"><span class="n abs">1</span><h1>권한 없음</h1></div>
+
+  <div class="mbody" style="padding-top:90px">
+    <!-- [2] 안내 문구 -->
+    <div class="wf-box none center" style="padding:20px 12px">
+      <span class="n abs" style="left:0;top:0">2</span>
+      <div class="ic"></div>
+      <div class="wf-text" style="font-size:18px;font-weight:bold;color:#222">접근 권한이 없습니다.</div>
+      <div class="wf-text err" style="margin-top:10px" data-state="err-net">잠시 후 다시 시도해 주세요.</div>
+    </div>
+
+    <!-- [3] 첫 화면으로 -->
+    <div class="wf-box none" style="margin-top:10px">
+      <span class="n">3</span>
+      <span class="wf-btn primary block" style="margin-top:6px" data-state="default empty err-net" data-go="SCR-007-상품목록.html">첫 화면으로</span>
+      <span class="wf-btn dis block" style="margin-top:6px" data-state="loading err-session">이동 중…</span>
+      <div class="wf-text sm" style="margin-top:6px">역할별 첫 화면 → 담당자 <a href="SCR-007-상품목록.html">SCR-007</a> · 관리자 <a href="SCR-036-대시보드.html">SCR-036</a> · 물류 <a href="SCR-026-출고목록.html">SCR-026</a></div>
+    </div>
+
+    <div class="note" style="margin-top:14px" data-state="err-session">401 → 「로그인 시간이 지났습니다. 다시 로그인해 주세요.」 후 담당자 <a href="SCR-001-로그인.html#err-expired">SCR-001</a> · 관리자·물류 <a href="SCR-035-직원로그인.html#err-expired">SCR-035</a></div>
+    <!-- [4] 하단 사업자 정보 (공통, POL-043) -->
+    <div class="wf-box none" style="margin-top:28px;border-top:1px solid #ddd;padding-top:10px">
+      <span class="n">4</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="row" style="gap:12px;margin-top:4px;flex-wrap:wrap">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:14px">PC 틀(관리자·물류): 같은 [2]·[3]을 PC 틀 main 영역에 표시. 사이드바는 역할 메뉴 그대로, 선택된 메뉴 없음, pagehead 「권한 없음」</div>
+  </div>
+</div>
+
+<!-- ===== 데스크톱 배치 (담당자 768px 이상, D-72) — 정의서 2-1장. 상단 메뉴(현재 메뉴 없음), 가운데 정렬 ===== -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <!-- [5] 상단 메뉴(데스크톱) — 현재 메뉴 표시 없음 -->
+  <div class="dbar"><span class="n abs">5</span>
+    <span class="logo" data-go="SCR-007-상품목록.html">와일드오차드</span>
+    <nav class="dnav">
+      <a data-go="SCR-007-상품목록.html"><span class="ic"></span>주문하기</a>
+      <a data-go="SCR-011-내주문.html"><span class="ic"></span>내 주문</a>
+      <a data-go="SCR-013-주소록.html"><span class="ic"></span>주소록</a>
+      <a data-go="SCR-016-내정보.html"><span class="ic"></span>내 정보</a>
+    </nav>
+    <span class="who">안성3구역 · 김철수 님</span>
+  </div>
+  <div class="dbody">
+    <!-- [1] 본문 제목 (뒤로 없음) -->
+    <div class="dhead"><span class="n abs">1</span><h1>권한 없음</h1></div>
+    <div data-state="default" style="padding:60px 0 20px">
+      <!-- [2] 안내 문구 -->
+      <div class="wf-box none center" style="padding:20px 12px">
+        <span class="n abs" style="left:420px;top:0">2</span>
+        <div class="ic"></div>
+        <div class="wf-text" style="font-size:18px;font-weight:bold;color:#222">접근 권한이 없습니다.</div>
+      </div>
+      <!-- [3] 첫 화면으로 (폭 240px) -->
+      <div class="wf-box none" style="text-align:center;margin-top:10px">
+        <span class="n">3</span>
+        <span class="wf-btn primary" style="width:240px;min-height:48px;display:inline-block" data-go="SCR-007-상품목록.html">첫 화면으로</span>
+        <div class="wf-text sm" style="margin-top:6px">담당자 첫 화면 → <a href="SCR-007-상품목록.html">SCR-007</a> (관리자·물류는 PC 틀 — 모바일 목업 아래 안내)</div>
+      </div>
+      <div class="note" style="margin:14px auto 0;max-width:560px">Tab 순서: [5] 상단 메뉴 → [3] 첫 화면으로 → [4] 링크</div>
+    </div>
+
+    <!-- [4] 하단 사업자 정보 (공통, POL-043) — 데스크톱은 본문 맨 아래 전체 폭 -->
+    <div class="wf-box none" style="margin-top:40px;border-top:1px solid #ddd;padding-top:12px">
+      <span class="n">4</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="row" style="gap:12px;margin-top:4px">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

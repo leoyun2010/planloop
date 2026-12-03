@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-020 상품 관리 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+/* D-73 페이지당 건수 선택 — 건수 줄 안 작은 선택 상자 (이 화면 전용) */
+.list-count .pp-sel { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; margin-left: 6px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--a-ink); }
+.sale-link { margin-left: 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-020 상품 관리</strong> · v0.11 · 상태: 초안 · 정의서: <a href="SCR-020-상품관리.md">SCR-020-상품관리.md</a>
+  <div class="tags">REQ-011, REQ-013, REQ-039, REQ-051, REQ-060, REQ-061 · POL-012, POL-013, POL-032, POL-033, POL-034, POL-043, POL-045, POL-048, POL-061, POL-068 · /admin/products · PC 틀(1280px) · 상품 마스터 목록만(판매는 SCR-045, D-74)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="opened" onclick="setState('opened')">창: 판매 오픈 직후 안내 문구</button>
+  <button data-s="notice" onclick="setState('notice')">창: 안내 문구 — 고르기 전</button>
+  <button data-s="notice-made" onclick="setState('notice-made')">창: 안내 문구 — 만든 뒤</button>
+  <button data-s="copied" onclick="setState('copied')">복사 완료</button>
+  <button data-s="err-copy" onclick="setState('err-copy')">에러: 복사 실패</button>
+  <button data-s="cat-filter" onclick="setState('cat-filter')">카테고리 필터: 계란</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-045-판매관리.html">판매 관리</a>
+    <a class="on" href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a href="SCR-043-재고현황.html">재고 현황</a>
+    <a href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 제목 ([3] 안내 문구 만들기 · [4] 새 상품은 목록 머리 줄 오른쪽) -->
+    <div class="pagehead"><span class="n abs">2</span><h1>상품 관리</h1><span class="spacer"></span>
+    </div>
+
+    <!-- [5] 판매 상태 탭 (상품의 현재 판매 상태로 분류 — 상품 설명용) -->
+    <div class="tabs"><span class="n abs">5</span>
+      <div class="on"><span data-state="default opened notice notice-made copied err-copy loading empty err-load">전체 5</span><span data-state="cat-filter">전체 1</span></div>
+      <div>준비 <span data-state="default notice notice-made copied err-copy loading empty err-load">2</span><span data-state="opened">1</span></div>
+      <div>판매중 <span data-state="default notice notice-made copied err-copy loading empty err-load">2</span><span data-state="opened">3</span></div>
+      <div>마감 1</div>
+      <div>판매 없음 0</div>
+    </div>
+
+    <!-- [16] 카테고리 필터 -->
+    <div class="filterbar row" style="position:relative;margin:6px 0 10px"><span class="n">16</span>카테고리&nbsp;<span data-state="default opened notice notice-made copied err-copy loading empty err-load"><span class="wf-input" data-go="#cat-filter">전체 ▾</span></span><span data-state="cat-filter"><span class="wf-input val" data-go="#default">계란 ▾</span></span>&nbsp;<span class="wf-text sm">전체 · 육우 · 흑돼지 · 계란 · 채소 · 우유 (운영 설정 순서, POL-048)</span></div>
+
+    <!-- [6] 상품 표 (상품 마스터만 — D-74. [7] 행 동작 버튼·[8] 판매 오픈 확인 창은 결번) -->
+    <div class="wf-box solid" style="padding:8px"><span class="n abs">6</span>
+      <!-- 목록 머리 줄: [17] 총 n건 · 페이지당 ……… [3] [4] (design-rules 4-4, D-73) -->
+      <div class="list-head"><span class="lh-left"><span class="n">17</span><span class="list-count"><b data-state="default opened notice notice-made copied err-copy">총 5건</b><b data-state="cat-filter">총 1건</b><b data-state="empty">총 0건</b><span class="wf-text" data-state="loading">불러오는 중…</span><span class="wf-text" data-state="err-load">—</span><span class="dot">·</span><b>페이지당</b><span class="wf-input wf-sel val pp-sel" title="25건 · 50건 · 100건">50건</span></span></span><span class="lh-right"><span style="position:relative"><span class="n">3</span> <span class="wf-btn" data-state="default opened notice notice-made copied err-copy cat-filter" data-go="#notice">안내 문구 만들기</span> <span class="wf-btn dis" data-state="loading empty err-load">안내 문구 만들기</span> </span> <span><span class="n">4</span><span class="wf-btn btn-new" data-go="SCR-021-상품상세.html#new">새 상품</span></span></span></div>
+      <div data-state="default opened notice notice-made copied err-copy">
+        <table class="wf">
+          <tr><th>사진</th><th>상품명</th><th>카테고리</th><th>단위</th><th class="num">배정 가능 재고</th><th>현재 판매</th><th>등록일</th></tr>
+          <tr data-go="SCR-021-상품상세.html">
+            <td><span class="wf-box" style="display:inline-block;width:40px;height:40px;margin:0;padding:0;background:#e9e2d2"></span></td><td><span class="wf-btn link" data-go="SCR-021-상품상세.html">흑돈 삼겹살</span></td><td>흑돼지</td><td>팩</td>
+            <td class="num"><span class="wf-btn link" data-go="SCR-043-재고현황.html">100팩</span></td>
+            <td><span data-state="default notice notice-made copied err-copy"><span class="st">준비</span></span><span data-state="opened"><span class="st ok">판매중</span></span> <span class="wf-btn link sale-link" data-go="SCR-045-판매관리.html">판매 보기</span></td>
+            <td>11월 20일(금)</td>
+          </tr>
+          <tr data-go="SCR-021-상품상세.html">
+            <td><span class="wf-box" style="display:inline-block;width:40px;height:40px;margin:0;padding:0;background:#e9e2d2"></span></td><td><span class="wf-btn link" data-go="SCR-021-상품상세.html">유정란</span></td><td>계란</td><td>줄</td>
+            <td class="num"><span class="wf-btn link" data-go="SCR-043-재고현황.html">20줄</span></td>
+            <td><span class="st ok">판매중</span> <span class="st">품절</span> <span class="wf-btn link sale-link" data-go="SCR-045-판매관리.html">판매 보기</span></td>
+            <td>11월 10일(화)</td>
+          </tr>
+          <tr data-go="SCR-021-상품상세.html">
+            <td><span class="wf-box" style="display:inline-block;width:40px;height:40px;margin:0;padding:0;background:#e9e2d2"></span></td><td><span class="wf-btn link" data-go="SCR-021-상품상세.html">육우 불고기</span></td><td>육우</td><td>팩</td>
+            <td class="num"><span class="wf-btn link" data-go="SCR-043-재고현황.html">40팩</span></td>
+            <td><span class="st ok">판매중</span> <span class="wf-btn link sale-link" data-go="SCR-045-판매관리.html">판매 보기</span></td>
+            <td>11월 18일(수)</td>
+          </tr>
+          <tr data-go="SCR-021-상품상세.html#no-photo">
+            <td><span class="wf-box" style="display:inline-block;width:40px;height:40px;margin:0;padding:0"></span></td><td><span class="wf-btn link" data-go="SCR-021-상품상세.html#no-photo">당근</span></td><td>채소</td><td>박스</td>
+            <td class="num"><span class="wf-btn link" data-go="SCR-043-재고현황.html">20박스</span></td>
+            <td><span class="st">준비</span> · 사진 0장 · 고시 미입력 <span class="wf-btn link sale-link" data-go="SCR-045-판매관리.html">판매 보기</span></td>
+            <td>11월 22일(일)</td>
+          </tr>
+          <tr data-go="SCR-021-상품상세.html">
+            <td><span class="wf-box" style="display:inline-block;width:40px;height:40px;margin:0;padding:0;background:#e9e2d2"></span></td><td><span class="wf-btn link" data-go="SCR-021-상품상세.html">감자</span></td><td>채소</td><td>박스</td>
+            <td class="num"><span class="wf-btn link" data-go="SCR-043-재고현황.html">0박스</span> <span class="st">재고 없음</span></td>
+            <td><span class="st cancel" style="text-decoration:none">마감</span> <span class="wf-btn link sale-link" data-go="SCR-045-판매관리.html">판매 보기</span></td>
+            <td>11월 12일(목)</td>
+          </tr>
+        </table>
+        <div class="wf-text sm" style="margin-top:6px">행 = 상품 1개(상품 마스터만, D-74) · 배정 가능 재고 = 입고 누계 − 판매 배정(POL-068), 누르면 SCR-043 재고 현황 · 현재 판매는 상품 설명용 라벨, [판매 보기] → SCR-045 판매 관리를 그 상품으로 거른 목록(?product=) · 판매 오픈·마감·새 판매는 SCR-045·SCR-029 · 정렬: 판매중 → 준비 → 마감 → 판매 없음, 같은 상태 안은 등록 최근순 · 행을 누르면 SCR-021</div>
+      </div>
+      <div data-state="cat-filter">
+        <table class="wf">
+          <tr><th>사진</th><th>상품명</th><th>카테고리</th><th>단위</th><th class="num">배정 가능 재고</th><th>현재 판매</th><th>등록일</th></tr>
+          <tr data-go="SCR-021-상품상세.html">
+            <td><span class="wf-box" style="display:inline-block;width:40px;height:40px;margin:0;padding:0;background:#e9e2d2"></span></td><td><span class="wf-btn link" data-go="SCR-021-상품상세.html">유정란</span></td><td>계란</td><td>줄</td>
+            <td class="num"><span class="wf-btn link" data-go="SCR-043-재고현황.html">20줄</span></td>
+            <td><span class="st ok">판매중</span> <span class="st">품절</span> <span class="wf-btn link sale-link" data-go="SCR-045-판매관리.html">판매 보기</span></td>
+            <td>11월 10일(화)</td>
+          </tr>
+        </table>
+        <div class="wf-text sm" style="margin-top:6px">카테고리 「계란」으로 거른 결과 · 탭 건수도 거른 범위로 다시 센다</div>
+      </div>
+      <div data-state="loading"><div class="sk"></div><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w40"></div></div>
+      <div class="center" data-state="empty"><div class="ic"></div>등록된 상품이 없습니다.<div style="margin-top:10px"><span class="wf-btn btn-new" data-go="SCR-021-상품상세.html#new">새 상품</span></div></div>
+      <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><div style="margin-top:10px"><span class="wf-btn" data-go="#default">다시 시도</span></div></div>
+    </div>
+
+    <!-- [18] 페이지 이동 -->
+    <div class="pager"><span class="n abs">18</span>
+      <span data-state="default opened notice notice-made copied err-copy cat-filter"><span class="wf-btn pg-nav dis">‹ 이전</span><span class="pg-num on">1</span><span class="wf-btn pg-nav dis">다음 ›</span></span>
+      <span data-state="loading empty err-load">—</span>
+    </div>
+
+    <!-- [15] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">15</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+
+  <!-- 창 배경 -->
+  <div class="dim-bg" data-state="opened notice notice-made copied err-copy"></div>
+
+  <!-- [8] 결번 — 옛 판매 오픈 확인 창 (판매 오픈은 SCR-029, D-74) -->
+
+  <!-- [9] 판매 오픈 안내 문구 창 -->
+  <div class="modal wide" data-state="opened notice notice-made copied err-copy"><span class="n abs">9</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2 style="margin:0">판매 오픈 안내 문구</h2>
+    <div class="line"></div>
+    <div class="fld"><label><span class="n">10</span>안내할 판매 고르기 (판매중 판매만, 고른 순서대로 문구에 들어갑니다)</label>
+      <div data-state="opened">
+        <div class="kv"><span class="check on"></span>① <b>흑돈 삼겹살</b> 15,000원/팩 · 판매 200</div>
+        <div class="kv"><span class="check"></span><b>유정란</b> 12,000원/줄 · 판매 500 (품절)</div>
+        <div class="kv"><span class="check"></span><b>육우 불고기</b> 10,000원/팩 · 판매 200 · 할인 중 8,000원</div>
+      </div>
+      <div data-state="notice">
+        <div class="kv" data-go="#notice-made"><span class="check"></span><b>유정란</b> 12,000원/줄 · 판매 500 (품절)</div>
+        <div class="kv" data-go="#notice-made"><span class="check"></span><b>육우 불고기</b> 10,000원/팩 · 판매 200 · 할인 중 8,000원</div>
+        <div class="note" style="margin-top:6px">목업: 줄을 누르면 유정란 ①·육우 불고기 ② 를 고르고 [문구 만들기]를 누른 「만든 뒤」 상태로 간다.</div>
+      </div>
+      <div data-state="notice-made copied err-copy">
+        <div class="kv"><span class="check on"></span>① <b>유정란</b> 12,000원/줄 · 판매 500 (품절)</div>
+        <div class="kv"><span class="check on"></span>② <b>육우 불고기</b> 10,000원/팩 · 판매 200 · 할인 중 8,000원</div>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;position:relative"><span class="n">11</span>
+      <span class="wf-btn dis" data-state="notice">문구 만들기</span>
+      <span class="wf-btn" data-state="opened notice-made copied err-copy">문구 만들기</span>
+    </div>
+    <div class="fld"><label><span class="n">12</span>안내 문구 (읽기 전용 · 글자 선택 가능)</label>
+      <div class="wf-input area" data-state="notice">(판매를 고르고 [문구 만들기]를 누르면 여기에 문구가 나옵니다)</div>
+      <div class="wf-input area val" data-state="opened" style="white-space:pre-line">[와일드오차드 판매 안내]
+· 흑돈 삼겹살 15,000원/팩 — 200팩 판매 (월 24시까지 결제하면 화요일 출고)
+주문: {서비스 주소}
+주문 후 24시간 안에 카드나 가상계좌로 결제해 주세요. 지나면 자동 취소됩니다.
+결제가 먼저 끝난 주문부터 출고됩니다.</div>
+      <div class="wf-input area val" data-state="notice-made copied err-copy" style="white-space:pre-line">[와일드오차드 판매 안내]
+· 유정란 12,000원/줄 — 500줄 판매 (월~화 결제분은 목요일 발송)
+· 육우 불고기 8,000원(정가 10,000원, 11월 30일(월) 오후 6:00까지 할인)/팩 — 200팩 판매
+주문: {서비스 주소}
+주문 후 24시간 안에 카드나 가상계좌로 결제해 주세요. 지나면 자동 취소됩니다.
+결제가 먼저 끝난 주문부터 출고됩니다.</div>
+      <div class="wf-text sm">{서비스 주소}(예: https://market.wildorchardfarmstead.com)·24(결제 기한 시간)는 운영 설정값 (POL-034) · 출고 안내가 비면 괄호째 뺀다 (POL-032) · 할인 중인 판매는 단가 자리에 「{할인가}원(정가 {단가}원, {끝 일시}까지 할인)」 (POL-061)</div>
+    </div>
+    <div class="foot" style="justify-content:flex-start;position:relative"><span class="n">13</span>
+      <span class="wf-btn dis" data-state="notice">복사</span>
+      <span class="wf-btn primary" data-state="opened notice-made copied err-copy" data-go="#copied">복사</span>
+      <span class="spacer" style="flex:1"></span>
+      <span class="wf-btn" data-go="#default">닫기</span>
+    </div>
+    <div class="wf-text err" data-state="err-copy" style="margin-top:6px">복사하지 못했습니다. 문구를 길게 눌러 직접 복사해 주세요.</div>
+  </div>
+
+  <!-- [14] 토스트 (공통) -->
+  <div class="toast" data-state="copied"><span class="n abs">14</span>복사되었습니다</div>
+</div>
+</body>
+</html>

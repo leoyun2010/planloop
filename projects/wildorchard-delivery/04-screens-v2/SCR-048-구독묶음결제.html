@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-048 구독 묶음 결제 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .banks { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin:8px 0; }
+  .banks div { display:flex; align-items:center; gap:6px; min-height:44px; font-size:15px; }
+  /* [4] 주문 줄 */
+  .po { border:1px solid #e3dccb; border-radius:12px; background:#fff; overflow:hidden; }
+  .po .pr { display:flex; gap:10px; align-items:flex-start; padding:12px; border-top:1px solid #eee; cursor:pointer; }
+  .po .pr:first-child { border-top:0; }
+  .po .pr .ck { padding-top:2px; }
+  .po .pr .m { flex:1; font-size:14px; color:#555; }
+  .po .pr .m b { display:block; font-size:15px; color:#222; }
+  .po .pr .a { text-align:right; font-weight:700; font-size:16px; white-space:nowrap; }
+  .po .pr .a .s { display:block; font-weight:400; font-size:13px; color:#777; }
+  .po .pr.lock { background:#f6f3ec; cursor:default; }
+  .lockbox { display:inline-block; width:24px; height:24px; border:1.5px dashed #bbb; border-radius:5px; text-align:center; line-height:20px; color:#999; }
+  .st.unpaid { background:#fdecea; color:#c0392b; font-weight:700; }
+  .paybar { display:flex; flex-direction:column; gap:8px; }
+  .paybar .sum { font-size:15px; }
+  .paybar .sum b { font-size:18px; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-048 구독 묶음 결제</strong> · v0.2 · 상태: 초안 · 정의서: <a href="SCR-048-구독묶음결제.md">SCR-048-구독묶음결제.md</a>
+  <div class="tags">REQ-064, REQ-053, REQ-040, REQ-031, REQ-032, REQ-033, NFR-001, NFR-002 · POL-019, POL-027, POL-029, POL-033, POL-039, POL-040, POL-041, POL-042, POL-043, POL-049, POL-062, POL-065, POL-071, POL-072 · /subscriptions/pay, /subscriptions/pay/result · 반응형 담당자 틀(360px 기준) · 하위 화면(탭 없음)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="partial" onclick="setState('partial')">기본: 일부 선택</button>
+  <button data-s="none" onclick="setState('none')">기본: 0건 선택</button>
+  <button data-s="banksheet" onclick="setState('banksheet')">기본: 은행 고르기</button>
+  <button data-s="va" onclick="setState('va')">기본: 가상계좌 입금 대기</button>
+  <button data-s="copied" onclick="setState('copied')">기본: 복사됨</button>
+  <button data-s="dep-confirm" onclick="setState('dep-confirm')">기본: 예치금 확인 창</button>
+  <button data-s="dep-partial" onclick="setState('dep-partial')">기본: 예치금 일부 결제</button>
+  <button data-s="dep-all" onclick="setState('dep-all')">기본: 예치금으로 모두 결제</button>
+  <button data-s="paid" onclick="setState('paid')">기본: 결제 끝남</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="card-confirming" onclick="setState('card-confirming')">로딩: 카드 승인 중</button>
+  <button data-s="va-issuing" onclick="setState('va-issuing')">로딩: 가상계좌 발급 중</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="err-changed" onclick="setState('err-changed')">에러: 금액·상태 바뀜</button>
+  <button data-s="err-card-changed" onclick="setState('err-card-changed')">에러: 카드 승인 직전 주문 바뀜</button>
+  <button data-s="err-dep-changed" onclick="setState('err-dep-changed')">에러: 예치금 바뀜</button>
+  <button data-s="err-cardclosed" onclick="setState('err-cardclosed')">에러: 카드 결제창 닫음</button>
+  <button data-s="err-cardfail" onclick="setState('err-cardfail')">에러: 카드 승인 실패</button>
+  <button data-s="err-vafail" onclick="setState('err-vafail')">에러: 가상계좌 발급 실패</button>
+  <button data-s="va-expired" onclick="setState('va-expired')">에러: 가상계좌 입금 기한 지남</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 상단 바 -->
+  <div class="mbar"><span class="n abs">1</span><span class="back" data-go="SCR-047-구독.html#after">←</span><h1>구독 결제</h1></div>
+
+  <div class="mbody">
+    <!-- [9] 안내·오류 영역 -->
+    <div style="position:relative;margin-bottom:10px" data-state="dep-partial dep-all err-changed err-card-changed err-dep-changed va-expired"><span class="n abs">9</span>
+      <div class="wf-text info" data-state="dep-partial">예치금으로 1건 결제했습니다. 남은 3건 307,870원을 카드나 가상계좌로 결제해 주세요.</div>
+      <div class="wf-text info" data-state="dep-all">예치금으로 4건 결제가 끝났습니다. 남은 예치금 92,130원</div>
+      <div class="note" data-state="dep-partial dep-all">[예치금으로 결제]는 묶음 결제 기록을 만들지 않는다. 다 채운 주문은 주문마다 결제수단 `예치금`·`결제완료`이고, 결제 완료 알림(POL-040 「결제 완료」)과 거래명세서(`/orders/{id}/statement`)도 주문마다다 (POL-071, POL-049, spec-review 2026-12-03 #10)</div>
+      <div class="wf-text err" data-state="err-changed err-card-changed">주문 금액이나 상태가 바뀌었습니다. 목록을 다시 확인해 주세요.</div>
+      <div class="note" data-state="err-changed">결제 시작 때 서버가 고른 주문을 잠근 뒤 상태·금액을 검사(409 AMOUNT_CHANGED). 같은 주문을 두 창에서 동시에 결제하면 먼저 시작한 쪽만 진행된다 (POL-071, 「제안값」, #23)</div>
+      <div class="note" data-state="err-card-changed">카드 승인을 요청하기 직전 다시 확인했더니 그사이 1·2주차 주문이 다른 창에서 가상계좌를 받아 `가상계좌 입금 대기`가 됨 → 카드 승인을 요청하지 않아 결제되지 않는다. 목록을 다시 불러와 그 주문은 잠긴 줄로 보인다 (POL-071, 「제안값」, spec-review 2026-12-03 #23)</div>
+      <div class="wf-text err" data-state="err-dep-changed">예치금 잔액이나 결제할 금액이 바뀌었습니다. 다시 확인해 주세요.</div>
+      <div class="wf-text err" data-state="va-expired">가상계좌 입금 기한이 지났습니다. 다시 골라 결제해 주세요.</div>
+      <div class="note" data-state="va-expired">만료 전에 시스템이 토스 결제 상태를 먼저 조회 — 입금이 끝났으면 만료 대신 결제완료로 반영. 이미 결제완료·만료인 묶음 결제는 다시 처리하지 않고, 그 묶음 결제에 아직 연결된 주문만 `결제 전`으로 되돌린다 (POL-071, 「제안값」, spec-review 2026-12-03 #24)</div>
+    </div>
+
+    <!-- [13] 카드 결과 상자 -->
+    <div class="wf-box solid center" style="padding:18px 12px;margin-bottom:12px" data-state="card-confirming"><span class="n abs">13</span>
+      <div class="ic"></div>
+      <div class="wf-text"><b>결제를 마무리하고 있습니다. 이 화면을 닫지 마세요.</b></div>
+      <div class="note">시간 초과면 「결제 결과를 확인하고 있습니다. 잠시만 기다려 주세요.」 (POL-041)</div>
+    </div>
+
+    <!-- [10] 결제 끝남 -->
+    <div class="wf-box none os-wrap os-done" data-state="paid"><span class="n abs">10</span>
+      <div class="wf-text big">결제가 끝났습니다. 주문 4건 · 507,870원</div>
+      <div class="os-paid"><span class="os-pchk">✓</span><div class="os-pmain"><b>결제 완료</b><span class="os-pdate">12월 5일(토) 오전 10:21</span></div><div class="os-pamt"><span>카드</span><b>507,870원</b></div></div>
+      <div class="row" style="gap:8px;margin-top:12px"><span class="wf-btn grow" data-go="#paid">결제 영수증 ↗</span><span class="wf-btn grow" data-go="SCR-034-거래명세서.html#bundle">거래명세서 ↗</span></div>
+      <div style="margin-top:8px"><span class="wf-btn primary block" data-go="SCR-047-구독.html#after">구독으로</span></div>
+      <div class="note" style="margin-top:8px">고른 4건이 같은 결제 완료 시각으로 결제완료(POL-071). 거래명세서 = 묶음 결제 1장(/payments/{묶음 결제 ID}/statement, POL-049). 텔레그램으로 결제 금액·거래명세서 PDF 발송(POL-040, D-86). 결제하지 않은 구독 주문이 남아 있으면 [나머지 결제하기](「제안값」)</div>
+    </div>
+
+    <!-- [2] 가상계좌 입금 대기 -->
+    <div class="wf-box none os-wrap os-guide" style="position:relative" data-state="va err-card-changed copied"><span class="n abs">2</span>
+      <div class="sec-title">가상계좌 입금 대기</div>
+      <div class="os-amts"><div class="os-pay"><div class="amt pay"><span>입금하실 금액</span><span>282,150원</span></div></div></div>
+      <div style="margin:10px 0">
+        <div class="wf-text" style="font-size:18px"><b>농협은행 790-1234-5678-90</b></div>
+        <div style="text-align:right;margin-top:4px"><span class="wf-btn sm" data-go="#copied">계좌번호 복사</span></div>
+      </div>
+      <div class="due-box" style="margin-bottom:10px"><span class="due-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="due-main"><span class="due-lab">입금 기한</span><b class="due-dt">12월 6일(일) 오전 10:15까지</b><span class="due-sub">지나면 이 계좌로 입금할 수 없습니다. 주문은 미수로 남아 다시 결제할 수 있습니다.</span></div></div>
+      <div class="pay-guide">금액이 정확히 같아야 입금됩니다. 입금하는 사람 이름은 상관없습니다.</div>
+      <div class="wf-text sm" style="margin-top:6px">연결 주문 2건: 261201-0021, 261201-0022</div>
+      <div class="note">입금 기한 = 발급 시각 + 24시간(POL-071 「제안값」). 결제 기한·자동 취소 아님</div>
+    </div>
+
+    <!-- [3] 전체 선택 -->
+    <div class="row" style="position:relative;margin:6px 0 8px" data-state="default partial none banksheet va err-card-changed copied dep-confirm dep-partial va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired"><span class="n abs">3</span>
+      <span class="check on" data-state="default banksheet va err-card-changed copied dep-confirm dep-partial va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired"></span><span class="check" data-state="partial none"></span>
+      <span class="wf-text grow">전체 선택</span>
+      <span class="wf-text"><b data-state="default partial none banksheet va err-card-changed copied dep-confirm va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired">미수 4건</b><b data-state="dep-partial">미수 3건</b></span>
+    </div>
+
+    <!-- [4] 주문 목록 -->
+    <div style="position:relative" data-state="default partial none banksheet va err-card-changed copied dep-confirm dep-partial va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired"><span class="n abs">4</span>
+      <div class="po">
+        <!-- 1주차 -->
+        <div class="pr" data-state="default partial none banksheet dep-confirm va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired">
+          <span class="ck"><span class="check on" data-state="default partial banksheet dep-confirm va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired"></span><span class="check" data-state="none"></span></span>
+          <span class="m"><b>1주차 · 12월 4일(금) 수령</b>유정란 구독 — 금요일 수령<br><a data-go="SCR-012-주문상세.html#sub-unpaid" style="text-decoration:underline">261201-0021</a> · 18줄 · 발송</span>
+          <span class="a">169,290원</span>
+        </div>
+        <div class="pr lock" data-state="va err-card-changed copied">
+          <span class="ck"><span class="lockbox">—</span></span>
+          <span class="m"><b>1주차 · 12월 4일(금) 수령</b>유정란 구독 — 금요일 수령<br><a data-go="SCR-012-주문상세.html#sub-unpaid" style="text-decoration:underline">261201-0021</a> · 18줄 · 발송<br><span class="st wait">가상계좌 입금 대기</span></span>
+          <span class="a">169,290원</span>
+        </div>
+        <!-- 2주차 -->
+        <div class="pr" data-state="default partial none banksheet dep-confirm dep-partial va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired">
+          <span class="ck"><span class="check on" data-state="default partial banksheet dep-confirm dep-partial va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired"></span><span class="check" data-state="none"></span></span>
+          <span class="m"><b>2주차 · 12월 11일(금) 수령</b>유정란 구독 — 금요일 수령<br><a data-go="SCR-012-주문상세.html#sub-unpaid" style="text-decoration:underline">261201-0022</a> · 12줄 · 출고 전</span>
+          <span class="a"><span data-state="default partial none banksheet dep-confirm va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired">112,860원</span><span data-state="dep-partial">82,150원<span class="s">예치금 30,710원 사용</span></span></span>
+        </div>
+        <div class="pr lock" data-state="va err-card-changed copied">
+          <span class="ck"><span class="lockbox">—</span></span>
+          <span class="m"><b>2주차 · 12월 11일(금) 수령</b>유정란 구독 — 금요일 수령<br><a data-go="SCR-012-주문상세.html#sub-unpaid" style="text-decoration:underline">261201-0022</a> · 12줄 · 출고 전<br><span class="st wait">가상계좌 입금 대기</span></span>
+          <span class="a">112,860원</span>
+        </div>
+        <!-- 3주차 -->
+        <div class="pr">
+          <span class="ck"><span class="check on" data-state="default banksheet va err-card-changed copied dep-confirm dep-partial va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired"></span><span class="check" data-state="partial none"></span></span>
+          <span class="m"><b>3주차 · 12월 18일(금) 수령</b>유정란 구독 — 금요일 수령<br><a data-go="SCR-012-주문상세.html#sub-unpaid" style="text-decoration:underline">261201-0023</a> · 12줄 · 출고 전</span>
+          <span class="a">112,860원</span>
+        </div>
+        <!-- 4주차 -->
+        <div class="pr">
+          <span class="ck"><span class="check on" data-state="default banksheet va err-card-changed copied dep-confirm dep-partial va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired"></span><span class="check" data-state="partial none"></span></span>
+          <span class="m"><b>4주차 · 12월 25일(금) 수령</b>유정란 구독 — 금요일 수령<br><a data-go="SCR-012-주문상세.html#sub-unpaid" style="text-decoration:underline">261201-0024</a> · 12줄 · 출고 전</span>
+          <span class="a">112,860원</span>
+        </div>
+      </div>
+      <div class="note" style="margin-top:4px">주차 이른 순(같으면 주문번호 순). 처음에는 `결제 전` 주문 모두 선택(POL-071). 금액 = 결제할 금액(합계 금액 − 쓴 예치금). 줄을 누르면 체크, 주문번호 → SCR-012. 결제 기한 표시 없음(D-84 ⑤). 출고 단계(출고 전·포장 대기·발송)는 담당자 화면에 보이지 않는 것이 원칙이지만, 구독 주문은 결제와 상관없이 출고되므로 이 화면만 보인다(POL-066 예외, 「제안값」, #18)</div>
+    </div>
+
+    <!-- [5] 예치금 잔액 -->
+    <div class="wf-text" style="position:relative;margin-top:12px" data-state="default partial none banksheet va err-card-changed copied dep-confirm va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired"><span class="n">5</span>예치금 잔액 <b>200,000원</b></div>
+
+    <!-- [11] 빈 상태 -->
+    <div class="wf-box none" data-state="empty dep-all"><span class="n abs">11</span>
+      <div class="center" style="padding:40px 0">
+        <div class="ic"></div>
+        <div class="wf-text">결제할 구독 주문이 없습니다.</div>
+        <span class="wf-btn primary" style="margin-top:12px" data-go="SCR-047-구독.html#after">구독으로</span>
+      </div>
+    </div>
+
+    <!-- 로딩 -->
+    <div data-state="loading">
+      <div class="mcard"><div class="sk w60"></div><div class="sk w80"></div></div>
+      <div class="mcard"><div class="sk w60"></div><div class="sk w80"></div></div>
+      <div class="mcard"><div class="sk w60"></div><div class="sk w80"></div></div>
+    </div>
+    <!-- 조회 실패 -->
+    <div class="center" style="padding:30px 0" data-state="err-load">
+      <div class="wf-text err">잠시 후 다시 시도해 주세요.</div>
+      <span class="wf-btn sm" style="margin-top:10px" data-go="#loading">다시 시도</span>
+    </div>
+
+    <!-- [15] 하단 사업자 정보 (공통, POL-043) -->
+    <div class="wf-box none" style="margin-top:24px;border-top:1px solid #ddd;padding-top:10px"><span class="n">15</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="foot-links row" style="gap:12px;margin-top:4px;flex-wrap:wrap"><span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span><span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span><span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span></div>
+    </div>
+  </div>
+
+  <!-- [6] 결제 줄 -->
+  <div class="mfoot" data-state="default partial none banksheet va err-card-changed copied dep-confirm dep-partial va-issuing loading err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired">
+    <span class="n abs">6</span>
+    <div class="paybar grow">
+      <div class="sum">선택 <span data-state="default banksheet dep-confirm va-issuing err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired">4건 · 결제할 금액 <b>507,870원</b></span><span data-state="partial">2건 · 결제할 금액 <b>282,150원</b></span><span data-state="va err-card-changed copied">2건 · 결제할 금액 <b>225,720원</b></span><span data-state="dep-partial">3건 · 결제할 금액 <b>307,870원</b></span><span data-state="none loading">0건 · 결제할 금액 <b>0원</b></span></div>
+      <div data-state="default partial banksheet va err-card-changed copied dep-confirm dep-partial err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired">
+        <span class="wf-btn primary block" style="min-height:48px" data-go="#card-confirming">카드로 결제</span>
+        <span class="wf-btn block" style="min-height:48px;margin-top:6px" data-go="#banksheet">가상계좌로 결제</span>
+        <span class="wf-btn block" style="min-height:48px;margin-top:6px" data-state="default partial banksheet va err-card-changed copied dep-confirm err-changed err-dep-changed err-cardclosed err-cardfail err-vafail va-expired" data-go="#dep-confirm">예치금으로 결제</span>
+      </div>
+      <div data-state="none loading va-issuing">
+        <span class="wf-btn primary block dis" style="min-height:48px">카드로 결제</span>
+        <span class="wf-btn block dis" style="min-height:48px;margin-top:6px">가상계좌로 결제</span>
+        <span class="wf-btn block dis" style="min-height:48px;margin-top:6px">예치금으로 결제</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- [7] 은행 고르기 시트 -->
+  <div class="sheet-bg" data-state="banksheet va-issuing err-vafail"></div>
+  <div class="sheet" data-state="banksheet va-issuing err-vafail"><span class="n abs">7</span>
+    <h2>입금할 은행 고르기</h2>
+    <div class="banks">
+      <div><span class="radio"></span>국민은행</div><div><span class="radio"></span>신한은행</div>
+      <div><span class="radio"></span>우리은행</div><div><span class="radio on"></span>농협은행</div>
+      <div><span class="radio"></span>하나은행</div><div><span class="radio"></span>기업은행</div>
+      <div><span class="radio"></span>…</div>
+    </div>
+    <div class="pay-guide">금액이 정확히 같아야 입금됩니다. 입금하는 사람 이름은 상관없습니다.</div>
+    <div class="wf-text err" style="margin-top:6px" data-state="err-vafail">가상계좌를 받지 못했습니다: 은행 점검 시간입니다. 다른 은행을 고르거나 카드로 결제해 주세요.</div>
+    <div class="note" style="margin-top:6px">발급 금액 = 고른 주문의 결제할 금액 합(예: 1·2주차 282,150원), 입금 기한 = 발급 + 24시간(POL-071)</div>
+    <div class="note" style="margin-top:6px" data-state="err-vafail">발급 실패: 묶음 결제 기록은 `발급 실패`로 남고, 고른 주문은 `결제 전` 그대로다(잠기지 않음, 선택 유지). 담당자는 다른 은행을 골라 [가상계좌 받기]를 다시 누르거나 [닫기] 뒤 카드로 결제할 수 있다 (POL-071, 「제안값」, spec-review 2026-12-03 #25)</div>
+    <div class="foot">
+      <span class="wf-btn" data-state="banksheet err-vafail" data-go="#default">닫기</span>
+      <span class="wf-btn primary" data-state="banksheet err-vafail" data-go="#va">가상계좌 받기</span>
+      <span class="wf-btn dis" data-state="va-issuing">닫기</span>
+      <span class="wf-btn dis" data-state="va-issuing">가상계좌를 받고 있습니다…</span>
+    </div>
+  </div>
+
+  <!-- [8] 예치금 사용 확인 창 -->
+  <div class="dim-bg" data-state="dep-confirm err-dep-changed"></div>
+  <div class="modal" data-state="dep-confirm err-dep-changed"><span class="n abs">8</span>
+    <h2>예치금으로 결제</h2>
+    <div class="wf-text">예치금 200,000원을 사용합니다. 남는 예치금은 0원입니다.</div>
+    <div class="note">사용액 = min(잔액 200,000원, 고른 주문 합 507,870원). 주차 이른 순으로 채운다(POL-071)</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">닫기</span><span class="wf-btn primary" data-go="#dep-partial">예치금 사용</span></div>
+  </div>
+
+  <!-- [12] 카드 결과 알림 창 (design-rules 2-13) -->
+  <div class="dim-bg" data-state="err-cardclosed err-cardfail"></div>
+  <div class="modal alert-dlg" data-state="err-cardclosed"><span class="n abs">12</span>
+    <h2>카드 결제를 마치지 않았습니다</h2>
+    <div class="note">구독 묶음 결제는 결제 기한이 없어 POL-041의 결제 기한 줄을 뺀다(「제안값」). 주문은 그대로 미수</div>
+    <div class="foot"><span class="wf-btn primary block" data-go="#default">확인</span></div>
+  </div>
+  <div class="modal alert-dlg" data-state="err-cardfail"><span class="n abs">12</span>
+    <h2>카드 결제가 완료되지 않았습니다</h2>
+    <div class="ad-reason">카드사에서 승인을 거절했습니다.</div>
+    <div class="pay-guide">다시 시도하거나 가상계좌로 결제해 주세요.</div>
+    <div class="note" style="margin-top:6px">「카드사에서 승인을 거절했습니다.」 자리에 토스 오류 메시지 그대로(예시 문장)</div>
+    <div class="foot"><span class="wf-btn primary block" data-go="#default">확인</span></div>
+  </div>
+
+  <!-- [14] 토스트 -->
+  <div class="toast" data-state="copied"><span class="n">14</span>복사되었습니다</div>
+</div>
+
+<!-- ================= 데스크톱 틀 (768px 이상, D-72) ================= -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <div class="dbar"><span class="n abs">1</span>
+    <span class="logo" data-go="SCR-008-주문서.html">와일드오차드</span>
+    <nav class="dnav">
+      <a data-go="SCR-008-주문서.html"><span class="ic"></span>주문하기</a>
+      <a data-go="SCR-007-상품목록.html"><span class="ic"></span>상품 보기</a>
+      <a class="on" data-go="SCR-011-내주문.html"><span class="ic"></span>내 주문</a>
+      <a data-go="SCR-013-주소록.html"><span class="ic"></span>주소록</a>
+      <a data-go="SCR-016-내정보.html"><span class="ic"></span>내 정보</a>
+    </nav>
+    <span class="who">안성3구역 · 김철수 님</span><span class="dlogout" role="button" data-go="SCR-001-로그인.html">로그아웃</span>
+  </div>
+  <div class="dbody">
+    <div class="dhead"><a class="back" data-go="SCR-047-구독.html?vp=d#after">‹ 구독</a><h1>구독 결제</h1></div>
+
+    <div class="dcols" data-state="default partial va err-card-changed dep-confirm dep-partial paid loading empty">
+      <div>
+        <div style="position:relative;margin-bottom:10px" data-state="err-card-changed"><span class="n abs">9</span><div class="wf-text err">주문 금액이나 상태가 바뀌었습니다. 목록을 다시 확인해 주세요.</div></div>
+        <div style="position:relative;margin-bottom:10px" data-state="dep-partial"><span class="n abs">9</span><div class="wf-text info">예치금으로 1건 결제했습니다. 남은 3건 307,870원을 카드나 가상계좌로 결제해 주세요.</div></div>
+
+        <!-- [10] 결제 끝남 -->
+        <div class="wf-box none os-wrap os-done" data-state="paid"><span class="n abs">10</span>
+          <div class="wf-text big">결제가 끝났습니다. 주문 4건 · 507,870원</div>
+          <div class="os-paid"><span class="os-pchk">✓</span><div class="os-pmain"><b>결제 완료</b><span class="os-pdate">12월 5일(토) 오전 10:21</span></div><div class="os-pamt"><span>카드</span><b>507,870원</b></div></div>
+          <div class="row" style="gap:8px;margin-top:12px"><span class="wf-btn" data-go="?vp=d#paid">결제 영수증 ↗</span><span class="wf-btn" data-go="SCR-034-거래명세서.html#bundle">거래명세서 ↗</span><span class="grow"></span><span class="wf-btn primary" data-go="SCR-047-구독.html?vp=d#after">구독으로</span></div>
+        </div>
+
+        <!-- [2] 가상계좌 입금 대기 -->
+        <div class="wf-box none os-wrap os-guide" style="position:relative;margin-bottom:12px" data-state="va err-card-changed"><span class="n abs">2</span>
+          <div class="sec-title">가상계좌 입금 대기</div>
+          <div class="dgrid2">
+            <div class="os-amts"><div class="os-pay"><div class="amt pay"><span>입금하실 금액</span><span>282,150원</span></div></div></div>
+            <div>
+              <div class="row"><span class="wf-text grow" style="font-size:18px"><b>농협은행 790-1234-5678-90</b></span><span class="wf-btn sm" data-go="?vp=d#va">계좌번호 복사</span></div>
+              <div class="due-box" style="margin:10px 0"><span class="due-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="due-main"><span class="due-lab">입금 기한</span><b class="due-dt">12월 6일(일) 오전 10:15까지</b><span class="due-sub">지나면 이 계좌로 입금할 수 없습니다. 주문은 미수로 남아 다시 결제할 수 있습니다.</span></div></div>
+              <div class="pay-guide">금액이 정확히 같아야 입금됩니다. 입금하는 사람 이름은 상관없습니다.</div>
+              <div class="wf-text sm" style="margin-top:6px">연결 주문 2건: 261201-0021, 261201-0022</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- [3]·[4] 표 -->
+        <div style="position:relative" data-state="default partial va err-card-changed dep-confirm dep-partial">
+          <div class="row" style="margin-bottom:8px;position:relative"><span class="n">3</span><span class="check on" data-state="default va err-card-changed dep-confirm dep-partial"></span><span class="check" data-state="partial"></span><span class="wf-text grow">전체 선택</span><b data-state="default partial va err-card-changed dep-confirm">미수 4건</b><b data-state="dep-partial">미수 3건</b></div>
+          <span class="n abs" style="top:40px">4</span>
+          <table class="wf">
+            <tr><th></th><th>구독 판매(수령 요일)</th><th>주차·수령일</th><th>주문번호</th><th class="num">수량</th><th class="num">결제할 금액</th><th>출고 단계</th></tr>
+            <tr data-state="default partial dep-confirm"><td><span class="check on"></span></td><td>유정란 구독 — 금요일 수령 (금요일)</td><td>1주차 · 12월 4일(금)</td><td><a data-go="SCR-012-주문상세.html?vp=d#sub-unpaid" style="text-decoration:underline"><b>261201-0021</b></a></td><td class="num">18줄</td><td class="num"><b>169,290원</b></td><td>발송</td></tr>
+            <tr data-state="va err-card-changed" style="background:#f6f3ec"><td><span class="lockbox">—</span></td><td>유정란 구독 — 금요일 수령 (금요일)</td><td>1주차 · 12월 4일(금)</td><td><b>261201-0021</b> <span class="st wait">가상계좌 입금 대기</span></td><td class="num">18줄</td><td class="num"><b>169,290원</b></td><td>발송</td></tr>
+            <tr data-state="default partial dep-confirm dep-partial"><td><span class="check on"></span></td><td>유정란 구독 — 금요일 수령 (금요일)</td><td>2주차 · 12월 11일(금)</td><td><a data-go="SCR-012-주문상세.html?vp=d#sub-unpaid" style="text-decoration:underline"><b>261201-0022</b></a></td><td class="num">12줄</td><td class="num"><b data-state="default partial dep-confirm">112,860원</b><span data-state="dep-partial"><b>82,150원</b><br><span class="wf-text sm">예치금 30,710원 사용</span></span></td><td>출고 전</td></tr>
+            <tr data-state="va err-card-changed" style="background:#f6f3ec"><td><span class="lockbox">—</span></td><td>유정란 구독 — 금요일 수령 (금요일)</td><td>2주차 · 12월 11일(금)</td><td><b>261201-0022</b> <span class="st wait">가상계좌 입금 대기</span></td><td class="num">12줄</td><td class="num"><b>112,860원</b></td><td>출고 전</td></tr>
+            <tr><td><span class="check on" data-state="default va err-card-changed dep-confirm dep-partial"></span><span class="check" data-state="partial"></span></td><td>유정란 구독 — 금요일 수령 (금요일)</td><td>3주차 · 12월 18일(금)</td><td><a data-go="SCR-012-주문상세.html?vp=d#sub-unpaid" style="text-decoration:underline"><b>261201-0023</b></a></td><td class="num">12줄</td><td class="num"><b>112,860원</b></td><td>출고 전</td></tr>
+            <tr><td><span class="check on" data-state="default va err-card-changed dep-confirm dep-partial"></span><span class="check" data-state="partial"></span></td><td>유정란 구독 — 금요일 수령 (금요일)</td><td>4주차 · 12월 25일(금)</td><td><a data-go="SCR-012-주문상세.html?vp=d#sub-unpaid" style="text-decoration:underline"><b>261201-0024</b></a></td><td class="num">12줄</td><td class="num"><b>112,860원</b></td><td>출고 전</td></tr>
+          </table>
+          <div class="note" style="margin-top:4px">줄을 누르면 체크, 주문번호 → SCR-012. 열 순서는 POL-071. 768 ~ 1023px에서는 구독 판매 열 숨김(「제안값」)</div>
+        </div>
+
+        <div data-state="loading"><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+        <div class="center" style="padding:60px 0;position:relative" data-state="empty"><span class="n abs">11</span><div class="ic"></div><div class="wf-text">결제할 구독 주문이 없습니다.</div><span class="wf-btn primary" style="margin-top:12px" data-go="SCR-047-구독.html?vp=d">구독으로</span></div>
+      </div>
+
+      <!-- 오른쪽 패널 -->
+      <div class="aside" data-state="default partial va err-card-changed dep-confirm dep-partial loading">
+        <div class="wf-text" style="position:relative;margin-bottom:10px" data-state="default partial va err-card-changed dep-confirm"><span class="n">5</span>예치금 잔액 <b>200,000원</b></div>
+        <div style="position:relative"><span class="n abs">6</span>
+          <div class="wf-text">선택 <span data-state="default dep-confirm">4건</span><span data-state="partial va err-card-changed">2건</span><span data-state="dep-partial">3건</span><span data-state="loading">0건</span></div>
+          <div class="wf-text">결제할 금액 <b style="font-size:20px" data-state="default dep-confirm">507,870원</b><b style="font-size:20px" data-state="partial">282,150원</b><b style="font-size:20px" data-state="va err-card-changed">225,720원</b><b style="font-size:20px" data-state="dep-partial">307,870원</b><b style="font-size:20px" data-state="loading">0원</b></div>
+          <div data-state="default partial va err-card-changed dep-confirm dep-partial">
+            <span class="wf-btn primary block" style="min-height:52px;margin-top:10px" data-go="?vp=d#card-confirming">카드로 결제</span>
+            <span class="wf-btn block" style="min-height:52px;margin-top:8px" data-go="?vp=d#banksheet">가상계좌로 결제</span>
+            <span class="wf-btn block" style="min-height:52px;margin-top:8px" data-state="default partial va err-card-changed dep-confirm" data-go="?vp=d#dep-confirm">예치금으로 결제</span>
+          </div>
+          <div data-state="loading"><span class="wf-btn primary block dis" style="min-height:52px;margin-top:10px">카드로 결제</span><span class="wf-btn block dis" style="min-height:52px;margin-top:8px">가상계좌로 결제</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wf-box none" style="margin-top:24px;border-top:1px solid #ddd;padding-top:10px"><span class="n">15</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="foot-links row" style="gap:12px;margin-top:4px;flex-wrap:wrap"><span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span><span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span><span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span></div>
+    </div>
+  </div>
+  <!-- [8] 예치금 사용 확인 창: 가운데 520px -->
+  <div class="dim-bg" data-state="dep-confirm"></div>
+  <div class="modal" data-state="dep-confirm"><span class="n abs">8</span>
+    <h2>예치금으로 결제</h2>
+    <div class="wf-text">예치금 200,000원을 사용합니다. 남는 예치금은 0원입니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="?vp=d#default">닫기</span><span class="wf-btn primary" data-go="?vp=d#dep-partial">예치금 사용</span></div>
+    <div class="note">Enter = [예치금 사용], Esc = [닫기]</div>
+  </div>
+</div>
+</body>
+</html>
