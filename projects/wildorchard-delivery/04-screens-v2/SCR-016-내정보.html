@@ -15,8 +15,8 @@
 <body>
 <!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
 <div class="wf-meta">
-  <strong>SCR-016 내 정보</strong> · v0.10 · 상태: 초안 · 정의서: <a href="SCR-016-내정보.md">SCR-016-내정보.md</a>
-  <div class="tags">REQ-005, REQ-006, REQ-030, REQ-033, REQ-037, REQ-047, REQ-052, REQ-053, NFR-001, NFR-002 · POL-001, POL-002, POL-003, POL-005, POL-006, POL-033, POL-034, POL-037, POL-039, POL-040, POL-043, POL-046, POL-052, POL-056, POL-064, POL-065 · /me · 반응형 담당자 틀(360px 기준) + 아래 탭(내 정보) — 관리자는 PC 사이드바 [내 정보]로 진입, [2]~[5]·[7]~[10]·[18](관리자는 + [20]·[21])만 PC 틀 main 영역에 표시 · [22]·[23] 예치금은 담당자만</div>
+  <strong>SCR-016 내 정보</strong> · v0.12 · 상태: 초안 · 정의서: <a href="SCR-016-내정보.md">SCR-016-내정보.md</a>
+  <div class="tags">REQ-005, REQ-006, REQ-030, REQ-033, REQ-037, REQ-047, REQ-052, REQ-053, NFR-001, NFR-002 · POL-001, POL-002, POL-003, POL-005, POL-006, POL-033, POL-034, POL-037, POL-039, POL-040, POL-043, POL-046, POL-052, POL-056, POL-064, POL-065 · /me · 반응형 담당자 틀(360px 기준) + 아래 탭(내 정보) — 관리자는 PC 사이드바 [내 정보]로 진입, [2]~[5]·[7]~[10]·[24]·[18](관리자는 + [20]·[21])만 PC 틀 main 영역에 표시 · [22]·[23] 예치금은 담당자만</div>
 </div>
 <div class="pinbar">
   상태:
@@ -29,6 +29,7 @@
   <button data-s="err-dep" onclick="setState('err-dep')">에러: 예치금 조회 실패</button>
   <button data-s="pw" onclick="setState('pw')">시트: 비밀번호 변경</button>
   <button data-s="pw-loading" onclick="setState('pw-loading')">시트: 바꾸는 중</button>
+  <button data-s="err-pw-current" onclick="setState('err-pw-current')">에러: 현재 비밀번호</button>
   <button data-s="err-pw-rule" onclick="setState('err-pw-rule')">에러: 비밀번호 규칙</button>
   <button data-s="err-pw-mismatch" onclick="setState('err-pw-mismatch')">에러: 비밀번호 불일치</button>
   <button data-s="err-pw-net" onclick="setState('err-pw-net')">에러: 변경 네트워크</button>
@@ -56,7 +57,7 @@
   <button data-s="admin-tg-unlinked" onclick="setState('admin-tg-unlinked')">관리자: 연결 해제됨</button>
 </div>
 
-<div class="mob" data-vp="m" data-state="default dep-empty dep-more err-dep loading empty err-load pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
+<div class="mob" data-vp="m" data-state="default dep-empty dep-more err-dep loading empty err-load pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
   <!-- [1] 모바일 상단 바 (공통) -->
   <div class="mbar"><span class="n abs">1</span><h1>내 정보</h1></div>
 
@@ -64,7 +65,7 @@
     <!-- [2] 내 계정 정보 (읽기 전용) -->
     <div class="os-card os-acct">
       <span class="n abs">2</span>
-      <div data-state="default dep-empty dep-more err-dep empty pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
+      <div data-state="default dep-empty dep-more err-dep empty pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
         <div class="os-chead os-me"><span class="os-avatar" aria-hidden="true">김</span><span class="os-mename"><b class="os-cno">김철수</b><span class="os-mesub">내 계정</span></span><span class="os-cbadges"><span class="chip">담당자</span></span></div>
         <div class="os-cbody"><div class="kv"><b>휴대폰번호</b>010-1234-5678</div><div class="kv"><b>그룹</b>안성3구역 · 안성</div></div>
       </div>
@@ -82,18 +83,18 @@
     </div>
 
     <!-- [22] 예치금 (담당자만, 읽기 전용, POL-064) — 카드(.os-card.os-dep): 헤더 + 잔액 초록 띠 + 내역 행 -->
-    <div class="os-card os-dep" data-state="default dep-empty dep-more err-dep loading empty pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
+    <div class="os-card os-dep" data-state="default dep-empty dep-more err-dep loading empty pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
       <span class="n abs">22</span>
       <div class="os-chead"><b class="os-ctitle">예치금</b></div>
       <div class="os-cbody" data-state="loading"><div class="sk w40"></div><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div></div>
       <div class="os-cbody" data-state="err-dep"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><span class="wf-btn sm" style="margin-top:6px" data-go="#default">다시 불러오기</span></div>
       <div data-state="dep-empty"><div class="os-pay os-bal"><div class="amt pay"><span>잔액</span><span>0원</span></div></div><div class="os-cbody os-empty">예치금 내역이 없습니다.</div></div>
-      <div data-state="default dep-more empty pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session"><div class="os-pay os-bal"><div class="amt pay"><span>잔액</span><span>30,000원</span></div></div>
+      <div data-state="default dep-more empty pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session"><div class="os-pay os-bal"><div class="amt pay"><span>잔액</span><span>30,000원</span></div></div>
         <div class="os-cbody"><div class="os-rows"><div class="os-row"><div class="os-main"><b>주문 취소 반환</b><span class="os-sub">11월 24일(화) 오후 2:05</span><span class="os-olink" data-go="SCR-012-주문상세.html#cancel-dep">261124-0012 ›</span></div><div class="os-side"><b class="os-amt plus">+30,000원</b><span class="os-stock">잔액 30,000원</span></div></div><div class="os-row"><div class="os-main"><b>주문 사용</b><span class="os-sub">11월 24일(화) 오전 10:30</span><span class="os-olink" data-go="SCR-012-주문상세.html#dep-pending">261124-0012 ›</span></div><div class="os-side"><b class="os-amt">−30,000원</b><span class="os-stock">잔액 0원</span></div></div><div class="os-row"><div class="os-main"><b>정정</b><span class="os-sub">11월 21일(토) 오전 11:00</span></div><div class="os-side"><b class="os-amt">−20,000원</b><span class="os-stock">잔액 30,000원</span></div></div><div class="os-row"><div class="os-main"><b>주문 사용</b><span class="os-sub">11월 19일(목) 오전 9:05</span><span class="os-olink" data-go="SCR-012-주문상세.html#partial">261119-0008 ›</span></div><div class="os-side"><b class="os-amt">−100,000원</b><span class="os-stock">잔액 50,000원</span></div></div><div class="os-row"><div class="os-main"><b>충전</b><span class="os-sub">11월 16일(월) 오전 9:12</span></div><div class="os-side"><b class="os-amt plus">+150,000원</b><span class="os-stock">잔액 150,000원</span></div></div></div>
           <div class="note">최근 것부터 20건. 줄마다 일시·구분·금액(+/−)·잔액·주문번호(주문 관련만). 처리자·받은 날·메모·사유는 담당자에게 보이지 않음(POL-064). 20건씩 GET /api/me/deposit?cursor=. 충전·정정은 관리자만(SCR-028)</div>
           <!-- [23] 더 보기 -->
           <div style="position:relative;margin-top:8px"><span class="n abs">23</span>
-          <span class="wf-btn block" data-state="default empty pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session" data-go="#dep-more">더 보기</span>
+          <span class="wf-btn block" data-state="default empty pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session" data-go="#dep-more">더 보기</span>
           <span class="wf-btn dis block" data-state="dep-more">불러오는 중…</span>
         </div>
         </div>
@@ -101,10 +102,10 @@
     </div>
 
     <!-- [11] 텔레그램 알림 (담당자만) -->
-    <div class="mcard" data-state="default dep-empty dep-more err-dep empty pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
+    <div class="mcard" data-state="default dep-empty dep-more err-dep empty pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
       <span class="n abs">11</span>
       <div class="ttl" style="font-size:15px">텔레그램 알림</div>
-      <div data-state="default dep-empty dep-more err-dep empty pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
+      <div data-state="default dep-empty dep-more err-dep empty pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
         <div class="wf-text sm">텔레그램을 연결하면 가상계좌 발급·결제 완료(거래명세서 포함)·자동 취소·환불 알림을 받을 수 있습니다.</div>
         <span class="wf-btn primary block" style="margin-top:8px" data-go="#tg-pending">텔레그램 연결</span>
       </div>
@@ -120,10 +121,10 @@
     </div>
 
     <!-- [12] 우리 그룹 담당자 (담당자만) -->
-    <div class="mcard" data-state="default dep-empty dep-more err-dep empty pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session loading">
+    <div class="mcard" data-state="default dep-empty dep-more err-dep empty pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session loading">
       <span class="n abs">12</span>
       <div data-state="loading"><div class="sk w60"></div><div class="sk w80"></div></div>
-      <div data-state="default dep-empty dep-more err-dep empty pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full err-add-net err-logout err-session">
+      <div data-state="default dep-empty dep-more err-dep empty pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full err-add-net err-logout err-session">
         <div class="ttl" style="font-size:15px">우리 그룹 담당자 (2/10명)</div>
         <div class="row"><span class="wf-text grow">김철수 (나)</span><span class="wf-text sm">010-1234-5678</span></div>
         <div class="row"><span class="wf-text grow">박영희</span><span class="wf-text sm">010-2345-6789</span></div>
@@ -140,10 +141,10 @@
     </div>
 
     <!-- [4] 관리자 연락처 -->
-    <div class="mcard" data-state="default dep-empty dep-more err-dep loading pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
+    <div class="mcard" data-state="default dep-empty dep-more err-dep loading pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
       <span class="n abs">4</span>
       <div class="ttl" style="font-size:15px">관리자 연락처</div>
-      <div data-state="default dep-empty dep-more err-dep pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session"><span class="wf-text" style="color:#222">010-0000-0000</span></div>
+      <div data-state="default dep-empty dep-more err-dep pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session"><span class="wf-text" style="color:#222">010-0000-0000</span></div>
       <div data-state="loading"><div class="sk w60"></div></div>
     </div>
     <div class="note" data-state="empty"><span class="n">4</span>관리자 연락처가 비면 [4]를 숨긴다 (「제안」)</div>
@@ -182,23 +183,36 @@
   </div>
 
   <!-- 토스트 -->
-  <div class="toast" data-state="pw-done">비밀번호를 바꾸었습니다.</div>
+  <div class="toast" data-state="pw-done">비밀번호를 바꾸었습니다. 다른 기기에서는 로그아웃됩니다.</div>
+  <div class="note" style="margin:8px 12px" data-state="pw-done">변경 성공 뒤 이 기기는 로그인을 유지하고, 같은 계정의 다른 기기 로그인은 모두 끝난다 — 다른 기기는 다음 요청에서 로그인 화면으로 간다 (POL-003, D-97)</div>
   <div class="toast" data-state="tg-unlinked">텔레그램 연결을 해제했습니다</div>
   <div class="toast err" data-state="err-logout">잠시 후 다시 시도해 주세요.</div>
 
   <!-- [7] 비밀번호 변경 시트 -->
-  <div class="sheet-bg" data-state="pw pw-loading err-pw-rule err-pw-mismatch err-pw-net" data-go="#default"></div>
-  <div class="sheet" data-state="pw pw-loading err-pw-rule err-pw-mismatch err-pw-net">
+  <div class="sheet-bg" data-state="pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net" data-go="#default"></div>
+  <div class="sheet" data-state="pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net">
     <span class="n abs">7</span>
     <h2>비밀번호 변경</h2>
     <div class="wf-text err" style="margin-bottom:8px" data-state="err-pw-net">잠시 후 다시 시도해 주세요.</div>
+
+    <!-- [24] 현재 비밀번호 (POL-003, D-97) -->
+    <div class="fld">
+      <label class="req"><span class="n">24</span>현재 비밀번호</label>
+      <div class="pw-field">
+        <span class="wf-input full" data-state="pw">현재 비밀번호</span>
+        <span class="wf-input full val" data-state="pw-loading err-pw-rule err-pw-mismatch err-pw-net">●●●●●●●●</span>
+        <span class="wf-input full err" data-state="err-pw-current">현재 비밀번호</span>
+        <span class="pw-eye" role="button" tabindex="0" aria-label="비밀번호 보기" title="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>
+      </div>
+      <div class="wf-text err" style="margin-top:4px" data-state="err-pw-current">현재 비밀번호가 맞지 않습니다.</div>
+    </div>
 
     <!-- [8] 새 비밀번호 -->
     <div class="fld">
       <label class="req"><span class="n">8</span>새 비밀번호</label>
       <div class="pw-field">
         <span class="wf-input full" data-state="pw">새 비밀번호</span>
-        <span class="wf-input full val" data-state="pw-loading err-pw-mismatch err-pw-net">●●●●●●●●</span>
+        <span class="wf-input full val" data-state="pw-loading err-pw-current err-pw-mismatch err-pw-net">●●●●●●●●</span>
         <span class="wf-input full err" data-state="err-pw-rule">새 비밀번호</span>
         <span class="pw-eye" role="button" tabindex="0" aria-label="비밀번호 보기" title="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>
       </div>
@@ -211,7 +225,7 @@
       <label class="req"><span class="n">9</span>새 비밀번호 확인</label>
       <div class="pw-field">
         <span class="wf-input full" data-state="pw err-pw-rule">새 비밀번호 확인</span>
-        <span class="wf-input full val" data-state="pw-loading err-pw-net">●●●●●●●●</span>
+        <span class="wf-input full val" data-state="pw-loading err-pw-current err-pw-net">●●●●●●●●</span>
         <span class="wf-input full err" data-state="err-pw-mismatch">새 비밀번호 확인</span>
         <span class="pw-eye" role="button" tabindex="0" aria-label="비밀번호 보기" title="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>
       </div>
@@ -220,13 +234,14 @@
 
     <!-- [10] 시트 버튼 -->
     <div class="foot" style="position:relative"><span class="n abs">10</span>
-      <span class="wf-btn" data-state="pw err-pw-rule err-pw-mismatch err-pw-net" data-go="#default">취소</span>
+      <span class="wf-btn" data-state="pw err-pw-current err-pw-rule err-pw-mismatch err-pw-net" data-go="#default">취소</span>
       <span class="wf-btn dis" data-state="pw-loading">취소</span>
-      <span class="wf-btn dis" data-state="pw err-pw-rule err-pw-mismatch">바꾸기</span>
+      <span class="wf-btn dis" data-state="pw err-pw-current err-pw-rule err-pw-mismatch">바꾸기</span>
       <span class="wf-btn dis" data-state="pw-loading">바꾸는 중…</span>
       <span class="wf-btn primary" data-state="err-pw-net" data-go="#pw-done">바꾸기</span>
     </div>
-    <div class="wf-text sm" style="margin-top:6px" data-state="pw">두 칸을 모두 입력하면 [바꾸기] 활성 → <a href="#pw-done" onclick="setState('pw-done');return false">변경 성공</a></div>
+    <div class="wf-text sm" style="margin-top:6px" data-state="pw">세 칸을 모두 입력하면 [바꾸기] 활성 → <a href="#pw-done" onclick="setState('pw-done');return false">변경 성공</a></div>
+    <div class="note" data-state="err-pw-current">서버가 현재 비밀번호를 확인하지 못함(HTTP 400 PW_CURRENT_WRONG, POL-003). [24]는 비우고 커서를 [24]에 둔다. [8]·[9]는 값을 유지한다. 5번째 틀리면 HTTP 429 LOGIN_LOCKED — 이 기기도 로그아웃되어 로그인 화면으로 가고 잠금 문구를 보인다(POL-004, D-114)</div>
   </div>
 
   <!-- [13] 담당자 추가 시트 -->
@@ -395,7 +410,7 @@
 </div>
 
 <!-- ================= 데스크톱 틀 (768px 이상, D-72 — 담당자만. 관리자는 아래 PC 틀) ================= -->
-<div class="dsk" data-vp="d" data-state="default dep-empty dep-more err-dep loading empty err-load pw pw-loading err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
+<div class="dsk" data-vp="d" data-state="default dep-empty dep-more err-dep loading empty err-load pw pw-loading err-pw-current err-pw-rule err-pw-mismatch err-pw-net pw-done tg-pending tg-linked tg-unlinked add add-loading add-done err-add-name err-add-phone err-add-taken err-add-full group-full err-add-net err-logout err-session">
   <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
   <div class="dbar"><span class="n abs">1</span>
     <span class="logo" data-go="SCR-008-주문서.html">와일드오차드</span>
@@ -445,11 +460,12 @@
   <div class="dim-bg" data-state="pw add-done"></div>
   <div class="modal" data-state="pw"><span class="n abs">7</span>
     <h2>비밀번호 변경</h2>
+    <div class="fld"><label class="req"><span class="n">24</span>현재 비밀번호</label><div class="pw-field"><span class="wf-input full">현재 비밀번호</span><span class="pw-eye" role="button" tabindex="0" aria-label="비밀번호 보기" title="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span></div></div>
     <div class="fld"><label class="req"><span class="n">8</span>새 비밀번호</label><div class="pw-field"><span class="wf-input full">새 비밀번호</span><span class="pw-eye" role="button" tabindex="0" aria-label="비밀번호 보기" title="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span></div>
       <div class="wf-text sm" style="margin-top:4px">8~64자, 영문과 숫자를 각각 1자 이상 넣고 공백 없이 정해 주세요.</div></div>
     <div class="fld"><label class="req"><span class="n">9</span>새 비밀번호 확인</label><div class="pw-field"><span class="wf-input full">새 비밀번호 확인</span><span class="pw-eye" role="button" tabindex="0" aria-label="비밀번호 보기" title="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span></div></div>
     <div class="foot" style="position:relative"><span class="n abs">10</span><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn dis">바꾸기</span></div>
-    <div class="note">Enter = [바꾸기](두 칸을 채운 뒤), Esc·바깥 누르기 = [취소]</div>
+    <div class="note">Enter = [바꾸기](세 칸을 채운 뒤), Esc·바깥 누르기 = [취소]</div>
   </div>
   <!-- [17] 초기 비밀번호 안내: 가운데 확인 창 520px -->
   <div class="modal" data-state="add-done"><span class="n abs">17</span>

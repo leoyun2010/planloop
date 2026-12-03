@@ -23,12 +23,13 @@
 <body>
 <!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
 <div class="wf-meta">
-  <strong>SCR-011 내 주문</strong> · v0.9 · 상태: 초안 · 정의서: <a href="SCR-011-내주문.md">SCR-011-내주문.md</a>
+  <strong>SCR-011 내 주문</strong> · v0.11 · 상태: 초안 · 정의서: <a href="SCR-011-내주문.md">SCR-011-내주문.md</a>
   <div class="tags">REQ-019, REQ-038, REQ-050, REQ-053, REQ-063, REQ-064, NFR-001, NFR-002 · POL-019, POL-027, POL-033, POL-039, POL-043, POL-047, POL-051, POL-062, POL-065, POL-070, POL-071, POL-072 · /orders · 반응형 담당자 틀(360px 기준) · 아래 탭 있음</div>
 </div>
 <div class="pinbar">
   상태:
   <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="urgent" onclick="setState('urgent')">기본: 기한 임박</button>
   <button data-s="sub" onclick="setState('sub')">기본: 구독 주문</button>
   <button data-s="filter" onclick="setState('filter')">필터 적용</button>
   <button data-s="filter-unpaid" onclick="setState('filter-unpaid')">필터 적용: 미수</button>
@@ -51,7 +52,7 @@
     <div class="banner" style="position:relative" data-state="err-reorder-empty"><span class="n abs">10</span>다시 담을 수 있는 상품이 없습니다. 지금 판매 중인 상품이 아닙니다.</div>
 
     <!-- [2] 상태 필터 탭 -->
-    <div data-state="default sub reorder-confirm err-reorder-empty loading err-net">
+    <div data-state="default urgent sub reorder-confirm err-reorder-empty loading err-net">
       <div class="tabs"><span class="n abs">2</span><div class="on">전체</div><div data-go="#filter">결제대기</div><div data-go="#filter-unpaid">미수</div><div>결제완료</div><div>발송</div><div data-go="#empty-filter">취소</div></div>
     </div>
     <div data-state="filter">
@@ -65,21 +66,21 @@
     </div>
 
     <!-- [3] 주문 카드 목록 -->
-    <div class="wf-box none" data-state="default sub reorder-confirm err-reorder-empty filter filter-unpaid loading empty-filter err-net"><span class="n abs">3</span>
+    <div class="wf-box none" data-state="default urgent sub reorder-confirm err-reorder-empty filter filter-unpaid loading empty-filter err-net"><span class="n abs">3</span>
       <!-- 결제대기 · 가상계좌 입금 대기 -->
-      <div class="os-card os-ocard" data-state="default sub reorder-confirm err-reorder-empty filter" data-go="SCR-012-주문상세.html#va-wait">
+      <div class="os-card os-ocard" data-state="default urgent sub reorder-confirm err-reorder-empty filter" data-go="SCR-012-주문상세.html#va-wait">
         <div class="os-chead"><b class="os-cno">261124-0012</b><span class="os-cbadges"><span class="st wait">결제대기</span><span class="st wait">가상계좌 입금 대기</span></span><span class="os-chev" aria-hidden="true">›</span></div>
         <div class="os-cbody"><div class="kv"><b>상품</b>당근 3박스, 유정란 6줄 외 1종</div><div class="kv"><b>주문 접수</b>11월 24일(화) 오전 10:30</div><div class="kv"><b>주문자</b>김철수</div><div class="kv"><b>합계 금액</b><b>135,130원</b></div><div class="kv"><b>결제 기한</b><span class="os-due">11월 25일(수) 오전 10:30까지</span></div></div>
         <div class="os-cfoot"><span class="n">8</span><span class="wf-btn sm" data-go="SCR-008-주문서.html#reorder">다시 담기</span></div>
       </div>
       <!-- 결제대기 · 결제 전 -->
-      <div class="os-card os-ocard" data-state="default sub reorder-confirm err-reorder-empty filter" data-go="SCR-012-주문상세.html#pending">
+      <div class="os-card os-ocard" data-state="default urgent sub reorder-confirm err-reorder-empty filter" data-go="SCR-012-주문상세.html#pending">
         <div class="os-chead"><b class="os-cno">261124-0009</b><span class="os-cbadges"><span class="st wait">결제대기</span><span class="st wait">결제 전</span></span><span class="os-chev" aria-hidden="true">›</span></div>
-        <div class="os-cbody"><div class="kv"><b>상품</b>흑돼지 삼겹살 4팩</div><div class="kv"><b>주문 접수</b>11월 24일(화) 오전 9:02</div><div class="kv"><b>주문자</b>박영희</div><div class="kv"><b>합계 금액</b><b>67,200원</b></div><div class="kv"><b>결제 기한</b><span class="os-due">11월 25일(수) 오전 9:02까지</span></div></div>
+        <div class="os-cbody"><div class="kv"><b>상품</b>흑돼지 삼겹살 4팩</div><div class="kv"><b>주문 접수</b>11월 24일(화) 오전 9:02</div><div class="kv"><b>주문자</b>박영희</div><div class="kv"><b>합계 금액</b><b>67,200원</b></div><div class="kv"><b>결제 기한</b><span class="os-due">11월 25일(수) 오전 9:02까지</span> <span class="st urgent" data-state="urgent">기한 임박</span></div></div>
         <div class="os-cfoot"><span class="wf-btn sm" data-go="SCR-008-주문서.html#reorder">다시 담기</span></div>
       </div>
       <!-- 구독 주문 · 미수 (D-84, POL-072) — 결제 기한 없음, [다시 담기] 없음 -->
-      <div class="os-card os-ocard" data-state="default sub reorder-confirm err-reorder-empty filter-unpaid" data-go="SCR-012-주문상세.html#sub-unpaid">
+      <div class="os-card os-ocard" data-state="default urgent sub reorder-confirm err-reorder-empty filter-unpaid" data-go="SCR-012-주문상세.html#sub-unpaid">
         <div class="os-chead"><b class="os-cno">261201-0022</b><span class="os-cbadges"><span class="chip">구독</span><span class="st urgent">미수</span></span><span class="os-chev" aria-hidden="true">›</span></div>
         <div class="os-cbody"><div class="kv"><b>상품</b>유정란 구독 — 금요일 수령 12줄</div><div class="kv"><b>주차</b>2주차 · 12월 11일(금) 수령</div><div class="kv"><b>주문 접수</b>12월 1일(화) 오전 9:40</div><div class="kv"><b>주문자</b>김철수</div><div class="kv"><b>합계 금액</b><b class="unpaid-t">112,860원</b></div></div>
       </div>
@@ -91,33 +92,34 @@
         <div class="os-chead"><b class="os-cno">261201-0024</b><span class="os-cbadges"><span class="chip">구독</span><span class="st urgent">미수</span></span><span class="os-chev" aria-hidden="true">›</span></div>
         <div class="os-cbody"><div class="kv"><b>상품</b>유정란 구독 — 금요일 수령 12줄</div><div class="kv"><b>주차</b>4주차 · 12월 25일(금) 수령</div><div class="kv"><b>주문 접수</b>12월 1일(화) 오전 9:40</div><div class="kv"><b>주문자</b>김철수</div><div class="kv"><b>합계 금액</b><b class="unpaid-t">112,860원</b></div></div>
       </div>
+      <div class="note" data-state="urgent">결제 기한까지 6시간 이하인 결제대기 주문의 「결제 기한」 줄에 빨간 「기한 임박」 배지 (POL-028, D-113 — 기준은 관리자 주문 현황 POL-031과 같음). 예: 지금 11월 25일(수) 오전 4:00 — 261124-0009는 5시간 2분 남아 배지, 261124-0012는 6시간 30분 남아 배지 없음</div>
       <div class="note" data-state="sub filter-unpaid">구독 주문: 「구독」 표시 + `미수`(빨간 글자·라벨, POL-072). 결제 기한이 없어 기한 줄 대신 「{k}주차 · {수령일} 수령」. [다시 담기] 없음(「제안값」). 결제는 SCR-047 [결제하기] → SCR-048</div>
       <!-- 결제완료 -->
-      <div class="os-card os-ocard" data-state="default sub reorder-confirm err-reorder-empty" data-go="SCR-012-주문상세.html#dep-paid">
+      <div class="os-card os-ocard" data-state="default urgent sub reorder-confirm err-reorder-empty" data-go="SCR-012-주문상세.html#dep-paid">
         <div class="os-chead"><b class="os-cno">261123-0031</b><span class="os-cbadges"><span class="st ok">결제완료</span></span><span class="os-chev" aria-hidden="true">›</span></div>
         <div class="os-cbody"><div class="kv"><b>상품</b>유정란 6줄</div><div class="kv"><b>주문 접수</b>11월 23일(월) 오후 4:12</div><div class="kv"><b>주문자</b>박영희 · 예치금</div><div class="kv"><b>합계 금액</b><b>56,430원</b></div></div>
         <div class="os-cfoot"><span class="wf-btn sm" data-go="#reorder-confirm">다시 담기</span></div>
       </div>
       <!-- 일부 발송 -->
-      <div class="os-card os-ocard" data-state="default sub reorder-confirm err-reorder-empty" data-go="SCR-012-주문상세.html#partial">
+      <div class="os-card os-ocard" data-state="default urgent sub reorder-confirm err-reorder-empty" data-go="SCR-012-주문상세.html#partial">
         <div class="os-chead"><b class="os-cno">261119-0008</b><span class="os-cbadges"><span class="st part">일부 발송</span></span><span class="os-chev" aria-hidden="true">›</span></div>
         <div class="os-cbody"><div class="kv"><b>상품</b>당근 5박스, 유정란 30줄 외 1종</div><div class="kv"><b>주문 접수</b>11월 19일(목) 오전 9:05</div><div class="kv"><b>주문자</b>김철수 · 가상계좌</div><div class="kv"><b>합계 금액</b><b>410,550원</b></div></div>
         <div class="os-cfoot"><span class="wf-btn sm" data-go="SCR-008-주문서.html#reorder">다시 담기</span></div>
       </div>
       <!-- 발송 -->
-      <div class="os-card os-ocard" data-state="default sub reorder-confirm err-reorder-empty" data-go="SCR-012-주문상세.html#shipped">
+      <div class="os-card os-ocard" data-state="default urgent sub reorder-confirm err-reorder-empty" data-go="SCR-012-주문상세.html#shipped">
         <div class="os-chead"><b class="os-cno">261117-0021</b><span class="os-cbadges"><span class="st done">발송</span></span><span class="os-chev" aria-hidden="true">›</span></div>
         <div class="os-cbody"><div class="kv"><b>상품</b>당근 2박스</div><div class="kv"><b>주문 접수</b>11월 17일(화) 오후 1:20</div><div class="kv"><b>주문자</b>김철수 · 카드</div><div class="kv"><b>합계 금액</b><b>40,000원</b></div></div>
         <div class="os-cfoot"><span class="wf-btn sm" data-go="SCR-008-주문서.html#reorder">다시 담기</span></div>
       </div>
       <!-- 취소 -->
-      <div class="os-card os-ocard" data-state="default sub reorder-confirm err-reorder-empty" data-go="SCR-012-주문상세.html#cancel-auto">
+      <div class="os-card os-ocard" data-state="default urgent sub reorder-confirm err-reorder-empty" data-go="SCR-012-주문상세.html#cancel-auto">
         <div class="os-chead"><b class="os-cno">261116-0004</b><span class="os-cbadges"><span class="st cancel">취소</span></span><span class="os-chev" aria-hidden="true">›</span></div>
         <div class="os-cbody"><div class="kv"><b>상품</b>유정란 12줄</div><div class="kv"><b>주문 접수</b>11월 16일(월) 오전 11:40</div><div class="kv"><b>주문자</b>박영희</div><div class="kv"><b>합계 금액</b><b>112,860원</b></div><div class="kv"><b>취소</b>기한 초과 자동 취소</div></div>
         <div class="os-cfoot"><span class="wf-btn sm" data-go="#err-reorder-empty">다시 담기</span></div>
       </div>
 
-      <div class="note" data-state="default sub reorder-confirm err-reorder-empty filter">카드 금액 = 합계 금액(상품 금액 − 선교비 + 배송비, POL-062). 예치금 사용 전 값이라 결제수단 `예치금` 주문도 0원이 아니다. 결제할 금액은 SCR-012에서 본다</div>
+      <div class="note" data-state="default urgent sub reorder-confirm err-reorder-empty filter">카드 금액 = 합계 금액(상품 금액 − 선교비 + 배송비, POL-062). 예치금 사용 전 값이라 결제수단 `예치금` 주문도 0원이 아니다. 결제할 금액은 SCR-012에서 본다</div>
 
       <!-- 로딩: 스켈레톤 -->
       <div data-state="loading">
@@ -137,7 +139,7 @@
     </div>
 
     <!-- [4] 더 보기 -->
-    <div class="wf-box none" data-state="default sub reorder-confirm err-reorder-empty"><span class="n abs">4</span>
+    <div class="wf-box none" data-state="default urgent sub reorder-confirm err-reorder-empty"><span class="n abs">4</span>
       <span class="wf-btn block">더 보기</span>
       <div class="note" style="margin-top:4px">20건씩 더 불러온다. 다음 페이지가 없으면 숨김</div>
     </div>
@@ -198,19 +200,20 @@
   <div class="dbody">
     <div class="dhead"><h1>내 주문</h1><span class="vsw"><span class="n abs">11</span><span class="o on">주문</span><a data-go="SCR-047-구독.html?vp=d">구독</a></span><span class="wf-text sm" style="margin-left:12px">안성3구역 · 안성</span></div>
     <div class="banner" style="position:relative" data-state="err-reorder-empty"><span class="n abs">10</span>다시 담을 수 있는 상품이 없습니다. 지금 판매 중인 상품이 아닙니다.</div>
-    <div data-state="default sub reorder-confirm err-reorder-empty loading"><div class="tabs" style="position:relative"><span class="n abs">2</span><div class="on">전체</div><div>결제대기</div><div>미수</div><div>결제완료</div><div>발송</div><div>취소</div></div></div>
+    <div data-state="default urgent sub reorder-confirm err-reorder-empty loading"><div class="tabs" style="position:relative"><span class="n abs">2</span><div class="on">전체</div><div>결제대기</div><div>미수</div><div>결제완료</div><div>발송</div><div>취소</div></div></div>
     <!-- [3] 주문 표 -->
-    <div style="position:relative" data-state="default sub reorder-confirm err-reorder-empty"><span class="n abs">3</span>
+    <div style="position:relative" data-state="default urgent sub reorder-confirm err-reorder-empty"><span class="n abs">3</span>
       <table class="wf">
         <tr><th>주문번호</th><th>접수 일시</th><th>주문자</th><th>상태</th><th>결제수단</th><th>상품</th><th class="num">합계 금액</th><th class="num">배송지</th><th>비고</th><th></th></tr>
           <tr><td><a data-go="SCR-012-주문상세.html#va-wait" style="text-decoration:underline"><b>261124-0012</b></a></td><td>11월 24일(화) 오전 10:30</td><td>김철수</td><td><span class="st wait">결제대기</span> <span class="st wait">가상계좌 입금 대기</span></td><td>—</td><td>당근 3박스, 유정란 6줄 외 1종</td><td class="num"><b>135,130원</b></td><td class="num">3곳</td><td>11월 25일(수) 오전 10:30까지 결제</td><td><span class="n">8</span><span class="wf-btn sm" data-go="SCR-008-주문서.html#reorder">다시 담기</span></td></tr>
-          <tr><td><a data-go="SCR-012-주문상세.html#pending" style="text-decoration:underline"><b>261124-0009</b></a></td><td>11월 24일(화) 오전 9:02</td><td>박영희</td><td><span class="st wait">결제대기</span> <span class="st wait">결제 전</span></td><td>—</td><td>흑돼지 삼겹살 4팩</td><td class="num"><b>67,200원</b></td><td class="num">1곳</td><td>11월 25일(수) 오전 9:02까지 결제</td><td><span class="wf-btn sm" data-go="SCR-008-주문서.html#reorder">다시 담기</span></td></tr>
+          <tr><td><a data-go="SCR-012-주문상세.html#pending" style="text-decoration:underline"><b>261124-0009</b></a></td><td>11월 24일(화) 오전 9:02</td><td>박영희</td><td><span class="st wait">결제대기</span> <span class="st wait">결제 전</span></td><td>—</td><td>흑돼지 삼겹살 4팩</td><td class="num"><b>67,200원</b></td><td class="num">1곳</td><td>11월 25일(수) 오전 9:02까지 결제 <span class="st urgent" data-state="urgent">기한 임박</span></td><td><span class="wf-btn sm" data-go="SCR-008-주문서.html#reorder">다시 담기</span></td></tr>
           <tr><td><a data-go="SCR-012-주문상세.html#sub-unpaid" style="text-decoration:underline"><b>261201-0022</b></a></td><td>12월 1일(화) 오전 9:40</td><td>김철수</td><td><span class="chip">구독</span> <span class="st urgent">미수</span></td><td>—</td><td>유정란 구독 — 금요일 수령 12줄</td><td class="num"><b class="unpaid-t">112,860원</b></td><td class="num">1곳</td><td>2주차 · 12월 11일(금) 수령</td><td></td></tr>
           <tr><td><a data-go="SCR-012-주문상세.html#dep-paid" style="text-decoration:underline"><b>261123-0031</b></a></td><td>11월 23일(월) 오후 4:12</td><td>박영희</td><td><span class="st ok">결제완료</span></td><td>예치금</td><td>유정란 6줄</td><td class="num"><b>56,430원</b></td><td class="num">1곳</td><td></td><td><span class="wf-btn sm" data-go="#reorder-confirm">다시 담기</span></td></tr>
           <tr><td><a data-go="SCR-012-주문상세.html#partial" style="text-decoration:underline"><b>261119-0008</b></a></td><td>11월 19일(목) 오전 9:05</td><td>김철수</td><td><span class="st part">일부 발송</span></td><td>가상계좌</td><td>당근 5박스, 유정란 30줄 외 1종</td><td class="num"><b>410,550원</b></td><td class="num">4곳</td><td></td><td><span class="wf-btn sm" data-go="SCR-008-주문서.html#reorder">다시 담기</span></td></tr>
           <tr><td><a data-go="SCR-012-주문상세.html#shipped" style="text-decoration:underline"><b>261117-0021</b></a></td><td>11월 17일(화) 오후 1:20</td><td>김철수</td><td><span class="st done">발송</span></td><td>카드</td><td>당근 2박스</td><td class="num"><b>40,000원</b></td><td class="num">2곳</td><td></td><td><span class="wf-btn sm" data-go="SCR-008-주문서.html#reorder">다시 담기</span></td></tr>
           <tr><td><a data-go="SCR-012-주문상세.html#cancel-auto" style="text-decoration:underline"><b>261116-0004</b></a></td><td>11월 16일(월) 오전 11:40</td><td>박영희</td><td><span class="st cancel">취소</span></td><td>—</td><td>유정란 12줄</td><td class="num"><b>112,860원</b></td><td class="num">2곳</td><td>기한 초과 자동 취소</td><td><span class="wf-btn sm" data-go="#err-reorder-empty">다시 담기</span></td></tr>
       </table>
+      <div class="note" style="margin-top:4px" data-state="urgent">비고 열 「{결제 기한}까지 결제」 옆에 「기한 임박」 배지 — 결제 기한까지 6시간 이하인 결제대기 주문만 (POL-028, D-113)</div>
       <div class="note" style="margin-top:4px">줄에 마우스를 올리면 배경이 바뀌고, 주문번호를 누르면 SCR-012. 합계 금액 = POL-062 주문 금액(예치금 사용 전). 구독 주문은 「구독」 + `미수`, 비고에 주차·수령일, [다시 담기] 없음(「제안값」). 「배송지」 열·「비고」 열 이름은 「제안」. 768 ~ 1023px에서는 주문자·상품 열을 숨긴다(「제안」)</div>
       <!-- [4] 더 보기 -->
       <div style="text-align:center;margin-top:14px;position:relative"><span class="n">4</span><span class="wf-btn" style="width:320px">더 보기</span></div>
