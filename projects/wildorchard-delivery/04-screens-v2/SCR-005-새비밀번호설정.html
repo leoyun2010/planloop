@@ -15,8 +15,8 @@
 <body>
 <!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
 <div class="wf-meta">
-  <strong>SCR-005 새 비밀번호 설정</strong> · v0.8 · 상태: 초안 · 정의서: <a href="SCR-005-새비밀번호설정.md">SCR-005-새비밀번호설정.md</a>
-  <div class="tags">REQ-005, REQ-006, REQ-043, NFR-001, NFR-002 · POL-001, POL-003, POL-005, POL-008, POL-033, POL-036, POL-043, POL-052 · /password/new · 반응형 담당자 틀 — 모바일 360px(아래 탭 없음) / 데스크톱 1280px(D-72, 상단 바 사이트 이름만)</div>
+  <strong>SCR-005 새 비밀번호 설정</strong> · v0.9 · 상태: 초안 · 정의서: <a href="SCR-005-새비밀번호설정.md">SCR-005-새비밀번호설정.md</a>
+  <div class="tags">REQ-005, REQ-006, REQ-043, NFR-001, NFR-002 · POL-001, POL-003, POL-005, POL-008, POL-033, POL-036, POL-043, POL-052 · /password/new(직원 전용, D-124 — 담당자는 비밀번호 없음 D-119, 첫 로그인 동의는 SCR-049) · 반응형 담당자 틀 — 모바일 360px(아래 탭 없음) / 데스크톱 1280px(D-72, 상단 바 사이트 이름만)</div>
 </div>
 <div class="pinbar">
   상태:
@@ -98,11 +98,11 @@
 
     <!-- [7] 로그아웃 -->
     <div class="wf-box none" style="margin-top:6px">
-      <span class="n">7</span><span class="wf-btn link" data-go="SCR-001-로그인.html">로그아웃</span> <span class="wf-text sm">→ 담당자 <a href="SCR-001-로그인.html">SCR-001</a> · 관리자 <a href="SCR-035-직원로그인.html">SCR-035</a> (POL-052)</span>
+      <span class="n">7</span><span class="wf-btn link" data-go="SCR-035-직원로그인.html">로그아웃</span> <span class="wf-text sm">→ <a href="SCR-035-직원로그인.html">SCR-035 직원 로그인</a> (POL-052)</span>
     </div>
 
-    <div class="note" style="margin-top:14px" data-state="err-session">401 → 「로그인 시간이 지났습니다. 다시 로그인해 주세요.」 후 담당자 <a href="SCR-001-로그인.html#err-expired">SCR-001</a> · 관리자 <a href="SCR-035-직원로그인.html#err-expired">SCR-035</a></div>
-    <div class="note" style="margin-top:14px" data-state="done">역할별 첫 화면 → 담당자 <a href="SCR-008-주문서.html">SCR-008 주문하기</a> · 관리자 <a href="SCR-036-대시보드.html">SCR-036</a></div>
+    <div class="note" style="margin-top:14px" data-state="err-session">401 → 「로그인 시간이 지났습니다. 다시 로그인해 주세요.」 후 <a href="SCR-035-직원로그인.html#err-expired">SCR-035</a></div>
+    <div class="note" style="margin-top:14px" data-state="done">관리자 첫 화면 → <a href="SCR-036-대시보드.html">SCR-036 대시보드</a></div>
 
     <!-- [8] 하단 사업자 정보 (공통, POL-043) -->
     <div class="wf-box none" style="margin-top:28px;border-top:1px solid #ddd;padding-top:10px">
@@ -120,7 +120,7 @@
   <div class="toast" data-state="done">비밀번호를 바꾸었습니다.</div>
 </div>
 
-<!-- ===== 데스크톱 배치 (768px 이상, D-72) — 정의서 2-1장. 상단 바는 사이트 이름만(담당자·직원 모두, POL-005), 폼 560px 가운데 1단 ===== -->
+<!-- ===== 데스크톱 배치 (768px 이상, D-72) — 정의서 2-1장. 상단 바는 사이트 이름만(직원 전용, POL-005), 폼 560px 가운데 1단 ===== -->
 <div class="dsk" data-vp="d">
   <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
   <!-- [9] 상단 바(데스크톱) — 사이트 이름만(새 비밀번호 전에는 다른 화면으로 갈 수 없음, POL-005) -->
@@ -171,7 +171,7 @@
         </div>
         <!-- [7] 로그아웃 -->
         <div class="wf-box none" style="margin-top:6px">
-          <span class="n">7</span><span class="wf-btn link" data-go="SCR-001-로그인.html">로그아웃</span> <span class="wf-text sm">→ 담당자 <a href="SCR-001-로그인.html">SCR-001</a> · 관리자 <a href="SCR-035-직원로그인.html">SCR-035</a> (POL-052)</span>
+          <span class="n">7</span><span class="wf-btn link" data-go="SCR-035-직원로그인.html">로그아웃</span> <span class="wf-text sm">→ <a href="SCR-035-직원로그인.html">SCR-035 직원 로그인</a> (POL-052)</span>
         </div>
         <div class="note" style="margin-top:14px">Tab 순서: [3] → [눈 아이콘] → [4] → [눈 아이콘] → [5] 체크 → [자세히 보기] → [6] → [7] → [8] 링크. [3]·[4]에서 Enter = [새 비밀번호 저장]. 처음 열면 커서 [3](「제안」)</div>
       </div>

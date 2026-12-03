@@ -15,8 +15,8 @@
 <body>
 <!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
 <div class="wf-meta">
-  <strong>SCR-023 그룹 관리</strong> · v0.9 · 상태: 초안 · 정의서: <a href="SCR-023-그룹관리.md">SCR-023-그룹관리.md</a>
-  <div class="tags">REQ-002 · POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-039, POL-043, POL-064 · /admin/groups · PC 틀(1280px)</div>
+  <strong>SCR-023 그룹 관리</strong> · v0.10 · 상태: 초안 · 정의서: <a href="SCR-023-그룹관리.md">SCR-023-그룹관리.md</a>
+  <div class="tags">REQ-002 · POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-039, POL-043, POL-064, POL-073 · /admin/groups · PC 틀(1280px)</div>
 </div>
 <div class="pinbar">
   상태:
@@ -35,8 +35,6 @@
   <button data-s="up-err-header" onclick="setState('up-err-header')">에러: 엑셀 양식</button>
   <button data-s="up-err-limit" onclick="setState('up-err-limit')">에러: 엑셀 제한</button>
   <button data-s="up-result" onclick="setState('up-result')">창: 엑셀 일괄 — 결과</button>
-  <button data-s="up-got" onclick="setState('up-got')">창: 엑셀 일괄 — 결과 파일 받음</button>
-  <button data-s="up-410" onclick="setState('up-410')">에러: 결과 파일 다시 받기</button>
   <button data-s="saved" onclick="setState('saved')">저장 완료</button>
 </div>
 
@@ -81,14 +79,14 @@
 
     <!-- [3] 필터바 -->
     <div class="filterbar"><span class="n abs">3</span>
-      <span data-state="default new-group err-field err-dup del-confirm err-in-use up up-err-header up-err-limit up-result up-got up-410 saved loading empty err-load err-has-deposit"><span class="wf-input">그룹 이름 검색</span></span>
+      <span data-state="default new-group err-field err-dup del-confirm err-in-use up up-err-header up-err-limit up-result saved loading empty err-load err-has-deposit"><span class="wf-input">그룹 이름 검색</span></span>
       <span data-state="empty-search"><span class="wf-input val">구월</span></span>
       <span class="wf-input wf-sel">지역: 전체</span>
     </div>
 
     <!-- [4] 그룹 표 -->
     <div class="wf-box solid" style="padding:8px"><span class="n abs">4</span>
-      <div data-state="default new-group err-field err-dup del-confirm err-in-use up up-err-header up-err-limit up-result up-got up-410 saved err-has-deposit">
+      <div data-state="default new-group err-field err-dup del-confirm err-in-use up up-err-header up-err-limit up-result saved err-has-deposit">
         <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span class="wf-btn" data-go="#up">담당자 엑셀 일괄 등록·조정</span> <span class="wf-btn btn-new" data-go="#new-group">새 그룹</span></span></div>
         <table class="wf">
           <tr><th>그룹 이름</th><th>지역</th><th class="num">담당자(사용)</th><th class="num">텔레그램 연결</th><th class="num">수령인</th><th class="num">주문</th><th class="num">예치금 잔액</th><th>만든 일시</th><th>동작</th></tr>
@@ -115,7 +113,7 @@
     </div>
   </div>
 
-  <div class="dim-bg" data-state="new-group err-field err-dup del-confirm up up-err-header up-err-limit up-result up-got up-410"></div>
+  <div class="dim-bg" data-state="new-group err-field err-dup del-confirm up up-err-header up-err-limit up-result"></div>
 
   <!-- [5] 새 그룹 창 -->
   <div class="modal" data-state="new-group err-field err-dup"><span class="n abs">5</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
@@ -138,27 +136,23 @@
   </div>
 
   <!-- [7] 담당자 엑셀 일괄 등록·조정 창 -->
-  <div class="modal wide" data-state="up up-err-header up-err-limit up-result up-got up-410"><span class="n abs">7</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+  <div class="modal wide" data-state="up up-err-header up-err-limit up-result"><span class="n abs">7</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
     <div class="row"><h2 class="grow" style="margin:0">담당자 엑셀 일괄 등록·조정</h2></div>
     <div class="line"></div>
     <div class="kv">① <span class="wf-btn sm">양식 받기</span> 열: 이름 · 휴대폰번호 · 그룹</div>
-    <div class="wf-text sm">새 휴대폰번호는 새 담당자로 등록되고 초기 비밀번호가 만들어집니다. 이미 있는 담당자 번호는 이름·그룹이 바뀝니다. 엑셀로 사용 중지는 하지 않습니다.</div>
+    <div class="wf-text sm">새 휴대폰번호는 새 담당자로 등록됩니다. 이미 있는 담당자 번호는 이름·그룹이 바뀝니다. 엑셀로 사용 중지는 하지 않습니다.</div>
     <div class="wf-box" style="text-align:center;padding:18px;margin-top:8px" data-state="up up-err-header up-err-limit">② 엑셀 파일을 끌어 놓거나 <span class="wf-btn sm" data-go="#up-result">파일 고르기</span><div class="wf-text sm">엑셀(.xlsx) 파일, 5MB·1,000행 이하</div></div>
     <div class="wf-text err" data-state="up-err-header">양식이 맞지 않습니다. [양식 받기]로 받은 파일을 사용해 주세요.</div>
     <div class="wf-text err" data-state="up-err-limit">엑셀(.xlsx) 파일, 5MB·1,000행 이하만 올릴 수 있습니다.</div>
     <!-- [8] 결과 -->
-    <div data-state="up-result up-got up-410" style="position:relative;margin-top:10px"><span class="n">8</span>
+    <div data-state="up-result" style="position:relative;margin-top:10px"><span class="n">8</span>
       <b>③ 결과: 12명 등록, 3명 변경, 2건 오류</b>
       <table class="wf">
         <tr><th class="num">오류 행</th><th>사유</th></tr>
         <tr><td class="num">5</td><td>휴대폰번호 형식이 맞지 않습니다</td></tr>
         <tr><td class="num">9</td><td>등록되지 않은 그룹입니다: 안성16구역</td></tr>
       </table>
-      <div class="banner"><span class="wf-text err">초기 비밀번호가 든 결과 파일은 한 번만 받을 수 있습니다. 받은 뒤 안전하게 전달하고 파일을 지워 주세요.</span>
-        <span data-state="up-result"><span class="wf-btn primary" data-go="#up-got">결과 파일 받기</span></span>
-        <span data-state="up-got up-410"><span class="wf-btn dis">받았음</span></span></div>
-      <div class="wf-text sm" data-state="up-got">내려받은 파일: 초기비밀번호_261124-1105.xlsx (열: 이름 · 휴대폰번호 · 그룹 · 초기 비밀번호 · 만료)</div>
-      <div class="wf-text err" data-state="up-410">이미 받은 파일입니다. 필요하면 해당 담당자에게 임시 비밀번호를 다시 발급해 주세요.</div>
+      <div class="note">결과는 화면에만 보인다. 결과 파일·초기 비밀번호는 없다 — 새 담당자는 첫 텔레그램 로그인 때 등록 번호로 연결된다 (POL-006, POL-073, D-119)</div>
     </div>
   </div>
 

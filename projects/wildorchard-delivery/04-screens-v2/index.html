@@ -51,13 +51,13 @@
 
 <header>
   <h1>와일드오차드 배송 관리 서비스 (wildorchard-delivery) — 화면 목록</h1>
-  <div class="sub">45화면(SCR-001 ~ SCR-048, SCR-002·003·019 결번) · 모두 P0(PRD 3장 D-15) · 담당자·공통은 모바일·데스크톱 둘 다 지원(767px 이하 모바일, 768px 이상 데스크톱 — 목업마다 [모바일]/[데스크톱] 전환, D-72), 관리자는 PC 1280px(직원 역할은 관리자 하나, D-89) · 화면정의서(.md) + 목업(.html) 쌍</div>
-  <div class="meta">목업에 디자인 시안 A안(따뜻한 농장형) 테마 적용 — <a href="../design/index.html">시안</a> · 기준 산출물: PRD v0.14 · 정책서 v0.11 · IA v0.11 (<a href="../03-ia.md">03-ia.md</a>) · 갱신: 2026-12-03 (4회차 기획회의 — 결제 전 주문 고치기·송장 전 담당자 취소·계란 구독·예치금 결제 선택·물류 역할 없앰 D-83 ~ D-90, 토스 선결제·그룹 계정 D-32 ~ D-44, 상품 상세·쇼핑 편의 D-45 ~ D-49, 관리 기능 D-50 ~ D-56, 3회차 기획회의 — 선교비·할인가·예치금·배송비·배송지 먼저 주문·출고 6단계 D-59 ~ D-71)</div>
+  <div class="sub">46화면(SCR-001 ~ SCR-049, SCR-002·003·019 결번) · 모두 P0(PRD 3장 D-15) · 담당자·공통은 모바일·데스크톱 둘 다 지원(767px 이하 모바일, 768px 이상 데스크톱 — 목업마다 [모바일]/[데스크톱] 전환, D-72), 관리자는 PC 1280px(직원 역할은 관리자 하나, D-89) · 화면정의서(.md) + 목업(.html) 쌍</div>
+  <div class="meta">목업에 디자인 시안 A안(따뜻한 농장형) 테마 적용 — <a href="../design/index.html">시안</a> · 기준 산출물: IA v0.14 (<a href="../03-ia.md">03-ia.md</a>) · 갱신: 2026-12-03 (담당자 텔레그램 로그인 D-119 ~ D-125 — SCR-001 재작성·SCR-004 로그인 도움말·SCR-049 첫 로그인 동의 추가, 4회차 기획회의 — 결제 전 주문 고치기·송장 전 담당자 취소·계란 구독·예치금 결제 선택·물류 역할 없앰 D-83 ~ D-90, 토스 선결제·그룹 계정 D-32 ~ D-44, 상품 상세·쇼핑 편의 D-45 ~ D-49, 관리 기능 D-50 ~ D-56, 3회차 기획회의 — 선교비·할인가·예치금·배송비·배송지 먼저 주문·출고 6단계 D-59 ~ D-71)</div>
 </header>
 
 <div class="bar">
   <input id="q" placeholder="화면명 · ID · REQ · POL 검색" oninput="applyFilter()">
-  <button class="on" data-f="all" onclick="setF('all')">전체 45</button>
+  <button class="on" data-f="all" onclick="setF('all')">전체 46</button>
   <button data-f="common" onclick="setF('common')">공통</button>
   <button data-f="coord" onclick="setF('coord')">담당자(반응형)</button>
   <button data-f="admin" onclick="setF('admin')">관리자(PC)</button>
@@ -67,7 +67,7 @@
 </div>
 
 <div class="wrap">
-  <div class="grp" id="g-common">공통 <span>로그인·직원 로그인·비밀번호·권한 없음·약관·정책 (반응형 틀, 직원 로그인은 PC 틀, 가입 없음 — D-35·D-50)</span></div>
+  <div class="grp" id="g-common">공통 <span>로그인(담당자 텔레그램 D-119)·로그인 도움말·첫 로그인 동의·직원 로그인·새 비밀번호(직원)·권한 없음·약관·정책 (반응형 틀, 직원 로그인은 PC 틀, 가입 없음 — D-35·D-50)</span></div>
   <div class="grid" id="grid-common"></div>
   <div class="grp" id="g-coord">담당자 <span>아래 탭: 주문하기 · 내 주문 · 주소록 · 내 정보 (D-30) · 주문서는 배송지를 먼저 고르고 배송지마다 상품 담기 (D-29, D-66) · 내 주문 「주문 | 구독」 전환으로 계란 구독·묶음 결제 (D-84)</span></div>
   <div class="grid" id="grid-coord"></div>
@@ -87,11 +87,12 @@
 <script>
 // 화면 목록 — 03-ia.md 2장과 같게 유지한다
 const SCREENS = [
-  { id:"SCR-001", nm:"로그인", f:"SCR-001-로그인", url:"/login", g:"common", fr:"m", who:"비로그인", req:"REQ-001, REQ-005, REQ-034, REQ-043, NFR-001, NFR-002", pol:"POL-001, POL-002, POL-004, POL-005, POL-008, POL-033, POL-034, POL-043, POL-052" },
-  { id:"SCR-004", nm:"비밀번호 분실 안내", f:"SCR-004-비밀번호분실안내", url:"/password-help", g:"common", fr:"m", who:"비로그인", req:"REQ-006, REQ-034, NFR-001, NFR-002", pol:"POL-001, POL-005, POL-034, POL-043" },
-  { id:"SCR-005", nm:"새 비밀번호 설정", f:"SCR-005-새비밀번호설정", url:"/password/new", g:"common", fr:"m", who:"초기·임시 비밀번호 세션", req:"REQ-005, REQ-006, REQ-043, NFR-001, NFR-002", pol:"POL-001, POL-003, POL-005, POL-008, POL-033, POL-036, POL-043, POL-052" },
-  { id:"SCR-006", nm:"권한 없음", f:"SCR-006-권한없음", url:"(403)", g:"common", fr:"m", who:"로그인 사용자", req:"REQ-007, REQ-034, REQ-043, NFR-001, NFR-002", pol:"POL-001, POL-033, POL-039, POL-043, POL-052" },
-  { id:"SCR-035", nm:"직원 로그인", f:"SCR-035-직원로그인", url:"/admin/login", g:"common", fr:"p", who:"비로그인(관리자 계정)", req:"REQ-043, REQ-005, REQ-034", pol:"POL-052, POL-001, POL-002, POL-004, POL-005, POL-008, POL-033, POL-035, POL-043" },
+  { id:"SCR-001", nm:"로그인", f:"SCR-001-로그인", url:"/login", g:"common", fr:"m", who:"비로그인", req:"REQ-001, REQ-005, REQ-034, REQ-043, NFR-001, NFR-002", pol:"POL-001, POL-002, POL-004, POL-008, POL-033, POL-034, POL-036, POL-043, POL-052, POL-073" },
+  { id:"SCR-004", nm:"로그인 도움말", f:"SCR-004-비밀번호분실안내", url:"/login-help", g:"common", fr:"m", who:"비로그인", req:"REQ-001, REQ-006, REQ-034, NFR-001, NFR-002", pol:"POL-001, POL-034, POL-043, POL-073" },
+  { id:"SCR-005", nm:"새 비밀번호 설정(직원)", f:"SCR-005-새비밀번호설정", url:"/password/new", g:"common", fr:"m", who:"직원의 초기·임시 비밀번호 세션", req:"REQ-005, REQ-006, REQ-043, NFR-001, NFR-002", pol:"POL-001, POL-003, POL-005, POL-008, POL-033, POL-036, POL-043, POL-052" },
+  { id:"SCR-049", nm:"첫 로그인 동의", f:"SCR-049-첫로그인동의", url:"/consent", g:"common", fr:"m", who:"동의 전 담당자 세션", req:"REQ-005, NFR-001, NFR-002", pol:"POL-001, POL-036, POL-043, POL-057, POL-073" },
+  { id:"SCR-006", nm:"권한 없음", f:"SCR-006-권한없음", url:"(403)", g:"common", fr:"m", who:"로그인 사용자", req:"REQ-007, REQ-034, REQ-043, NFR-001, NFR-002", pol:"POL-001, POL-033, POL-039, POL-043, POL-052, POL-073" },
+  { id:"SCR-035", nm:"직원 로그인", f:"SCR-035-직원로그인", url:"/admin/login", g:"common", fr:"p", who:"비로그인(관리자 계정)", req:"REQ-043, REQ-005, REQ-034", pol:"POL-052, POL-001, POL-002, POL-004, POL-005, POL-008, POL-033, POL-035, POL-043, POL-073" },
   { id:"SCR-030", nm:"약관·정책", f:"SCR-030-약관정책", url:"/policies?tab=terms|privacy|refund", g:"common", fr:"m", who:"누구나(비로그인 포함)", req:"REQ-001, REQ-034, NFR-001, NFR-002", pol:"POL-001, POL-034, POL-036, POL-043" },
   { id:"SCR-007", nm:"상품 보기(보기 전용)", f:"SCR-007-상품목록", url:"/products", g:"coord", fr:"m", who:"담당자", req:"REQ-011, REQ-012, REQ-014, REQ-015, REQ-034, REQ-035, REQ-037, REQ-039, REQ-051, NFR-001, NFR-002", pol:"POL-001, POL-012, POL-013, POL-014, POL-017, POL-033, POL-039, POL-043, POL-044, POL-046, POL-048, POL-051, POL-061, POL-062" },
   { id:"SCR-008", nm:"주문서(주문하기 · 첫 화면)", f:"SCR-008-주문서", url:"/orders/new", g:"coord", fr:"m", who:"담당자", req:"REQ-008, REQ-015, REQ-018, REQ-034, REQ-038, REQ-042, REQ-050, REQ-053, REQ-054, REQ-055, REQ-058, REQ-062, REQ-037, NFR-001, NFR-002", pol:"POL-001, POL-046, POL-069, POL-009, POL-011, POL-013, POL-014, POL-017, POL-018, POL-028, POL-033, POL-036, POL-037, POL-039, POL-043, POL-047, POL-051, POL-059, POL-060, POL-061, POL-062, POL-063, POL-065" },
@@ -104,7 +105,7 @@ const SCREENS = [
   { id:"SCR-015", nm:"수령인 엑셀 등록", f:"SCR-015-수령인엑셀등록", url:"/recipients/upload", g:"coord", fr:"m", who:"담당자", req:"REQ-010, NFR-001, NFR-002", pol:"POL-002, POL-009, POL-010, POL-033, POL-036, POL-039, POL-043" },
   { id:"SCR-047", nm:"구독", f:"SCR-047-구독", url:"/subscriptions", g:"coord", fr:"m", who:"담당자(자기 그룹 구독)", req:"REQ-063, REQ-064, REQ-012, REQ-019, NFR-001, NFR-002", pol:"POL-011, POL-013, POL-014, POL-019, POL-033, POL-039, POL-043, POL-060, POL-062, POL-065, POL-070, POL-071, POL-072" },
   { id:"SCR-048", nm:"구독 묶음 결제", f:"SCR-048-구독묶음결제", url:"/subscriptions/pay, /subscriptions/pay/result", g:"coord", fr:"m", who:"담당자(자기 그룹 구독 주문)", req:"REQ-064, REQ-053, REQ-040, REQ-031, REQ-032, REQ-033, NFR-001, NFR-002", pol:"POL-019, POL-027, POL-029, POL-033, POL-039, POL-040, POL-041, POL-042, POL-043, POL-049, POL-062, POL-065, POL-071, POL-072" },
-  { id:"SCR-016", nm:"내 정보", f:"SCR-016-내정보", url:"/me", g:"coord", fr:"m", who:"로그인 사용자 전체", req:"REQ-005, REQ-006, REQ-030, REQ-033, REQ-037, REQ-047, REQ-052, REQ-053, NFR-001, NFR-002", pol:"POL-001, POL-002, POL-003, POL-005, POL-006, POL-033, POL-034, POL-037, POL-039, POL-040, POL-043, POL-046, POL-052, POL-056, POL-064, POL-065" },
+  { id:"SCR-016", nm:"내 정보", f:"SCR-016-내정보", url:"/me", g:"coord", fr:"m", who:"로그인 사용자 전체", req:"REQ-005, REQ-006, REQ-030, REQ-033, REQ-037, REQ-047, REQ-052, REQ-053, NFR-001, NFR-002", pol:"POL-001, POL-002, POL-003, POL-005, POL-006, POL-033, POL-034, POL-037, POL-039, POL-040, POL-043, POL-046, POL-052, POL-056, POL-064, POL-065, POL-073" },
   { id:"SCR-031", nm:"상품 상세", f:"SCR-031-상품상세", url:"/sales/:id", g:"coord", fr:"m", who:"담당자", req:"REQ-014, REQ-034, REQ-035, REQ-036, REQ-042, REQ-051, NFR-001, NFR-002", pol:"POL-001, POL-012, POL-013, POL-014, POL-017, POL-033, POL-043, POL-044, POL-045, POL-051, POL-061, POL-062" },
   { id:"SCR-040", nm:"상품 고르기(배송지별)", f:"SCR-040-상품고르기", url:"/orders/new#products?row=:rowKey", g:"coord", fr:"m", who:"담당자", req:"REQ-018, REQ-039, REQ-051, REQ-055, REQ-058, NFR-001, NFR-002", pol:"POL-001, POL-012, POL-013, POL-014, POL-017, POL-033, POL-039, POL-043, POL-048, POL-051, POL-060, POL-061, POL-062" },
   { id:"SCR-032", nm:"공지사항", f:"SCR-032-공지사항", url:"/notices, /notices/:id", g:"coord", fr:"m", who:"담당자", req:"REQ-034, REQ-037, NFR-001, NFR-002", pol:"POL-001, POL-033, POL-043, POL-046" },
@@ -119,15 +120,15 @@ const SCREENS = [
   { id:"SCR-021", nm:"상품 상세·등록", f:"SCR-021-상품상세", url:"/admin/products/:id", g:"admin", fr:"p", who:"관리자", req:"REQ-011, REQ-012, REQ-035, REQ-036, REQ-039, REQ-054", pol:"POL-012, POL-013, POL-014, POL-033, POL-034, POL-043, POL-044, POL-045, POL-048, POL-059, POL-063" },
   { id:"SCR-029", nm:"판매 상세·등록", f:"SCR-029-판매상세", url:"/admin/sales/:id", g:"admin", fr:"p", who:"관리자", req:"REQ-012, REQ-013, REQ-014, REQ-016, REQ-017, REQ-051, REQ-060, REQ-061, REQ-063", pol:"POL-013, POL-014, POL-015, POL-016, POL-032, POL-033, POL-035, POL-043, POL-045, POL-048, POL-061, POL-063, POL-068, POL-069, POL-070, POL-072" },
   { id:"SCR-022", nm:"출고 부족 처리", f:"SCR-022-출고부족처리", url:"/admin/sales/:id/shortage", g:"admin", fr:"p", who:"관리자", req:"REQ-017, REQ-050, REQ-053, REQ-055, REQ-060, REQ-065", pol:"POL-014, POL-015, POL-016, POL-018, POL-019, POL-021, POL-033, POL-035, POL-040, POL-042, POL-043, POL-060, POL-062, POL-063, POL-065, POL-068, POL-070, POL-072" },
-  { id:"SCR-023", nm:"그룹 관리", f:"SCR-023-그룹관리", url:"/admin/groups", g:"admin", fr:"p", who:"관리자", req:"REQ-002, REQ-052", pol:"POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-039, POL-043, POL-064" },
-  { id:"SCR-028", nm:"그룹 상세", f:"SCR-028-그룹상세", url:"/admin/groups/:id", g:"admin", fr:"p", who:"관리자", req:"REQ-002, REQ-006, REQ-030, REQ-033, REQ-052", pol:"POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-039, POL-040, POL-043, POL-064, POL-065" },
+  { id:"SCR-023", nm:"그룹 관리", f:"SCR-023-그룹관리", url:"/admin/groups", g:"admin", fr:"p", who:"관리자", req:"REQ-002, REQ-052", pol:"POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-039, POL-043, POL-064, POL-073" },
+  { id:"SCR-028", nm:"그룹 상세", f:"SCR-028-그룹상세", url:"/admin/groups/:id", g:"admin", fr:"p", who:"관리자", req:"REQ-002, REQ-006, REQ-030, REQ-033, REQ-052", pol:"POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-039, POL-040, POL-043, POL-064, POL-065, POL-073" },
   { id:"SCR-033", nm:"공지 관리", f:"SCR-033-공지관리", url:"/admin/notices", g:"admin", fr:"p", who:"관리자", req:"REQ-037", pol:"POL-001, POL-033, POL-035, POL-043, POL-046" },
-  { id:"SCR-039", nm:"담당자 사용 현황", f:"SCR-039-담당자사용현황", url:"/admin/users/activity", g:"admin", fr:"p", pr:"P0", who:"관리자", req:"REQ-048", pol:"POL-001, POL-005, POL-033, POL-037, POL-043, POL-057" },
-  { id:"SCR-024", nm:"사용자 관리", f:"SCR-024-사용자관리", url:"/admin/users", g:"admin", fr:"p", who:"관리자", req:"REQ-006, REQ-007, REQ-048", pol:"POL-001, POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-043, POL-057" },
+  { id:"SCR-039", nm:"담당자 사용 현황", f:"SCR-039-담당자사용현황", url:"/admin/users/activity", g:"admin", fr:"p", pr:"P0", who:"관리자", req:"REQ-048", pol:"POL-001, POL-005, POL-033, POL-037, POL-043, POL-057, POL-073" },
+  { id:"SCR-024", nm:"사용자 관리", f:"SCR-024-사용자관리", url:"/admin/users", g:"admin", fr:"p", who:"관리자", req:"REQ-006, REQ-007, REQ-048", pol:"POL-001, POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-043, POL-057, POL-073" },
   { id:"SCR-025", nm:"운영 설정", f:"SCR-025-운영설정", url:"/admin/settings", g:"admin", fr:"p", who:"관리자", req:"REQ-013, REQ-023, REQ-029, REQ-034", pol:"POL-026, POL-028, POL-032, POL-033, POL-034, POL-035, POL-043, POL-045, POL-048, POL-059" },
   { id:"SCR-046", nm:"상품 카테고리 설정", f:"SCR-046-카테고리설정", url:"/admin/settings/categories", g:"admin", fr:"p", who:"관리자", req:"REQ-039, REQ-059, REQ-062", pol:"POL-013, POL-033, POL-035, POL-043, POL-048, POL-059, POL-063, POL-069" },
   { id:"SCR-037", nm:"운영 통계", f:"SCR-037-운영통계", url:"/admin/stats?tab=sales|products|groups|kpi", g:"admin", fr:"p", pr:"P0", who:"관리자", req:"REQ-045", pol:"POL-001, POL-016, POL-030, POL-033, POL-043, POL-054, POL-057" },
-  { id:"SCR-038", nm:"처리 기록", f:"SCR-038-처리기록", url:"/admin/audit", g:"admin", fr:"p", pr:"P0", who:"관리자", req:"REQ-046", pol:"POL-001, POL-033, POL-035, POL-043, POL-055" },
+  { id:"SCR-038", nm:"처리 기록", f:"SCR-038-처리기록", url:"/admin/audit", g:"admin", fr:"p", pr:"P0", who:"관리자", req:"REQ-046", pol:"POL-001, POL-033, POL-035, POL-043, POL-055, POL-073" },
   { id:"SCR-026", nm:"출고 목록", f:"SCR-026-출고목록", url:"/logistics", g:"logi", fr:"p", who:"관리자", req:"REQ-026, REQ-027, REQ-028, REQ-054, REQ-056, REQ-065", pol:"POL-013, POL-018, POL-022, POL-023, POL-025, POL-029, POL-033, POL-037, POL-039, POL-043, POL-063, POL-066, POL-070, POL-072" },
   { id:"SCR-027", nm:"송장 업로드", f:"SCR-027-송장업로드", url:"/logistics/upload", g:"logi", fr:"p", who:"관리자", req:"REQ-028, REQ-056, REQ-065", pol:"POL-019, POL-024, POL-033, POL-043, POL-066, POL-072" },
   { id:"SCR-041", nm:"포장 묶음", f:"SCR-041-포장묶음", url:"/logistics/packings/:id", g:"logi", fr:"p", who:"관리자", req:"REQ-026, REQ-027, REQ-056, REQ-057, REQ-065", pol:"POL-022, POL-023, POL-033, POL-035, POL-037, POL-043, POL-063, POL-066, POL-067, POL-072" },
