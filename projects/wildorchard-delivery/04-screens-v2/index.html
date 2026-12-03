@@ -138,7 +138,7 @@ let F = "all", PV = false;
 function card(s) {
   const tags = (s.req + ", " + s.pol).split(", ").map(t => `<span class="tag">${t}</span>`).join("");
   return `<div class="card" data-g="${s.g}" data-k="${(s.id + " " + s.nm + " " + s.req + " " + s.pol).toLowerCase()}">
-    <div class="ch"><div class="id">${s.id}<span class="chip p0">${s.pr || "P0"}</span><span class="chip draft">초안</span><span class="chip r">${s.fr === "m" ? "모바일·데스크톱" : "PC"}</span></div>
+    <div class="ch"><div class="id">${s.id}<span class="chip p0">${s.pr || "P0"}</span><span class="chip draft">검토중</span><span class="chip r">${s.fr === "m" ? "모바일·데스크톱" : "PC"}</span></div>
       <div class="nm">${s.nm}</div><div class="url">${s.url}</div></div>
     <div class="pv ${s.fr} ${PV ? "" : "hidden"}">${PV ? `<iframe loading="lazy" src="${s.f}.html"></iframe>` : ""}</div>
     <div class="cb"><b>접근</b> ${s.who}<br>${tags}</div>
