@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-010 주문 완료·결제 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .banks { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin:8px 0; }
+  .banks div { display:flex; align-items:center; gap:6px; min-height:44px; font-size:15px; }
+  /* [15] 금액 구성 (POL-062) */
+  .amt .r { display:flex; justify-content:space-between; gap:8px; font-size:15px; padding:2px 0; color:#222; }
+  .amt .r.sub2 { font-size:14px; color:#777; padding-top:0; }
+  .amt .r.tot { font-weight:bold; border-top:1px solid #ddd; margin-top:4px; padding-top:6px; }
+  .amt .r.pay { font-weight:bold; font-size:20px; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-010 주문 완료·결제</strong> · v0.5 · 상태: 초안 · 정의서: <a href="SCR-010-주문완료.md">SCR-010-주문완료.md</a>
+  <div class="tags">REQ-018, REQ-022, REQ-024, REQ-031, REQ-032, REQ-034, REQ-050, REQ-053, NFR-001, NFR-002 · POL-001, POL-017, POL-018, POL-027, POL-028, POL-029, POL-033, POL-039, POL-040, POL-041, POL-042, POL-043, POL-062, POL-065 · /orders/:id/pay, /orders/:id/pay/result · 반응형 담당자 틀(360px 기준) · 하위 화면(탭 없음)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본: 결제 전</button>
+  <button data-s="dep" onclick="setState('dep')">기본: 결제 전(예치금 일부 사용)</button>
+  <button data-s="banksheet" onclick="setState('banksheet')">기본: 은행 고르기</button>
+  <button data-s="va" onclick="setState('va')">기본: 가상계좌 입금 대기</button>
+  <button data-s="dep-va" onclick="setState('dep-va')">기본: 가상계좌 입금 대기(예치금 일부 사용)</button>
+  <button data-s="copied" onclick="setState('copied')">기본: 복사됨</button>
+  <button data-s="paid" onclick="setState('paid')">기본: 결제 완료</button>
+  <button data-s="dep-paid" onclick="setState('dep-paid')">기본: 계란 예치금으로 결제 끝남</button>
+  <button data-s="loading" onclick="setState('loading')">로딩: 조회</button>
+  <button data-s="card-starting" onclick="setState('card-starting')">로딩: 카드 결제 시작</button>
+  <button data-s="va-issuing" onclick="setState('va-issuing')">로딩: 가상계좌 발급 중</button>
+  <button data-s="card-confirming" onclick="setState('card-confirming')">로딩: 카드 승인 중</button>
+  <button data-s="card-checking" onclick="setState('card-checking')">로딩: 카드 결과 확인 중</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(해당 없음)</button>
+  <button data-s="err-cardclosed" onclick="setState('err-cardclosed')">에러: 카드 결제창 닫음</button>
+  <button data-s="err-cardfail" onclick="setState('err-cardfail')">에러: 카드 승인 실패</button>
+  <button data-s="err-amount" onclick="setState('err-amount')">에러: 결제 금액 불일치</button>
+  <button data-s="err-changed" onclick="setState('err-changed')">에러: 그사이 주문 바뀜</button>
+  <button data-s="err-vafail" onclick="setState('err-vafail')">에러: 가상계좌 발급 실패</button>
+  <button data-s="err-valate" onclick="setState('err-valate')">에러: 기한 10분 전</button>
+  <button data-s="err-vaexists" onclick="setState('err-vaexists')">에러: 이미 가상계좌 있음</button>
+  <button data-s="err-deadline" onclick="setState('err-deadline')">에러: 결제 기한 지남</button>
+  <button data-s="err-notpayable" onclick="setState('err-notpayable')">에러: 결제할 수 없는 주문</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="err-copy" onclick="setState('err-copy')">에러: 복사 실패</button>
+  <button data-s="err-forbidden" onclick="setState('err-forbidden')">에러: 권한 없음</button>
+  <button data-s="err-session" onclick="setState('err-session')">에러: 세션 만료</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 상단 바 -->
+  <div class="mbar"><span class="n abs">1</span><span class="back" data-go="SCR-007-상품목록.html">←</span><h1>결제</h1></div>
+
+  <div class="mbody">
+    <!-- [2] 주문 머리: 결제 전 -->
+    <div class="wf-box none" style="margin-bottom:14px" data-state="default dep banksheet card-starting va-issuing card-confirming card-checking empty err-cardclosed err-cardfail err-amount err-changed err-vafail err-valate err-deadline err-session">
+      <span class="n">2</span><span class="wf-text big">주문이 접수되었습니다.</span>
+      <div class="row" style="margin:6px 0 0 25px;flex-wrap:wrap"><span class="wf-text">주문번호 <b>261124-0012</b></span><span class="st wait">결제대기</span><span class="st">결제 전</span></div>
+      <div class="wf-text sm" style="margin-left:25px">접수 11월 24일(화) 오후 2:30 · 주문자 김철수</div>
+    </div>
+    <!-- [2] 주문 머리: 가상계좌 입금 대기 -->
+    <div class="wf-box none" style="margin-bottom:14px" data-state="va dep-va copied err-vaexists err-copy">
+      <span class="n">2</span>
+      <div class="row" style="flex-wrap:wrap"><span class="wf-text">주문번호 <b>261124-0012</b></span><span class="st wait">결제대기</span><span class="st">가상계좌 입금 대기</span></div>
+      <div class="wf-text sm" style="margin-left:25px">접수 11월 24일(화) 오후 2:30 · 주문자 김철수</div>
+    </div>
+    <!-- [2] 주문 머리: 결제완료 -->
+    <div class="wf-box none" style="margin-bottom:14px" data-state="paid">
+      <span class="n">2</span>
+      <div class="row" style="flex-wrap:wrap"><span class="wf-text">주문번호 <b>261124-0012</b></span><span class="st ok">결제완료</span></div>
+      <div class="wf-text sm" style="margin-left:25px">접수 11월 24일(화) 오후 2:30 · 주문자 김철수</div>
+    </div>
+    <!-- [2] 주문 머리: 예치금으로 결제완료(제출 직후) -->
+    <div class="wf-box none" style="margin-bottom:14px" data-state="dep-paid">
+      <span class="n">2</span><span class="wf-text big">주문이 접수되었습니다.</span>
+      <div class="row" style="margin:6px 0 0 25px;flex-wrap:wrap"><span class="wf-text">주문번호 <b>261124-0013</b></span><span class="st ok">결제완료</span></div>
+      <div class="wf-text sm" style="margin-left:25px">접수 11월 24일(화) 오후 2:30 · 주문자 김철수</div>
+      <div class="note" style="margin-left:25px">「주문이 접수되었습니다.」는 제출 직후에만. 다시 열면 이 줄 없음</div>
+    </div>
+    <!-- [2] 주문 머리: 취소 -->
+    <div class="wf-box none" style="margin-bottom:14px" data-state="err-notpayable">
+      <span class="n">2</span>
+      <div class="row" style="flex-wrap:wrap"><span class="wf-text">주문번호 <b>261124-0012</b></span><span class="st cancel">취소</span></div>
+      <div class="wf-text sm" style="margin-left:25px">접수 11월 24일(화) 오후 2:30 · 주문자 김철수</div>
+    </div>
+
+    <!-- [12] 카드 결과 상자 -->
+    <div class="wf-box solid center" style="padding:18px 12px;margin-bottom:12px" data-state="card-confirming">
+      <span class="n abs">12</span>
+      <div class="ic"></div>
+      <div class="wf-text"><b>결제를 마무리하고 있습니다. 이 화면을 닫지 마세요.</b></div>
+    </div>
+    <div class="wf-box solid center" style="padding:18px 12px;margin-bottom:12px" data-state="card-checking">
+      <span class="n abs">12</span>
+      <div class="ic"></div>
+      <div class="wf-text"><b>결제 결과를 확인하고 있습니다. 잠시만 기다려 주세요.</b></div>
+    </div>
+    <div class="wf-box" style="margin-bottom:12px" data-state="err-cardclosed">
+      <span class="n abs">12</span>
+      <div class="banner info" style="margin:0">카드 결제를 마치지 않았습니다. <b>11월 25일(수) 오후 2:30</b>까지 다시 결제할 수 있습니다.</div>
+    </div>
+    <div class="wf-box" style="margin-bottom:12px" data-state="err-cardfail">
+      <span class="n abs">12</span>
+      <div class="wf-text err">카드 결제가 완료되지 않았습니다: 카드사에서 승인을 거절했습니다. 다시 시도하거나 가상계좌로 결제해 주세요.</div>
+      <div class="note" style="margin:6px 0 0">「{토스 오류 메시지}」 자리에 토스가 돌려준 메시지를 그대로 넣는다(예시 문장)</div>
+    </div>
+    <div class="wf-box" style="margin-bottom:12px" data-state="err-amount">
+      <span class="n abs">12</span>
+      <div class="wf-text err">결제 금액이 결제할 금액과 달라 결제하지 않았습니다. 다시 시도해 주세요.</div>
+      <div class="note" style="margin:6px 0 0">돌아온 amount ≠ 결제 금액(결제할 금액) 또는 orderId ≠ 마지막 토스 주문 ID → HTTP 400 AMOUNT_MISMATCH, 처리 기록에 남김 (POL-041, TC-286)</div>
+    </div>
+    <div class="wf-box" style="margin-bottom:12px" data-state="err-changed">
+      <span class="n abs">12</span>
+      <div class="wf-text err">그사이 주문이 바뀌어 결제하지 않았습니다. 주문 상세를 확인해 주세요.</div>
+      <div style="margin-top:10px"><span class="wf-btn primary block" data-go="SCR-012-주문상세.html">주문 상세 보기</span></div>
+    </div>
+
+    <!-- [16] 계란 예치금으로 결제 끝남 (결제수단 예치금, POL-065) -->
+    <div class="wf-box solid" style="padding:16px 12px" data-state="dep-paid">
+      <span class="n abs">16</span>
+      <div class="wf-text big">계란 예치금으로 결제가 끝났습니다.</div>
+      <div class="wf-text" style="font-size:17px;margin-top:4px">남은 예치금 <b>43,570원</b></div>
+      <!-- [15] 금액 구성: 계란만 -->
+      <div class="amt" style="position:relative;margin-top:12px;padding-top:8px;border-top:1px dashed #ccc"><span class="n abs">15</span>
+        <div class="r"><span>상품 금액</span><span>59,400원</span></div>
+        <div class="r"><span>선교비</span><span>−2,970원</span></div>
+        <div class="r sub2"><span>계란 5%</span><span></span></div>
+        <div class="r"><span>배송비</span><span>0원</span></div>
+        <div class="r tot"><span>입금할 금액</span><span>56,430원</span></div>
+        <div class="r"><span>계란 예치금 사용</span><span>−56,430원</span></div>
+        <div class="r pay"><span>결제할 금액</span><span>0원</span></div>
+      </div>
+      <div style="margin-top:12px"><span class="wf-btn primary block" data-go="SCR-012-주문상세.html#dep-paid">주문 상세 보기</span></div>
+      <div class="note" style="margin-top:8px">결제할 금액 0원 → 제출 즉시 결제완료(결제수단 예치금, 결제 완료 시각 = 제출 시각). 결제창·가상계좌·결제 기한·자동 취소 없음. 남은 예치금 = 이 주문 「주문 사용」 내역 행의 잔액(그 시점 잔액, POL-065). 예: 잔액 100,000원 − 56,430원 = 43,570원 (TC-301)</div>
+    </div>
+
+    <!-- [15] 금액 구성: 예치금 안 씀 (결제 전·가상계좌·결제 완료) -->
+    <div class="wf-box solid amt" style="padding:12px;margin-bottom:0;border-bottom:none" data-state="default banksheet card-starting va-issuing empty err-cardclosed err-cardfail err-amount err-vafail err-valate err-deadline err-session va copied err-vaexists err-copy paid">
+      <span class="n abs">15</span>
+      <div class="r"><span>상품 금액</span><span>129,400원</span></div>
+      <div class="r"><span>선교비</span><span>−3,270원</span></div>
+      <div class="r sub2"><span>흑돼지 3% · 계란 5%</span><span></span></div>
+      <div class="r"><span>배송비</span><span>9,000원</span></div>
+      <div class="r tot" data-state="paid"><span>입금할 금액</span><span>135,130원</span></div>
+      <div class="note" style="margin-top:4px" data-state="default">예치금 사용액 0원 → 입금할 금액이 곧 결제 금액. 결제 안내에서는 마지막 줄 「입금할 금액」을 빼고 아래 [3] 「결제하실 금액」이 대신한다 (POL-027·POL-062). 결제 완료 상태에서는 모든 줄. 선교비 0원이면 「선교비 0원」, 보조 문구 없음</div>
+    </div>
+    <!-- [15] 금액 구성: 예치금 일부 사용 -->
+    <div class="wf-box solid amt" style="padding:12px;margin-bottom:0;border-bottom:none" data-state="dep dep-va">
+      <span class="n abs">15</span>
+      <div class="r"><span>상품 금액</span><span>129,400원</span></div>
+      <div class="r"><span>선교비</span><span>−3,270원</span></div>
+      <div class="r sub2"><span>흑돼지 3% · 계란 5%</span><span></span></div>
+      <div class="r"><span>배송비</span><span>9,000원</span></div>
+      <div class="r tot"><span>입금할 금액</span><span>135,130원</span></div>
+      <div class="r"><span>계란 예치금 사용</span><span>−30,000원</span></div>
+      <div class="note" style="margin-top:4px">「결제할 금액 105,130원」 줄은 생략 — 아래 [3]이 대신 (POL-027)</div>
+      <div class="note" style="margin-top:4px" data-state="dep">그룹 잔액 30,000원 &lt; 계란 입금할 금액 56,430원 → 30,000원 사용, 나머지는 토스 결제 (POL-065, TC-302)</div>
+    </div>
+
+    <!-- [3]~[6] 결제 전 상자 -->
+    <div class="wf-box solid" style="padding:14px 12px" data-state="default dep banksheet card-starting va-issuing empty err-cardclosed err-cardfail err-amount err-vafail err-valate err-deadline err-session">
+      <div class="wf-text err" style="margin-bottom:8px" data-state="err-valate">결제 기한까지 10분이 남지 않아 가상계좌를 받을 수 없습니다. 카드로 결제해 주세요.</div>
+      <div class="wf-text err" style="margin-bottom:8px" data-state="err-deadline">결제 기한이 지난 주문입니다.</div>
+      <!-- [3] 금액 -->
+      <div class="row" style="margin-bottom:10px" data-state="default banksheet card-starting va-issuing empty err-cardclosed err-cardfail err-amount err-vafail err-valate err-deadline err-session"><span class="n">3</span><span class="wf-text">결제하실 금액 <span class="wf-text big">135,130원</span></span></div>
+      <div class="row" style="margin-bottom:10px" data-state="dep"><span class="n">3</span><span class="wf-text">결제하실 금액 <span class="wf-text big">105,130원</span></span></div>
+      <!-- [4] 기한 -->
+      <div class="row top" style="margin-bottom:10px"><span class="n">4</span><span class="wf-text"><b>11월 25일(수) 오후 2:30</b>까지 결제해 주세요. 지나면 주문이 자동으로 취소됩니다.</span></div>
+      <!-- [5] 결제자 안내 -->
+      <div class="row top" style="margin-bottom:12px" data-state="default dep banksheet card-starting va-issuing empty err-cardclosed err-cardfail err-amount err-vafail err-valate err-session"><span class="n">5</span><span class="wf-text" style="font-size:15px">카드나 가상계좌로 결제할 수 있습니다. 담당자 본인이 아니어도(교회·구역 카드, 회계 담당 입금) 결제할 수 있습니다.</span></div>
+      <!-- [6] 결제수단 버튼 -->
+      <div data-state="default dep banksheet empty err-cardclosed err-cardfail err-amount err-vafail err-session">
+        <span class="n">6</span>
+        <span class="wf-btn primary block" style="margin-top:6px;min-height:52px" data-go="#card-starting">카드로 결제</span>
+        <span class="wf-btn block" style="margin-top:8px;min-height:52px" data-go="#banksheet">가상계좌로 결제</span>
+        <div class="wf-text sm" style="margin-top:6px">[카드로 결제] → 토스 결제창(외부, 금액 = 결제할 금액) → 성공 시 <a href="#card-confirming" onclick="setState('card-confirming');return false">승인 중</a> → <a href="#paid" onclick="setState('paid');return false">결제 완료</a> · 닫으면 <a href="#err-cardclosed" onclick="setState('err-cardclosed');return false">실패 URL</a></div>
+      </div>
+      <div data-state="card-starting va-issuing">
+        <span class="n">6</span>
+        <span class="wf-btn dis block" style="margin-top:6px;min-height:52px"><span data-state="card-starting">결제창을 여는 중…</span><span data-state="va-issuing">카드로 결제</span></span>
+        <span class="wf-btn dis block" style="margin-top:8px;min-height:52px">가상계좌로 결제</span>
+      </div>
+      <div data-state="err-valate">
+        <span class="n">6</span>
+        <span class="wf-btn primary block" style="margin-top:6px;min-height:52px" data-go="#card-starting">카드로 결제</span>
+        <span class="wf-btn dis block" style="margin-top:8px;min-height:52px">가상계좌로 결제</span>
+      </div>
+      <div class="note" style="margin-top:8px" data-state="err-deadline">[5]·[6] 숨김 — 결제 기한이 지난 주문은 결제 버튼을 보이지 않는다(POL-027). 자동 취소는 기한 후 5분 안(POL-028)</div>
+    </div>
+
+    <!-- [3]·[8]·[4] 가상계좌 입금 대기 상자 -->
+    <div class="wf-box solid" style="padding:14px 12px" data-state="va dep-va copied err-vaexists err-copy">
+      <div class="wf-text err" style="margin-bottom:8px" data-state="err-vaexists">이미 가상계좌를 받은 주문입니다.</div>
+      <div class="row" style="margin-bottom:10px" data-state="va copied err-vaexists err-copy"><span class="n">3</span><span class="wf-text">입금하실 금액 <span class="wf-text big">135,130원</span></span></div>
+      <div style="margin-bottom:10px" data-state="dep-va">
+        <div class="row"><span class="n">3</span><span class="wf-text">입금하실 금액 <span class="wf-text big">105,130원</span></span></div>
+        <div class="wf-text" style="font-size:15px;margin-left:25px">계란 예치금 30,000원을 빼고 남은 금액입니다.</div>
+      </div>
+      <div style="margin-bottom:10px">
+        <div class="row"><span class="n">8</span><span class="wf-text grow" style="font-size:18px"><b>농협은행 790-1234-5678-90</b></span></div>
+        <div style="text-align:right;margin-top:4px"><span class="wf-btn sm" data-go="#copied">계좌번호 복사</span></div>
+      </div>
+      <div class="row top" style="margin-bottom:10px"><span class="n">4</span><span class="wf-text"><b>11월 25일(수) 오후 2:30</b>까지 입금해 주세요. 지나면 이 계좌로 입금할 수 없고 주문이 자동 취소됩니다.</span></div>
+      <div class="row top"><span class="n">8</span><span class="wf-text" style="font-size:15px">금액이 정확히 같아야 입금됩니다. 입금하는 사람 이름은 상관없습니다.</span></div>
+      <div class="note" style="margin-top:8px">[5]·[6] 없음 — 가상계좌를 받은 주문은 카드로 바꿀 수 없다(POL-042). 가상계좌 금액 = 결제할 금액. 입금되면 웹훅 → 결제 조회 확인 → <a href="#paid" onclick="setState('paid');return false">결제 완료</a></div>
+    </div>
+
+    <!-- [13] 결제 완료 상자 -->
+    <div class="wf-box solid center" style="padding:18px 12px" data-state="paid">
+      <span class="n abs">13</span>
+      <div class="wf-text big">결제가 완료되었습니다.</div>
+      <div class="wf-text" style="margin-top:6px">결제 완료 11월 24일(화) 오후 2:41 · 카드 135,130원</div>
+      <div style="margin-top:12px"><span class="wf-btn primary block" data-go="SCR-012-주문상세.html#paid">주문 상세 보기</span></div>
+      <div class="note" style="margin-top:8px">카드 승인 직후에는 3초 뒤 SCR-012로 자동 이동(「제안」)</div>
+    </div>
+
+    <!-- 결제할 수 없는 주문 -->
+    <div class="wf-box solid center" style="padding:18px 12px" data-state="err-notpayable">
+      <div class="wf-text">이미 결제되었거나 취소된 주문입니다.</div>
+      <div style="margin-top:12px"><span class="wf-btn primary block" data-go="SCR-012-주문상세.html#cancel-self">주문 상세 보기</span></div>
+    </div>
+
+    <!-- [9] 주문 내용 요약 -->
+    <div class="wf-box none" style="margin-top:14px" data-state="default dep banksheet va dep-va copied paid card-starting va-issuing card-confirming card-checking empty err-cardclosed err-cardfail err-amount err-changed err-vafail err-valate err-vaexists err-deadline err-notpayable err-copy err-session">
+      <span class="n">9</span><span class="wf-text"><b>주문 내용</b></span>
+      <div class="wf-text" style="margin-left:25px">당근 3박스 · 유정란 6줄 · 흑돼지 삼겹살 1팩</div>
+      <div class="wf-text sm" style="margin-left:25px">받는 곳 3곳</div>
+    </div>
+    <div class="wf-box none" style="margin-top:14px" data-state="dep-paid">
+      <span class="n">9</span><span class="wf-text"><b>주문 내용</b></span>
+      <div class="wf-text" style="margin-left:25px">유정란 6줄</div>
+      <div class="wf-text sm" style="margin-left:25px">받는 곳 1곳</div>
+    </div>
+
+    <!-- 로딩 -->
+    <div data-state="loading">
+      <div class="wf-box none"><span class="n">2</span><div class="sk w60"></div><div class="sk w80"></div></div>
+      <div class="wf-box solid"><span class="n">15</span><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+      <div class="wf-box solid"><div class="sk w60"></div><div class="sk w80"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+    </div>
+    <!-- 조회 실패 -->
+    <div class="wf-box solid center" data-state="err-load">
+      <div class="ic"></div>
+      <div class="wf-text err">잠시 후 다시 시도해 주세요.</div>
+      <div style="margin-top:10px"><span class="wf-btn sm" data-go="#loading">다시 시도</span></div>
+    </div>
+    <!-- 권한 없음 -->
+    <div class="note" data-state="err-forbidden">HTTP 403 → <a href="SCR-006-권한없음.html">SCR-006</a> 「접근 권한이 없습니다.」 + [첫 화면으로] (다른 그룹 주문·없는 주문 ID)</div>
+    <!-- 세션 만료 -->
+    <div class="note" style="margin-top:10px" data-state="err-session">401 → 「로그인 시간이 지났습니다. 다시 로그인해 주세요.」 → <a href="SCR-001-로그인.html#err-expired">SCR-001</a> (returnTo=/orders/{id}/pay, 결과 화면이면 쿼리 포함)</div>
+
+    <!-- [14] 하단 사업자 정보 (공통, POL-043) -->
+    <div class="wf-box none" style="margin-top:24px;border-top:1px solid #ddd;padding-top:10px">
+      <span class="n">14</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="row" style="gap:12px;margin-top:4px;flex-wrap:wrap">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- [10] 아래 버튼 -->
+  <div class="mfoot">
+    <span class="n abs">10</span>
+    <span class="wf-btn" data-go="SCR-007-상품목록.html">상품 목록으로</span>
+    <span class="wf-btn primary grow" data-go="SCR-012-주문상세.html">주문 상세 보기</span>
+  </div>
+
+  <!-- [7] 은행 고르기 시트 -->
+  <div class="sheet-bg" data-state="banksheet va-issuing err-vafail"></div>
+  <div class="sheet" data-state="banksheet va-issuing err-vafail">
+    <span class="n abs">7</span>
+    <h2>입금할 은행 고르기</h2>
+    <div class="banks">
+      <div><span class="radio"></span>국민은행</div><div><span class="radio"></span>신한은행</div>
+      <div><span class="radio"></span>우리은행</div><div><span class="radio on"></span>농협은행</div>
+      <div><span class="radio"></span>하나은행</div><div><span class="radio"></span>기업은행</div>
+      <div><span class="radio"></span>…</div>
+    </div>
+    <div class="wf-text sm" style="font-size:14px">금액이 정확히 같아야 입금됩니다. 입금하는 사람 이름은 상관없습니다.</div>
+    <div class="wf-text err" style="margin-top:6px" data-state="err-vafail">가상계좌를 받지 못했습니다: 은행 점검 시간입니다. 다른 은행을 고르거나 카드로 결제해 주세요.</div>
+    <div class="note" style="margin-top:6px">은행 목록은 토스가 지원하는 가상계좌 은행(POL-042). 은행을 고르기 전에는 [가상계좌 받기] 비활성. 발급 금액 = 결제할 금액</div>
+    <div class="foot">
+      <span class="wf-btn" data-state="banksheet err-vafail" data-go="#default">닫기</span>
+      <span class="wf-btn primary" data-state="banksheet err-vafail" data-go="#va">가상계좌 받기</span>
+      <span class="wf-btn dis" data-state="va-issuing">닫기</span>
+      <span class="wf-btn dis" data-state="va-issuing">가상계좌를 받고 있습니다…</span>
+    </div>
+  </div>
+
+  <!-- [11] 토스트 -->
+  <div class="toast" data-state="copied"><span class="n">11</span>복사되었습니다</div>
+  <div class="toast" data-state="err-copy"><span class="n">11</span>복사하지 못했습니다. 길게 눌러 복사해 주세요.</div>
+</div>
+
+<!-- ================= 데스크톱 틀 (768px 이상, D-72) ================= -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <div class="dbar"><span class="n abs">1</span>
+    <span class="logo" data-go="SCR-007-상품목록.html">와일드오차드</span>
+    <nav class="dnav">
+      <a class="on" data-go="SCR-007-상품목록.html"><span class="ic"></span>주문하기</a>
+      <a data-go="SCR-011-내주문.html"><span class="ic"></span>내 주문</a>
+      <a data-go="SCR-013-주소록.html"><span class="ic"></span>주소록</a>
+      <a data-go="SCR-016-내정보.html"><span class="ic"></span>내 정보</a>
+    </nav>
+    <span class="who">안성3구역 · 김철수 님</span>
+  </div>
+  <div class="dbody"><div class="dmid">
+    <div class="dhead"><a class="back" data-go="SCR-007-상품목록.html">‹ 상품 목록</a><h1>결제</h1></div>
+
+    <!-- [2] 주문 머리 -->
+    <div class="wf-box none" data-state="default dep banksheet"><span class="n">2</span><span class="wf-text big">주문이 접수되었습니다.</span>
+      <div class="row" style="flex-wrap:wrap;margin-left:25px"><span class="wf-text">주문번호 <b>261124-0012</b></span><span class="st wait">결제대기</span><span class="st">결제 전</span><span class="wf-text sm">접수 11월 24일(화) 오후 2:30 · 주문자 김철수</span></div></div>
+    <div class="wf-box none" data-state="va dep-va"><span class="n">2</span>
+      <span class="wf-text">주문번호 <b>261124-0012</b></span> <span class="st wait">결제대기</span> <span class="st">가상계좌 입금 대기</span> <span class="wf-text sm">접수 11월 24일(화) 오후 2:30 · 주문자 김철수</span></div>
+    <div class="wf-box none" data-state="paid"><span class="n">2</span>
+      <span class="wf-text">주문번호 <b>261124-0012</b></span> <span class="st ok">결제완료</span> <span class="wf-text sm">접수 11월 24일(화) 오후 2:30 · 주문자 김철수</span></div>
+    <div class="wf-box none" data-state="dep-paid"><span class="n">2</span><span class="wf-text big">주문이 접수되었습니다.</span>
+      <div class="row" style="margin-left:25px"><span class="wf-text">주문번호 <b>261124-0013</b></span><span class="st ok">결제완료</span><span class="wf-text sm">접수 11월 24일(화) 오후 2:30 · 주문자 김철수</span></div></div>
+
+    <!-- 결제 안내 2열: 왼쪽 [15]·[3] / 오른쪽 [4]~[6] 또는 [8]·[4] -->
+    <div class="dgrid2" style="margin-top:12px" data-state="default dep banksheet va dep-va">
+      <div class="wf-box solid amt" style="margin:0">
+        <span class="n abs">15</span>
+        <div class="r"><span>상품 금액</span><span>129,400원</span></div>
+        <div class="r"><span>선교비</span><span>−3,270원</span></div>
+        <div class="r sub2"><span>흑돼지 3% · 계란 5%</span><span></span></div>
+        <div class="r"><span>배송비</span><span>9,000원</span></div>
+        <div data-state="dep dep-va"><div class="r tot"><span>입금할 금액</span><span>135,130원</span></div><div class="r"><span>계란 예치금 사용</span><span>−30,000원</span></div></div>
+        <div style="border-top:1px solid #ddd;margin-top:8px;padding-top:8px">
+          <div class="row" data-state="default banksheet"><span class="n">3</span><span class="wf-text">결제하실 금액 <span class="wf-text big">135,130원</span></span></div>
+          <div class="row" data-state="dep"><span class="n">3</span><span class="wf-text">결제하실 금액 <span class="wf-text big">105,130원</span></span></div>
+          <div class="row" data-state="va"><span class="n">3</span><span class="wf-text">입금하실 금액 <span class="wf-text big">135,130원</span></span></div>
+          <div data-state="dep-va"><div class="row"><span class="n">3</span><span class="wf-text">입금하실 금액 <span class="wf-text big">105,130원</span></span></div><div class="wf-text" style="font-size:15px;margin-left:25px">계란 예치금 30,000원을 빼고 남은 금액입니다.</div></div>
+        </div>
+        <div class="note" style="margin-top:6px">결제 안내에서는 [15]의 마지막 줄(결제 금액과 같은 줄)을 빼고 [3]이 대신 (POL-027)</div>
+      </div>
+      <div class="wf-box solid" style="margin:0">
+        <div data-state="default dep banksheet">
+          <div class="row top" style="margin-bottom:10px"><span class="n">4</span><span class="wf-text"><b>11월 25일(수) 오후 2:30</b>까지 결제해 주세요. 지나면 주문이 자동으로 취소됩니다.</span></div>
+          <div class="row top" style="margin-bottom:12px"><span class="n">5</span><span class="wf-text" style="font-size:15px">카드나 가상계좌로 결제할 수 있습니다. 담당자 본인이 아니어도(교회·구역 카드, 회계 담당 입금) 결제할 수 있습니다.</span></div>
+          <span class="n">6</span>
+          <span class="wf-btn primary block" style="min-height:52px;margin-top:6px" data-go="#card-starting">카드로 결제</span>
+          <span class="wf-btn block" style="min-height:52px;margin-top:8px" data-go="#banksheet">가상계좌로 결제</span>
+        </div>
+        <div data-state="va dep-va">
+          <div class="row"><span class="n">8</span><span class="wf-text grow" style="font-size:18px"><b>농협은행 790-1234-5678-90</b></span><span class="wf-btn sm" data-go="#copied">계좌번호 복사</span></div>
+          <div class="row top" style="margin:10px 0"><span class="n">4</span><span class="wf-text"><b>11월 25일(수) 오후 2:30</b>까지 입금해 주세요. 지나면 이 계좌로 입금할 수 없고 주문이 자동 취소됩니다.</span></div>
+          <div class="wf-text" style="font-size:15px;margin-left:25px">금액이 정확히 같아야 입금됩니다. 입금하는 사람 이름은 상관없습니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 결제 완료 2열: 왼쪽 [13]/[16] / 오른쪽 [15] 모든 줄 -->
+    <div class="dgrid2" style="margin-top:12px" data-state="paid dep-paid">
+      <div class="wf-box solid center" style="margin:0;padding:24px 16px">
+        <div data-state="paid"><span class="n abs">13</span>
+          <div class="wf-text big">결제가 완료되었습니다.</div>
+          <div class="wf-text" style="margin-top:6px">결제 완료 11월 24일(화) 오후 2:41 · 카드 135,130원</div></div>
+        <div data-state="dep-paid"><span class="n abs">16</span>
+          <div class="wf-text big">계란 예치금으로 결제가 끝났습니다.</div>
+          <div class="wf-text" style="font-size:17px;margin-top:4px">남은 예치금 <b>43,570원</b></div></div>
+        <div style="margin-top:14px"><span class="wf-btn primary" data-go="SCR-012-주문상세.html">주문 상세 보기</span></div>
+      </div>
+      <div class="wf-box solid amt" style="margin:0"><span class="n abs">15</span>
+        <div data-state="paid">        <div class="r"><span>상품 금액</span><span>129,400원</span></div>
+        <div class="r"><span>선교비</span><span>−3,270원</span></div>
+        <div class="r sub2"><span>흑돼지 3% · 계란 5%</span><span></span></div>
+        <div class="r"><span>배송비</span><span>9,000원</span></div>
+          <div class="r tot"><span>입금할 금액</span><span>135,130원</span></div></div>
+        <div data-state="dep-paid">
+          <div class="r"><span>상품 금액</span><span>59,400원</span></div>
+          <div class="r"><span>선교비</span><span>−2,970원</span></div>
+          <div class="r sub2"><span>계란 5%</span><span></span></div>
+          <div class="r"><span>배송비</span><span>0원</span></div>
+          <div class="r tot"><span>입금할 금액</span><span>56,430원</span></div>
+          <div class="r"><span>계란 예치금 사용</span><span>−56,430원</span></div>
+          <div class="r pay"><span>결제할 금액</span><span>0원</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- [9] 주문 내용 -->
+    <div class="wf-box none" style="margin-top:14px" data-state="default dep banksheet va dep-va paid"><span class="n">9</span><b>주문 내용</b> <span class="wf-text">당근 3박스 · 유정란 6줄 · 흑돼지 삼겹살 1팩</span> <span class="wf-text sm">· 받는 곳 3곳</span></div>
+    <div class="wf-box none" style="margin-top:14px" data-state="dep-paid"><span class="n">9</span><b>주문 내용</b> <span class="wf-text">유정란 6줄</span> <span class="wf-text sm">· 받는 곳 1곳</span></div>
+    <div class="note" data-state="default">768 ~ 1023px에서는 두 상자를 위아래로 쌓는다. Tab: ‹ 상품 목록 → [카드로 결제] → [가상계좌로 결제] → … → [10]</div>
+      <div class="wf-box none" style="margin-top:24px;border-top:1px solid #ddd;padding-top:10px"><span class="n">14</span>
+        <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+        <div class="row" style="gap:12px;margin-top:4px;flex-wrap:wrap"><span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span><span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span><span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span></div>
+      </div>
+  </div></div>
+  <!-- [10] 아래 고정 바 -->
+  <div class="dfoot"><div class="in"><span class="n abs">10</span><span class="grow"></span>
+    <span class="wf-btn" data-go="SCR-007-상품목록.html">상품 목록으로</span>
+    <span class="wf-btn primary" data-go="SCR-012-주문상세.html">주문 상세 보기</span></div></div>
+  <!-- [7] 은행 고르기: 가운데 확인 창 520px -->
+  <div class="dim-bg" data-state="banksheet"></div>
+  <div class="modal" data-state="banksheet"><span class="n abs">7</span>
+    <h2>입금할 은행 고르기</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;margin:8px 0">
+      <div class="row" style="min-height:44px"><span class="radio"></span>국민은행</div><div class="row" style="min-height:44px"><span class="radio"></span>신한은행</div><div class="row" style="min-height:44px"><span class="radio"></span>우리은행</div>
+      <div class="row" style="min-height:44px"><span class="radio on"></span>농협은행</div><div class="row" style="min-height:44px"><span class="radio"></span>하나은행</div><div class="row" style="min-height:44px"><span class="radio"></span>기업은행 …</div>
+    </div>
+    <div class="wf-text sm">금액이 정확히 같아야 입금됩니다. 입금하는 사람 이름은 상관없습니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">닫기</span><span class="wf-btn primary" data-go="#va">가상계좌 받기</span></div>
+    <div class="note">Enter = [가상계좌 받기](은행을 고른 뒤), Esc = [닫기]</div>
+  </div>
+</div>
+</body>
+</html>

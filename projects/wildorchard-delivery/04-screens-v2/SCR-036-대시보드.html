@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-036 대시보드 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .cards { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; }
+  .card { border:1px solid #999; border-radius:8px; padding:10px; background:#fff; cursor:pointer; min-height:92px; }
+  .card .nm { font-size:12px; color:#444; font-weight:bold; }
+  .card .big { font-size:26px; font-weight:bold; color:#a33; margin:4px 0 2px; }
+  .card .sub { font-size:11px; color:#666; }
+  .card.zero { background:#f4f4f4; border-color:#ccc; }
+  .card.zero .big { color:#999; font-weight:normal; }
+  .bar { display:inline-block; height:8px; background:#ddd; width:60px; vertical-align:middle; margin-left:4px; border-radius:2px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:#555; }
+  table.wf td.r, table.wf th.r { text-align:right; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-036 대시보드</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-036-대시보드.md">SCR-036-대시보드.md</a>
+  <div class="tags">REQ-044, REQ-025, REQ-061 · POL-053, POL-001, POL-014, POL-029, POL-030, POL-031, POL-033, POL-035, POL-043, POL-052 · /admin · PC 틀(1280px) · 관리자 첫 화면</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="err-part" onclick="setState('err-part')">에러: 영역 하나 실패</button>
+  <button data-s="err-all" onclick="setState('err-all')">에러: 전체 실패</button>
+  <button data-s="err-session" onclick="setState('err-session')">에러: 세션 만료</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a class="on" href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-045-판매관리.html">판매 관리</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a href="SCR-043-재고현황.html">재고 현황</a>
+    <a href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span>
+      <h1>대시보드</h1><span class="spacer"></span>
+      <span class="wf-text sm" data-state="default empty err-part err-session">2026-11-24 15:20 기준</span>
+      <span class="wf-text sm" data-state="loading">2026-11-24 15:20 기준</span>
+      <span class="wf-text sm" data-state="err-all">— 기준</span>
+      <span class="wf-btn" data-state="default empty err-part err-all err-session" data-go="#loading">새로고침</span>
+      <span class="wf-btn dis" data-state="loading">불러오는 중…</span>
+    </div>
+
+    <div class="note" data-state="err-session">조회 중 401 → 「로그인 시간이 지났습니다. 다시 로그인해 주세요.」 후 <a href="SCR-035-직원로그인.html#err-expired">SCR-035</a> (POL-001, POL-052)</div>
+
+    <!-- [3] 오늘 할 일 카드 -->
+    <div class="wf-box solid" style="padding:10px;margin-bottom:12px"><span class="n abs">3</span>
+      <div class="sec-title">오늘 할 일</div>
+      <!-- 기본·세션 만료 배경 -->
+      <div class="cards" data-state="default err-part err-session">
+        <div class="card" data-go="SCR-017-주문현황.html#pending-filter"><div class="nm">결제대기</div><div class="big">4</div><div class="sub">가상계좌 입금 대기 2 · 기한 임박 1</div></div>
+        <div class="card" data-go="SCR-017-주문현황.html#refund-waiting"><div class="nm">환불 계좌 필요</div><div class="big">1</div></div>
+        <div class="card" data-go="SCR-017-주문현황.html#refund-failed"><div class="nm">환불 실패</div><div class="big">1</div></div>
+        <div class="card zero" data-go="SCR-017-주문현황.html"><div class="nm">확인 필요 결제</div><div class="big">0</div></div>
+        <div class="card zero" data-go="SCR-045-판매관리.html"><div class="nm">부족 처리 대기</div><div class="big">0</div></div>
+        <div class="card" data-go="SCR-026-출고목록.html"><div class="nm">송장 미등록</div><div class="big">12</div></div>
+      </div>
+      <!-- 로딩 -->
+      <div class="cards" data-state="loading">
+        <div class="card zero"><div class="nm">결제대기</div><div class="big">…</div></div>
+        <div class="card zero"><div class="nm">환불 계좌 필요</div><div class="big">…</div></div>
+        <div class="card zero"><div class="nm">환불 실패</div><div class="big">…</div></div>
+        <div class="card zero"><div class="nm">확인 필요 결제</div><div class="big">…</div></div>
+        <div class="card zero"><div class="nm">부족 처리 대기</div><div class="big">…</div></div>
+        <div class="card zero"><div class="nm">송장 미등록</div><div class="big">…</div></div>
+      </div>
+      <!-- 빈 상태: 모두 0 -->
+      <div class="cards" data-state="empty">
+        <div class="card zero" data-go="SCR-017-주문현황.html#pending-filter"><div class="nm">결제대기</div><div class="big">0</div><div class="sub">가상계좌 입금 대기 0 · 기한 임박 0</div></div>
+        <div class="card zero" data-go="SCR-017-주문현황.html#refund-waiting"><div class="nm">환불 계좌 필요</div><div class="big">0</div></div>
+        <div class="card zero" data-go="SCR-017-주문현황.html#refund-failed"><div class="nm">환불 실패</div><div class="big">0</div></div>
+        <div class="card zero" data-go="SCR-017-주문현황.html"><div class="nm">확인 필요 결제</div><div class="big">0</div></div>
+        <div class="card zero" data-go="SCR-045-판매관리.html"><div class="nm">부족 처리 대기</div><div class="big">0</div></div>
+        <div class="card zero" data-go="SCR-026-출고목록.html"><div class="nm">송장 미등록</div><div class="big">0</div></div>
+      </div>
+      <div class="center" data-state="err-all" style="padding:16px"><div class="wf-text err">불러오지 못했습니다.</div><div style="margin-top:8px"><span class="wf-btn sm" data-go="#default">다시 시도</span></div></div>
+      <div class="wf-text sm" data-state="default empty err-part err-session" style="margin-top:6px">0건 회색 · 1건 이상 강조색 · 카드를 누르면 같은 조건의 목록 (POL-053) · 결제대기 → SCR-017 상태 결제대기로 거른 목록(D-75) · 부족 처리 대기 → SCR-045(1건이면 SCR-022) · 기한 임박 = 결제 기한까지 6시간 이하 (POL-031)</div>
+    </div>
+
+    <div class="two">
+      <!-- [4] 판매 중 현황 -->
+      <div class="wf-box solid" style="padding:10px"><span class="n abs">4</span>
+        <div class="sec-title">판매 중 현황</div>
+        <table class="wf" data-count="off" data-state="default err-session">
+          <tr data-state="default err-session"><th>판매</th><th class="r">판매 수량</th><th class="r">결제완료</th><th class="r">결제 전</th><th class="r">남은 수량</th><th>판매율</th><th>마감까지</th></tr>
+          <tr data-state="default err-session" data-go="SCR-029-판매상세.html" style="cursor:pointer">
+            <td>유정란 11/23 오픈 판매</td><td class="r">500줄</td><td class="r">440줄</td><td class="r">60줄</td><td class="r">0줄 <span class="st urgent">매진</span></td>
+            <td>100% <span class="bar"><i style="width:100%"></i></span></td><td>1일 6시간</td>
+          </tr>
+          <tr data-state="default err-session" data-go="SCR-029-판매상세.html" style="cursor:pointer">
+            <td>녹차 11/20 오픈 판매</td><td class="r">200봉</td><td class="r">50봉</td><td class="r">30봉</td><td class="r">120봉</td>
+            <td>40% <span class="bar"><i style="width:40%"></i></span></td><td>마감 시각 없음</td>
+          </tr>
+        </table>
+        <div class="wf-text sm" data-state="default err-session" style="margin-top:6px">판매중 판매 전부 · 마감 이른 순(마감 시각 없으면 맨 뒤) · 판매율 = (결제완료 + 결제 전) ÷ 판매 수량, 정수 % · 결제 전 = 결제대기 + 미수 구독 주문(D-96) · 행을 누르면 SCR-029 (POL-053, POL-014)</div>
+        <div data-state="loading"><div class="sk"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+        <div class="center" data-state="empty" style="padding:20px"><div class="ic"></div>지금 판매 중인 상품이 없습니다.<div style="margin-top:10px"><span class="wf-btn" data-go="SCR-045-판매관리.html">판매 관리로</span></div></div>
+        <div class="center" data-state="err-part err-all" style="padding:20px"><div class="wf-text err">불러오지 못했습니다.</div><div style="margin-top:8px"><span class="wf-btn sm" data-go="#default">다시 시도</span></div></div>
+      </div>
+
+      <!-- [5] 오늘·이번 주 실적 -->
+      <div class="narrow wf-box solid" style="padding:10px;flex:0 0 380px"><span class="n abs">5</span>
+        <div class="sec-title">오늘·이번 주 실적</div>
+        <table class="wf" data-count="off" data-state="default err-part err-session">
+          <tr><th></th><th class="r">오늘</th><th class="r">이번 주</th></tr>
+          <tr><td>주문 접수</td><td class="r">18건</td><td class="r">63건</td></tr>
+          <tr><td>결제 완료</td><td class="r">15건<br>412,000원</td><td class="r">57건<br>1,538,000원</td></tr>
+          <tr><td>환불 완료</td><td class="r">24,000원</td><td class="r">54,000원</td></tr>
+          <tr><td>결제대기 금액</td><td class="r" colspan="2">132,000원 <span class="chip">지금 기준</span></td></tr>
+        </table>
+        <table class="wf" data-count="off" data-state="empty">
+          <tr><th></th><th class="r">오늘</th><th class="r">이번 주</th></tr>
+          <tr><td>주문 접수</td><td class="r">0건</td><td class="r">0건</td></tr>
+          <tr><td>결제 완료</td><td class="r">0건<br>0원</td><td class="r">0건<br>0원</td></tr>
+          <tr><td>환불 완료</td><td class="r">0원</td><td class="r">0원</td></tr>
+          <tr><td>결제대기 금액</td><td class="r" colspan="2">0원 <span class="chip">지금 기준</span></td></tr>
+        </table>
+        <div class="wf-text sm" data-state="default empty err-part err-session" style="margin-top:6px">오늘 = 00:00~지금, 이번 주 = 월요일 00:00~지금(KST). 결제 = 결제 완료 시각, 환불 = 환불 완료 시각·직접 환불일 기준 (POL-053)</div>
+        <div data-state="loading"><div class="sk"></div><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+        <div class="center" data-state="err-all" style="padding:20px"><div class="wf-text err">불러오지 못했습니다.</div><div style="margin-top:8px"><span class="wf-btn sm" data-go="#default">다시 시도</span></div></div>
+      </div>
+    </div>
+
+    <!-- [6] 시스템 경고 -->
+    <div class="wf-box solid" style="padding:10px;margin-top:12px"><span class="n abs">6</span>
+      <div class="sec-title">시스템 경고 (최근 7일)</div>
+      <table class="wf" data-count="off" data-state="default err-part err-session">
+        <tr><th>시각</th><th>종류</th><th>대상</th><th></th></tr>
+        <tr><td>11/24 14:02</td><td>텔레그램 발송 실패</td><td>주문 261124-0007</td><td><span class="wf-btn sm" data-go="SCR-038-처리기록.html#expanded">보기</span></td></tr>
+        <tr><td>11/23 03:00</td><td>자동 작업 실패</td><td>파기 작업</td><td><span class="wf-btn sm" data-go="SCR-038-처리기록.html#expanded">보기</span></td></tr>
+        <tr><td>11/22 18:31</td><td>웹훅 금액 불일치</td><td>주문 261122-0031</td><td><span class="wf-btn sm" data-go="SCR-038-처리기록.html#expanded">보기</span></td></tr>
+      </table>
+      <div class="center" data-state="empty" style="padding:16px">최근 7일 동안 경고가 없습니다.</div>
+      <div data-state="loading"><div class="sk"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+      <div class="center" data-state="err-all" style="padding:16px"><div class="wf-text err">불러오지 못했습니다.</div><div style="margin-top:8px"><span class="wf-btn sm" data-go="#default">다시 시도</span></div></div>
+      <div class="row" style="margin-top:8px" data-state="default empty err-part err-session">
+        <span class="wf-text sm grow">최신순 최대 10건 · 확인(읽음) 처리 없음 (POL-053) · [보기] → SCR-038 그 기록을 펼친 상태</span>
+        <span class="wf-btn" data-go="SCR-038-처리기록.html#filter-alert">처리 기록 전체 보기</span>
+      </div>
+    </div>
+
+    <!-- [7] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">7</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

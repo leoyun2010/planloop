@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-012 주문 상세 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  /* [17] 금액 구성 (POL-062) */
+  .amt .r { display:flex; justify-content:space-between; gap:8px; font-size:15px; padding:2px 0; color:#222; }
+  .amt .r.sub2 { font-size:14px; color:#777; padding-top:0; }
+  .amt .r.tot { font-weight:bold; border-top:1px solid #ddd; margin-top:4px; padding-top:6px; }
+  .amt .r.pay { font-weight:bold; font-size:20px; }
+  .rf { font-size:14px; color:#555; margin-top:2px; }
+  /* [19] 배송지별 금액 (POL-062, D-77) */
+  .dc-amt { position:relative; border-top:1px dashed #ccc; margin-top:6px; padding-top:6px; font-size:15px; }
+  .dc-amt .tot { font-weight:bold; margin-top:2px; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-012 주문 상세</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-012-주문상세.md">SCR-012-주문상세.md</a>
+  <div class="tags">REQ-017, REQ-019, REQ-020, REQ-022, REQ-023, REQ-029, REQ-031, REQ-032, REQ-035, REQ-038, REQ-040, REQ-041, REQ-050, REQ-053, REQ-055, REQ-063, REQ-064, REQ-065, NFR-001, NFR-002 · POL-011, POL-016, POL-017, POL-019, POL-020, POL-021, POL-026, POL-027, POL-028, POL-029, POL-030, POL-033, POL-037, POL-039, POL-041, POL-042, POL-043, POL-044, POL-047, POL-049, POL-050, POL-051, POL-060, POL-062, POL-063, POL-065, POL-070, POL-071, POL-072 · /orders/:id, /orders/:id/edit(주문 고치기, D-83) · 배송지별 금액(D-77) · 반응형 담당자 틀(360px 기준) · 하위 화면(아래 탭 없음)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="pending" onclick="setState('pending')">기본: 결제 전</button>
+  <button data-s="pending-urgent" onclick="setState('pending-urgent')">결제 전: 기한 임박</button>
+  <button data-s="dep-confirm" onclick="setState('dep-confirm')">결제 전: 예치금 사용 확인 창</button>
+  <button data-s="dep-used" onclick="setState('dep-used')">결제 전: 예치금 쓴 직후(일부)</button>
+  <button data-s="dep-pending" onclick="setState('dep-pending')">결제 전: 예치금 일부 사용</button>
+  <button data-s="edit" onclick="setState('edit')">주문 고치기 모드</button>
+  <button data-s="edit-confirm" onclick="setState('edit-confirm')">고치기: 저장 확인</button>
+  <button data-s="edit-dep-confirm" onclick="setState('edit-dep-confirm')">고치기: 저장 확인(예치금 반환)</button>
+  <button data-s="edit-over" onclick="setState('edit-over')">고치기: 남은 수량 부족</button>
+  <button data-s="edit-closed" onclick="setState('edit-closed')">고치기: 판매 마감 상품 늘림</button>
+  <button data-s="edit-bundle" onclick="setState('edit-bundle')">고치기: 묶음 수량 차단</button>
+  <button data-s="edit-zero" onclick="setState('edit-zero')">고치기: 모두 0 → 전체 취소 확인</button>
+  <button data-s="edit-remove" onclick="setState('edit-remove')">고치기: 배송지 빼기 확인 창</button>
+  <button data-s="edit-saved" onclick="setState('edit-saved')">고치기: 저장됨</button>
+  <button data-s="edit-dep-saved" onclick="setState('edit-dep-saved')">고치기: 저장됨(예치금 반환)</button>
+  <button data-s="cancel-modal" onclick="setState('cancel-modal')">결제 전: 주문 취소 확인</button>
+  <button data-s="dep-cancel-modal" onclick="setState('dep-cancel-modal')">결제 전: 주문 취소 확인(예치금)</button>
+  <button data-s="va-wait" onclick="setState('va-wait')">가상계좌 입금 대기</button>
+  <button data-s="va-cancel-modal" onclick="setState('va-cancel-modal')">가상계좌: 주문 취소 확인</button>
+  <button data-s="toast-copy" onclick="setState('toast-copy')">가상계좌: 복사됨</button>
+  <button data-s="pending-short" onclick="setState('pending-short')">결제대기: 부족 처리 안내</button>
+  <button data-s="pending-over" onclick="setState('pending-over')">결제대기: 기한 지남</button>
+  <button data-s="paid" onclick="setState('paid')">결제완료(카드)</button>
+  <button data-s="paid-cancel-modal" onclick="setState('paid-cancel-modal')">결제완료: 주문 취소 확인(카드)</button>
+  <button data-s="paid-va" onclick="setState('paid-va')">결제완료(가상계좌)</button>
+  <button data-s="paid-va-cancel-modal" onclick="setState('paid-va-cancel-modal')">결제완료: 주문 취소 확인(가상계좌 · 환불 계좌)</button>
+  <button data-s="dep-paid" onclick="setState('dep-paid')">결제완료: 예치금 전액</button>
+  <button data-s="dep-paid-cancel-modal" onclick="setState('dep-paid-cancel-modal')">결제완료: 주문 취소 확인(예치금)</button>
+  <button data-s="paid-short-card" onclick="setState('paid-short-card')">결제완료: 부족 처리(카드)</button>
+  <button data-s="paid-short-va" onclick="setState('paid-short-va')">결제완료: 부족 처리(가상계좌)</button>
+  <button data-s="paid-short-dep" onclick="setState('paid-short-dep')">결제완료: 부족 처리(예치금 사용 주문)</button>
+  <button data-s="partial" onclick="setState('partial')">일부 발송</button>
+  <button data-s="shipped" onclick="setState('shipped')">발송</button>
+  <button data-s="shipped-nourl" onclick="setState('shipped-nourl')">발송: 조회 URL 미설정</button>
+  <button data-s="cancel-self" onclick="setState('cancel-self')">취소: 담당자 취소</button>
+  <button data-s="cancel-dep" onclick="setState('cancel-dep')">취소: 예치금 반환</button>
+  <button data-s="cancel-card" onclick="setState('cancel-card')">취소: 담당자 취소(카드 결제 뒤)</button>
+  <button data-s="cancel-va-refund" onclick="setState('cancel-va-refund')">취소: 담당자 취소(가상계좌 결제 뒤)</button>
+  <button data-s="cancel-dep-paid" onclick="setState('cancel-dep-paid')">취소: 담당자 취소(예치금 결제 뒤)</button>
+  <button data-s="cancel-auto" onclick="setState('cancel-auto')">취소: 기한 초과 자동 취소</button>
+  <button data-s="cancel-admin" onclick="setState('cancel-admin')">취소: 관리자 취소</button>
+  <button data-s="cancel-stock" onclick="setState('cancel-stock')">취소: 재고 부족 취소</button>
+  <button data-s="cancel-stock-pending" onclick="setState('cancel-stock-pending')">취소: 재고 부족 취소(결제 전)</button>
+  <button data-s="cancel-paid-after" onclick="setState('cancel-paid-after')">취소: 취소 뒤 결제</button>
+  <button data-s="sub-unpaid" onclick="setState('sub-unpaid')">구독: 미수</button>
+  <button data-s="sub-va" onclick="setState('sub-va')">구독: 가상계좌 입금 대기</button>
+  <button data-s="sub-paid" onclick="setState('sub-paid')">구독: 결제완료(묶음 결제)</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(해당 없음)</button>
+  <button data-s="err-net" onclick="setState('err-net')">에러: 조회 실패</button>
+  <button data-s="err-state" onclick="setState('err-state')">에러: 상태 바뀜</button>
+  <button data-s="err-edit-vaccount" onclick="setState('err-edit-vaccount')">에러: 가상계좌 받은 뒤 고치기</button>
+  <button data-s="err-after-paid" onclick="setState('err-after-paid')">에러: 결제 뒤 일부 취소</button>
+  <button data-s="err-has-invoice" onclick="setState('err-has-invoice')">에러: 송장 등록됨</button>
+  <button data-s="err-va-cancel" onclick="setState('err-va-cancel')">에러: 가상계좌 취소 실패</button>
+  <button data-s="err-paid-between" onclick="setState('err-paid-between')">에러: 그사이 입금됨</button>
+  <button data-s="err-card-refund" onclick="setState('err-card-refund')">에러: 카드 취소 실패</button>
+  <button data-s="err-refund-account" onclick="setState('err-refund-account')">에러: 환불 계좌 형식</button>
+  <button data-s="err-refund-required" onclick="setState('err-refund-required')">에러: 환불 계좌 없음</button>
+  <button data-s="dep-changed" onclick="setState('dep-changed')">에러: 예치금 바뀜</button>
+  <button data-s="err-forbidden" onclick="setState('err-forbidden')">에러: 권한 없음</button>
+  <button data-s="reorder-confirm" onclick="setState('reorder-confirm')">결제완료: 다시 담기 확인 창</button>
+  <button data-s="err-reorder-empty" onclick="setState('err-reorder-empty')">에러: 다시 담을 상품 없음</button>
+  <button data-s="err-receipt" onclick="setState('err-receipt')">에러: 영수증 불러오기 실패</button>
+  <button data-s="err-settlement" onclick="setState('err-settlement')">에러: 정산표 만들기 실패</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 상단 바 -->
+  <div class="mbar"><span class="n abs">1</span><span class="back" data-go="SCR-011-내주문.html">←</span><h1><span data-state="edit edit-confirm edit-dep-confirm edit-over edit-closed edit-bundle edit-zero edit-remove">주문 고치기</span><span data-state="pending pending-urgent dep-confirm dep-used dep-pending dep-changed cancel-modal dep-cancel-modal va-wait va-cancel-modal toast-copy pending-short pending-over paid paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal dep-paid dep-paid-cancel-modal paid-short-card paid-short-va paid-short-dep partial shipped shipped-nourl cancel-self cancel-dep cancel-card cancel-va-refund cancel-dep-paid cancel-auto cancel-admin cancel-stock cancel-stock-pending cancel-paid-after sub-unpaid sub-va sub-paid loading empty err-net err-state err-edit-vaccount err-after-paid err-has-invoice err-va-cancel err-paid-between err-card-refund err-refund-account err-forbidden reorder-confirm err-reorder-empty err-receipt err-settlement edit-saved edit-dep-saved">주문 상세</span></h1></div>
+
+  <div class="mbody">
+    <!-- ===== 예시 주문 261124-0012 (예치금 전액 주문·로딩·에러 외 모든 상태) ===== -->
+    <div data-state="pending pending-urgent dep-pending edit-saved cancel-modal dep-cancel-modal va-wait va-cancel-modal toast-copy pending-short pending-over paid paid-short-card paid-short-va paid-short-dep partial shipped shipped-nourl cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending reorder-confirm err-state err-va-cancel err-paid-between err-reorder-empty err-receipt err-settlement dep-confirm dep-changed dep-used paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid cancel-card cancel-va-refund err-card-refund err-has-invoice err-edit-vaccount">
+
+      <!-- [2] 주문 요약 -->
+      <div class="os-card"><span class="n abs">2</span><div class="os-chead"><b class="os-cno">261124-0012</b><span class="os-cbadges"><span data-state="pending pending-urgent dep-pending edit-saved cancel-modal dep-cancel-modal va-wait va-cancel-modal toast-copy pending-short pending-over err-state err-va-cancel dep-confirm dep-changed dep-used err-edit-vaccount"><span class="st wait">결제대기</span></span>
+          <span data-state="paid paid-short-card paid-short-dep paid-short-va err-paid-between reorder-confirm err-reorder-empty err-receipt err-settlement paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid"><span class="st ok">결제완료</span></span>
+          <span data-state="partial err-has-invoice"><span class="st part">일부 발송</span></span>
+          <span data-state="shipped shipped-nourl"><span class="st done">발송</span></span>
+          <span data-state="cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending cancel-card cancel-va-refund err-card-refund"><span class="st cancel">취소</span></span><span data-state="pending pending-urgent dep-pending edit-saved cancel-modal dep-cancel-modal pending-short pending-over err-state dep-confirm dep-changed dep-used"><span class="st wait">결제 전</span></span><span data-state="va-wait va-cancel-modal toast-copy err-va-cancel err-edit-vaccount"><span class="st wait">가상계좌 입금 대기</span></span></span></div><div class="os-cbody">        <div class="kv"><b>주문 접수</b>11월 24일(화) 오전 10:30</div>
+        <div class="kv"><b>주문자</b>김철수</div>
+        <div class="kv" data-state="pending pending-urgent dep-pending cancel-modal dep-cancel-modal va-wait va-cancel-modal toast-copy pending-over err-state err-va-cancel err-paid-between paid partial shipped shipped-nourl cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending reorder-confirm err-reorder-empty err-receipt err-settlement dep-confirm dep-changed dep-used paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid cancel-card cancel-va-refund err-card-refund err-has-invoice err-edit-vaccount"><b>합계 금액</b>135,130원</div>
+        <div class="kv" data-state="edit-saved pending-short paid-short-card paid-short-va"><b>합계 금액</b>115,130원</div>
+        <div class="kv" data-state="paid-short-dep"><b>합계 금액</b>78,700원</div>
+        <div class="kv" data-state="cancel-self cancel-dep"><b>취소</b>담당자 취소 · 11월 24일(화) 오후 2:05</div>
+        <div class="kv" data-state="cancel-card cancel-va-refund err-card-refund"><b>취소</b>담당자 취소 · 11월 24일(화) 오후 4:20</div>
+        <div class="kv" data-state="cancel-auto"><b>취소</b>기한 초과 자동 취소 · 11월 25일(수) 오전 10:31</div>
+        <div class="kv" data-state="cancel-admin"><b>취소</b>관리자 취소 · 11월 25일(수) 오전 11:00</div>
+        <div class="kv" data-state="cancel-stock"><b>취소</b>재고 부족 취소 · 11월 26일(목) 오전 9:00</div>
+        <div class="kv" data-state="cancel-stock-pending"><b>취소</b>재고 부족 취소 · 11월 24일(화) 오후 1:40</div>
+        <div class="kv" data-state="cancel-paid-after"><b>취소</b>기한 초과 자동 취소 · 11월 25일(수) 오전 10:31</div></div>
+      </div>
+
+      <!-- [3] 상태 안내 -->
+      <div class="wf-box none" data-state="pending-short pending-over paid-short-card paid-short-dep paid-short-va cancel-dep cancel-auto cancel-stock cancel-paid-after err-state err-va-cancel err-paid-between cancel-stock-pending err-reorder-empty err-receipt err-settlement dep-used err-edit-vaccount err-after-paid err-has-invoice cancel-card cancel-va-refund err-card-refund err-refund-required"><span class="n abs">3</span>
+        <div class="banner" data-state="err-state"><span class="wf-text err">주문 상태가 바뀌었습니다. 화면을 새로고침해 주세요.</span></div>
+        <div class="banner" data-state="err-edit-vaccount"><span class="wf-text err">가상계좌를 받은 주문은 고칠 수 없습니다. 주문을 취소하고 다시 주문해 주세요.</span></div>
+        <div class="banner" data-state="err-after-paid"><span class="wf-text err">결제가 끝난 주문은 일부만 취소할 수 없습니다. 전체를 취소하거나 관리자에게 요청해 주세요.</span></div>
+        <div class="banner" data-state="err-has-invoice"><span class="wf-text err">송장이 등록된 주문은 취소할 수 없습니다. 관리자에게 문의해 주세요.</span></div>
+        <div class="banner" data-state="err-card-refund"><span class="wf-text err">주문을 취소했습니다. 카드 결제 취소가 처리되지 않아 관리자가 확인한 뒤 환불합니다.</span></div>
+        <div class="banner" data-state="err-refund-required"><span class="wf-text err">환불 받을 계좌를 넣어 주세요.</span></div>
+        <div class="note" data-state="err-refund-required">가상계좌 입금 대기로 연 화면에서 [주문 취소] → 그사이 입금되어 이미 `결제완료` → 계좌 없음·`seenPaymentStatus` ≠ `결제 전` → HTTP 400 `REFUND_ACCOUNT_REQUIRED`. 주문은 그대로, 다시 조회해 결제완료(가상계좌)로 그린다 — [주문 취소] → [10] + [27] 환불 계좌 (POL-020, spec-review 2026-12-03 #21)</div>
+        <div class="banner info" data-state="cancel-card">주문을 취소했습니다. 카드 결제 135,130원이 취소되었습니다.</div>
+        <div class="banner info" data-state="cancel-va-refund">주문을 취소했습니다. 관리자가 확인한 뒤 135,130원을 넣어 주신 계좌로 보내 드립니다.</div>
+        <div class="note" data-state="cancel-card cancel-va-refund err-card-refund">취소 직후 한 번 보이는 결과 문구(POL-020). 다시 열면 [2]·[8]로 본다(「제안값」)</div>
+        <div class="banner info" data-state="dep-used">예치금 30,000원을 썼습니다. 남은 105,130원을 카드나 가상계좌로 결제해 주세요.</div>
+        <div class="note" data-state="dep-used">[24] [예치금 사용] 성공 직후 한 번(POL-065). 다시 열면 [17]의 「예치금 사용」 줄로 본다(「제안값」, SCR-010 [19]와 같음)</div>
+        <div class="banner" data-state="err-va-cancel"><span class="wf-text err">가상계좌를 취소하지 못했습니다: (토스 오류 메시지) 잠시 후 다시 시도해 주세요.</span></div>
+        <div class="banner" data-state="err-paid-between"><span class="wf-text err">그사이 입금이 확인되었습니다. 주문 상세를 다시 열어 주세요.</span></div>
+        <div class="banner" data-state="cancel-paid-after">주문이 취소된 뒤 결제가 확인되어 135,130원을 환불합니다. 환불 받을 계좌를 관리자에게 알려 주세요.</div>
+        <div class="banner" data-state="pending-short">제주 출고 수량이 모자라 주문 수량이 줄었습니다. 취소된 수량: 당근 1박스 · 바뀐 결제 금액 115,130원 — 다시 결제해 주세요. 받은 가상계좌는 취소되었습니다.</div>
+        <div class="banner" data-state="paid-short-card">제주 출고 수량이 모자라 주문 수량이 줄었습니다. 취소된 수량: 당근 1박스 · 카드 결제 20,000원이 취소되었습니다.</div>
+        <div class="banner" data-state="paid-short-dep">제주 출고 수량이 모자라 주문 수량이 줄었습니다. 취소된 수량: 유정란 6줄 · 카드 결제 56,430원이 취소되었습니다.</div>
+        <div class="note" data-state="paid-short-dep">예치금 반환 몫 = max(0, 사용액 30,000 − 새 합계 금액 78,700) = 0원 → 줄어든 56,430원 전부 카드 취소, 예치금 반환 문구 없음 (POL-065, spec-review 2026-12-03 #9). 반환 몫이 있으면 결제수단 문구 앞에 「 · 예치금 {n}원은 예치금으로 돌려드렸습니다.」와 반환 문구 「예치금 {n}원을 돌려받았습니다. 남은 예치금 {잔액}원」, PG 환불이 0원이면 결제수단 문구는 뺀다 (POL-016)</div>
+        <div class="banner" data-state="paid-short-va">제주 출고 수량이 모자라 주문 수량이 줄었습니다. 취소된 수량: 당근 1박스 · 환불 금액 20,000원 — 환불 받을 계좌를 관리자에게 알려 주세요.</div>
+        <div class="banner" data-state="cancel-stock">제주 출고 수량이 모자라 주문이 취소되었습니다. 취소된 수량: 당근 3박스 · 카드 결제 60,000원이 취소되었습니다.<br>제주 출고 수량이 모자라 주문이 취소되었습니다. 취소된 수량: 유정란 6줄 · 카드 결제 56,430원이 취소되었습니다.<br>제주 출고 수량이 모자라 주문이 취소되었습니다. 취소된 수량: 흑돼지 삼겹살 1팩 · 카드 결제 18,700원이 취소되었습니다.</div>
+        <div class="note" data-state="cancel-stock">환불 금액 = POL-062 금액 재계산 차액: 유정란 59,400 − 선교비 2,970 = 56,430원, 마지막 고기가 빠지면 그 배송지 배송비 9,000원도 함께 → 10,000 − 300 + 9,000 = 18,700원</div>
+        <div class="banner" data-state="cancel-stock-pending">제주 출고 수량이 모자라 주문이 취소되었습니다. 취소된 수량: 당근 3박스, 유정란 6줄, 흑돼지 삼겹살 1팩 · 결제 전이라 환불할 금액은 없습니다. 필요하면 다시 주문해 주세요.</div>
+        <div class="banner" data-state="err-reorder-empty"><span class="wf-text err">다시 담을 수 있는 상품이 없습니다. 지금 판매 중인 상품이 아닙니다.</span></div>
+        <div class="banner" data-state="err-receipt"><span class="wf-text err">영수증을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</span></div>
+        <div class="banner" data-state="err-settlement"><span class="wf-text err">정산표를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.</span></div>
+        <div class="banner" data-state="cancel-auto">결제 기한(11월 25일(수) 오전 10:30)까지 결제되지 않아 자동 취소되었습니다. 필요하면 다시 주문해 주세요.</div>
+        <div class="banner info" data-state="cancel-dep">예치금 30,000원을 돌려받았습니다. 남은 예치금 30,000원</div>
+        <div class="note" data-state="cancel-dep">남은 예치금 = 그 반환으로 생긴 예치금 내역 행의 잔액(그 시점 잔액, POL-065)</div>
+        <div class="note" data-state="cancel-dep">기한 초과 자동 취소(처리자 system)로 취소돼도 같은 반환 문구 — 그 위에 자동 취소 문구가 붙는다 (POL-065, TC-304)</div>
+        <div class="banner" data-state="pending-over">결제 기한이 지났습니다.</div>
+      </div>
+
+      <!-- [4] 결제 안내: 결제 전 -->
+      <div class="wf-box none os-wrap" data-state="pending pending-urgent dep-pending edit-saved cancel-modal dep-cancel-modal pending-short pending-over err-state dep-confirm dep-changed dep-used"><span class="n abs">4</span>
+        <div class="sec-title">결제 안내</div>
+        <!-- [17] 금액 구성: 결제 안내 안 — 마지막 줄(결제 금액과 같은 줄) 생략, 「결제하실 금액」이 대신 (POL-027) -->
+        <div class="os-amts" data-state="pending pending-urgent cancel-modal pending-over err-state dep-confirm dep-changed" style="position:relative"><span class="n abs">17</span><div class="os-arows"><div class="amt"><span>상품 금액</span><span>129,400원</span></div><div class="amt"><span>선교비 <span class="sub">흑돼지 3% · 계란 5%</span></span><span>−3,270원</span></div><div class="amt"><span>배송비</span><span>9,000원</span></div></div><div class="os-pay"><div class="amt pay"><span>결제하실 금액</span><span>135,130원</span></div></div></div>
+        <div class="os-amts" data-state="dep-pending dep-cancel-modal dep-used" style="position:relative"><span class="n abs">17</span><div class="os-arows"><div class="amt"><span>상품 금액</span><span>129,400원</span></div><div class="amt"><span>선교비 <span class="sub">흑돼지 3% · 계란 5%</span></span><span>−3,270원</span></div><div class="amt"><span>배송비</span><span>9,000원</span></div><div class="amt total"><span>합계 금액</span><span>135,130원</span></div><div class="amt"><span>예치금 사용</span><span>−30,000원</span></div></div><div class="os-pay"><div class="amt pay"><span>결제하실 금액</span><span>105,130원</span></div></div></div>
+        <div class="os-amts" data-state="edit-saved pending-short" style="position:relative"><span class="n abs">17</span><div class="os-arows"><div class="amt"><span>상품 금액</span><span>109,400원</span></div><div class="amt"><span>선교비 <span class="sub">흑돼지 3% · 계란 5%</span></span><span>−3,270원</span></div><div class="amt"><span>배송비</span><span>9,000원</span></div></div><div class="os-pay"><div class="amt pay"><span>결제하실 금액</span><span>115,130원</span></div></div></div>
+        <div class="due-box" style="margin-top:10px" data-state="pending dep-pending edit-saved cancel-modal dep-cancel-modal pending-short err-state dep-confirm dep-changed dep-used"><span class="due-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="due-main"><span class="due-lab">결제 기한 · 23시간 50분 남음</span><b class="due-dt">11월 25일(수) 오전 10:30까지</b><span class="due-sub">지나면 주문이 자동으로 취소됩니다.</span></div></div>
+        <div class="due-box" style="margin-top:10px" data-state="pending-urgent"><span class="due-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="due-main"><span class="due-lab">결제 기한 · 3시간 10분 남음 <span class="st urgent">기한 임박</span></span><b class="due-dt">11월 25일(수) 오전 10:30까지</b><span class="due-sub">지나면 주문이 자동으로 취소됩니다.</span></div></div>
+        <div class="note" data-state="pending-urgent">결제 기한까지 6시간 이하인 결제대기 주문 → 빨간 「기한 임박」 배지 (POL-028, D-113 — 기준은 관리자 주문 현황 POL-031과 같음). 예: 지금 11월 25일(수) 오전 7:20</div>
+        <div class="due-box" style="margin-top:10px" data-state="pending-over"><span class="due-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="due-main"><span class="due-lab">결제 기한</span><b class="due-dt">11월 25일(수) 오전 10:30까지</b><span class="due-sub">지나면 주문이 자동으로 취소됩니다.</span></div></div>
+        <div class="note" data-state="pending-over">기한이 지나면 남은 시간 대신 [3] 「결제 기한이 지났습니다.」. 기한이 지나면 「기한 임박」 배지를 뗀다 (POL-028, D-117)</div>
+        <div class="pay-guide" style="margin-top:10px">카드나 가상계좌로 결제할 수 있습니다. 담당자 본인이 아니어도(교회·구역 카드, 회계 담당 입금) 결제할 수 있습니다.</div>
+        <div class="row" style="margin-top:10px" data-state="pending pending-urgent dep-pending edit-saved cancel-modal dep-cancel-modal pending-short err-state dep-confirm dep-changed dep-used">
+          <span class="wf-btn primary grow" data-go="SCR-010-주문완료.html#card-starting">카드로 결제</span>
+          <span class="wf-btn grow" data-go="SCR-010-주문완료.html#banksheet">가상계좌로 결제</span>
+        </div>
+        <div style="position:relative;margin-top:10px" data-state="pending pending-urgent cancel-modal pending-short err-state dep-confirm dep-changed"><span class="n abs">23</span>
+          <div class="wf-text" style="font-size:15px">예치금 잔액 30,000원</div>
+          <span class="wf-btn" style="display:block;text-align:center;margin-top:6px" data-go="#dep-confirm">예치금으로 결제</span>
+          <div class="note">그룹 잔액 &gt; 0원 · 결제 전 · 결제할 금액 &gt; 0원일 때만 보인다(POL-027, POL-065, D-85). 예치금을 다 써 잔액이 0원이면 숨김(「결제 전: 예치금 일부 사용」)</div>
+        </div>
+        <div class="note" data-state="pending-over">결제 기한이 지나 결제 버튼을 숨김 (POL-027)</div>
+      </div>
+      <!-- [4] 결제 안내: 가상계좌 입금 대기 -->
+      <div class="wf-box none os-wrap" data-state="va-wait va-cancel-modal toast-copy err-va-cancel err-edit-vaccount"><span class="n abs">4</span>
+        <div class="sec-title">결제 안내</div>
+        <div class="os-amts" style="position:relative"><span class="n abs">17</span><div class="os-arows"><div class="amt"><span>상품 금액</span><span>129,400원</span></div><div class="amt"><span>선교비 <span class="sub">흑돼지 3% · 계란 5%</span></span><span>−3,270원</span></div><div class="amt"><span>배송비</span><span>9,000원</span></div></div><div class="os-pay"><div class="amt pay"><span>입금하실 금액</span><span>135,130원</span></div></div></div>
+        <div class="row" style="margin-top:6px"><span class="wf-text grow">○○은행 000000-00-000000</span><span class="wf-btn sm" data-go="#toast-copy">계좌번호 복사</span></div>
+        <div class="due-box" style="margin-top:10px"><span class="due-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="due-main"><span class="due-lab">입금 기한 · 23시간 50분 남음</span><b class="due-dt">11월 25일(수) 오전 10:30까지</b><span class="due-sub">지나면 이 계좌로 입금할 수 없고 주문이 자동 취소됩니다.</span></div></div>
+        <div class="pay-guide" style="margin-top:10px">금액이 정확히 같아야 입금됩니다. 입금하는 사람 이름은 상관없습니다.</div>
+        <div class="note" style="margin-top:4px">예치금을 쓴 주문이면 「입금하실 금액 105,130원」 아래 「예치금 30,000원을 빼고 남은 금액입니다.」 (POL-027, SCR-010 「가상계좌 입금 대기(예치금 일부 사용)」과 같음)</div>
+      </div>
+      <!-- [4] 결제 완료 (결제완료 이후, 결제 뒤 취소 포함) -->
+      <div class="wf-box none os-wrap" data-state="paid partial shipped shipped-nourl cancel-admin cancel-stock err-paid-between reorder-confirm err-reorder-empty err-receipt err-settlement paid-short-card paid-cancel-modal err-after-paid cancel-card err-card-refund err-has-invoice"><span class="n abs">4</span><div class="os-paid"><span class="os-pchk">✓</span><div class="os-pmain"><b>결제 완료</b><span class="os-pdate">11월 24일(화) 오전 10:41</span></div><div class="os-pamt"><span>카드</span><b>135,130원</b></div></div>
+      </div>
+      <div class="wf-box none os-wrap" data-state="paid-short-dep"><span class="n abs">4</span><div class="os-paid"><span class="os-pchk">✓</span><div class="os-pmain"><b>결제 완료</b><span class="os-pdate">11월 24일(화) 오전 10:41</span></div><div class="os-pamt"><span>카드</span><b>105,130원</b></div></div>
+        <div class="note">{금액} = 결제 금액(예치금을 뺀 토스 결제 금액, POL-027)</div>
+      </div>
+      <div class="wf-box none os-wrap" data-state="paid-short-va paid-va err-refund-required paid-va-cancel-modal err-refund-account cancel-va-refund"><span class="n abs">4</span><div class="os-paid"><span class="os-pchk">✓</span><div class="os-pmain"><b>결제 완료</b><span class="os-pdate">11월 24일(화) 오후 3:12</span></div><div class="os-pamt"><span>가상계좌</span><b>135,130원</b></div></div>
+      </div>
+      <div class="wf-box none os-wrap" data-state="cancel-paid-after"><span class="n abs">4</span><div class="os-paid"><span class="os-pchk">✓</span><div class="os-pmain"><b>결제 완료</b><span class="os-pdate">11월 25일(수) 오전 10:30</span></div><div class="os-pamt"><span>가상계좌</span><b>135,130원</b></div></div>
+      </div>
+
+      <!-- [17] 금액 구성 (결제완료 이후·취소 — 모든 줄, POL-062) -->
+      <div class="wf-box none os-wrap" data-state="err-paid-between paid partial shipped shipped-nourl reorder-confirm err-reorder-empty err-receipt err-settlement cancel-self cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid cancel-card cancel-va-refund err-card-refund err-has-invoice"><span class="n abs">17</span><div class="wf-text" style="margin-bottom:6px" data-state="cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending cancel-card cancel-va-refund err-card-refund"><b>취소된 주문입니다</b></div><div class="os-amts" style="position:relative"><div class="os-arows"><div class="amt"><span>상품 금액</span><span>129,400원</span></div><div class="amt"><span>선교비 <span class="sub">흑돼지 3% · 계란 5%</span></span><span>−3,270원</span></div><div class="amt"><span>배송비</span><span>9,000원</span></div></div><div class="os-pay"><div class="amt total"><span>합계 금액</span><span>135,130원</span></div></div></div><div class="note" data-state="cancel-self cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending cancel-card cancel-va-refund err-card-refund">전체 취소된 주문은 취소 직전 금액 구성 + 그 위 「취소된 주문입니다」 (POL-062)</div></div>
+      <div class="wf-box none os-wrap" data-state="cancel-dep"><span class="n abs">17</span><div class="wf-text" style="margin-bottom:6px" data-state="cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending cancel-card cancel-va-refund err-card-refund"><b>취소된 주문입니다</b></div><div class="os-amts" style="position:relative"><div class="os-arows"><div class="amt"><span>상품 금액</span><span>129,400원</span></div><div class="amt"><span>선교비 <span class="sub">흑돼지 3% · 계란 5%</span></span><span>−3,270원</span></div><div class="amt"><span>배송비</span><span>9,000원</span></div><div class="amt total"><span>합계 금액</span><span>135,130원</span></div><div class="amt"><span>예치금 사용</span><span>−30,000원</span></div></div><div class="os-pay"><div class="amt pay"><span>결제할 금액</span><span>105,130원</span></div></div></div></div>
+      <div class="wf-box none os-wrap" data-state="paid-short-card paid-short-va"><span class="n abs">17</span><div class="os-amts" style="position:relative"><div class="os-arows"><div class="amt"><span>상품 금액</span><span>109,400원</span></div><div class="amt"><span>선교비 <span class="sub">흑돼지 3% · 계란 5%</span></span><span>−3,270원</span></div><div class="amt"><span>배송비</span><span>9,000원</span></div></div><div class="os-pay"><div class="amt total"><span>합계 금액</span><span>115,130원</span></div></div></div></div>
+      <div class="wf-box none os-wrap" data-state="paid-short-dep"><span class="n abs">17</span><div class="os-amts" style="position:relative"><div class="os-arows"><div class="amt"><span>상품 금액</span><span>70,000원</span></div><div class="amt"><span>선교비 <span class="sub">흑돼지 3%</span></span><span>−300원</span></div><div class="amt"><span>배송비</span><span>9,000원</span></div><div class="amt total"><span>합계 금액</span><span>78,700원</span></div><div class="amt"><span>예치금 사용</span><span>−30,000원</span></div></div><div class="os-pay"><div class="amt pay"><span>결제할 금액</span><span>48,700원</span></div></div></div><div class="note">새 합계 금액 78,700원 &gt; 사용액 30,000원이라 예치금은 돌려주지 않고 「예치금 사용」 줄이 남는다. 결제할 금액 48,700원 = 카드 105,130 − 카드 취소 56,430 (POL-065)</div></div>
+
+      <!-- [5] 상품 -->
+      <div class="wf-box none" style="margin-top:14px"><span class="n abs">5</span>
+        <div class="sec-title">상품</div>
+        <div data-state="pending pending-urgent dep-pending cancel-modal dep-cancel-modal va-wait va-cancel-modal toast-copy pending-over err-state err-va-cancel err-paid-between paid partial shipped shipped-nourl cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after reorder-confirm err-reorder-empty err-receipt err-settlement cancel-stock-pending dep-confirm dep-changed dep-used paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid cancel-card cancel-va-refund err-card-refund err-has-invoice err-edit-vaccount">
+          <div class="os-list"><div class="os-row"><div class="os-main"><b><a data-go="SCR-031-상품상세.html#closed">당근</a></b><span class="os-sub">20,000원 × 3박스</span></div><div class="os-side"><b class="os-amt">60,000원</b></div></div><div class="os-row"><div class="os-main"><b><a data-go="SCR-031-상품상세.html">유정란</a></b><span class="os-sub">9,900원 × 6줄</span></div><div class="os-side"><b class="os-amt">59,400원</b></div></div><div class="os-row"><div class="os-main"><b><a data-go="SCR-031-상품상세.html">흑돼지 삼겹살</a></b><span class="os-sub">10,000원 × 1팩</span></div><div class="os-side"><b class="os-amt">10,000원</b></div></div></div>
+        </div>
+        <div data-state="edit-saved pending-short paid-short-card paid-short-va">
+          <div class="os-list"><div class="os-row"><div class="os-main"><b>당근</b><span class="os-sub">20,000원 × 2박스</span></div><div class="os-side"><b class="os-amt">40,000원</b></div></div><div class="os-row"><div class="os-main"><b>유정란</b><span class="os-sub">9,900원 × 6줄</span></div><div class="os-side"><b class="os-amt">59,400원</b></div></div><div class="os-row"><div class="os-main"><b>흑돼지 삼겹살</b><span class="os-sub">10,000원 × 1팩</span></div><div class="os-side"><b class="os-amt">10,000원</b></div></div></div>
+        </div>
+        <div data-state="paid-short-dep">
+          <div class="os-list"><div class="os-row"><div class="os-main"><b>당근</b><span class="os-sub">20,000원 × 3박스</span></div><div class="os-side"><b class="os-amt">60,000원</b></div></div><div class="os-row"><div class="os-main"><b>흑돼지 삼겹살</b><span class="os-sub">10,000원 × 1팩</span></div><div class="os-side"><b class="os-amt">10,000원</b></div></div></div>
+        </div>
+        <div class="note">단가 = 제출 때 적용 단가(할인 기간에 제출했으면 할인가, 할인이 끝나도 불변 — TC-282). 합계 줄 없음 → [17] 「상품 금액」</div>
+      </div>
+
+      <!-- [6] 배송지 행 목록 -->
+      <div class="wf-box none" style="margin-top:16px"><span class="n abs">6</span>
+        <div class="sec-title">배송지 <span class="sec-sub">3곳</span></div>
+        <div class="wf-text sm" style="margin-bottom:8px" data-state="pending pending-urgent dep-pending edit-saved cancel-modal dep-cancel-modal va-wait va-cancel-modal toast-copy pending-short pending-over err-state err-va-cancel err-paid-between paid paid-short-card paid-short-dep paid-short-va partial reorder-confirm err-reorder-empty err-receipt err-settlement dep-confirm dep-changed dep-used paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid err-has-invoice err-edit-vaccount">배송지를 바꾸려면 관리자에게 문의해 주세요.</div>
+
+        <!-- 배송지 1: 수령인 A -->
+        <div class="mcard dcard ro">
+          <div class="dc-head"><span class="dc-name">수령인 A</span><span class="chip">개별</span></div>
+          <div class="dc-addr">(○○○○○) 경기 안성시 ○○읍 ○○로 00 101동<div class="dc-meta">010-****-5678</div></div>
+          <div class="dc-sep"></div>
+          <div class="sec-title dc-sec">배송품목</div>
+          <div data-state="pending pending-urgent dep-pending edit-saved cancel-modal dep-cancel-modal va-wait va-cancel-modal toast-copy pending-short pending-over err-state err-va-cancel err-paid-between paid paid-short-card paid-short-va paid-short-dep partial shipped shipped-nourl reorder-confirm err-reorder-empty err-receipt err-settlement dep-confirm dep-changed dep-used paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid err-has-invoice err-edit-vaccount"><div class="wf-text">당근 1박스 · 20,000원</div>
+            <div class="dc-amt"><span class="n abs">19</span><div>배송비 0원</div><div class="tot">배송지 합계 20,000원</div></div></div>
+          <div data-state="cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending cancel-card cancel-va-refund err-card-refund"><div class="wf-text">당근 1박스</div><div class="dc-amt"><span class="n abs">19</span><span class="st">취소됨</span></div></div>
+          <!-- [7] 배송 상태 -->
+          <div class="wf-box" style="margin:8px 0 0" data-state="paid paid-short-card paid-short-dep paid-short-va err-paid-between reorder-confirm err-reorder-empty err-receipt err-settlement paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid"><span class="n abs">7</span><span class="wf-text">출고 준비 중</span></div>
+          <div class="wf-box" style="margin:8px 0 0" data-state="partial shipped err-has-invoice"><span class="n abs">7</span>
+            <div class="wf-text">송장번호 123456789012</div>
+            <div class="row" style="margin-top:6px"><span class="wf-btn sm">송장번호 복사</span><span class="wf-btn sm">배송 조회 ↗</span></div>
+          </div>
+          <div class="wf-box" style="margin:8px 0 0" data-state="shipped-nourl"><span class="n abs">7</span>
+            <div class="wf-text">송장번호 123456789012</div>
+            <div class="row" style="margin-top:6px"><span class="wf-btn sm">송장번호 복사</span></div>
+          </div>
+        </div>
+
+        <!-- 배송지 2: 수령인 B -->
+        <div class="mcard dcard ro">
+          <div class="dc-head"><span class="dc-name">수령인 B</span><span class="chip">개별</span></div>
+          <div class="dc-addr">(○○○○○) 경기 안성시 ○○면 ○○길 00<div class="dc-meta">010-****-1234</div></div>
+          <div class="dc-sep"></div>
+          <div class="sec-title dc-sec">배송품목</div>
+          <div data-state="pending pending-urgent dep-pending edit-saved cancel-modal dep-cancel-modal va-wait va-cancel-modal toast-copy pending-short pending-over err-state err-va-cancel err-paid-between paid paid-short-card paid-short-va paid-short-dep partial shipped shipped-nourl reorder-confirm err-reorder-empty err-receipt err-settlement dep-confirm dep-changed dep-used paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid err-has-invoice err-edit-vaccount"><div class="wf-text">당근 1박스 · 20,000원</div>
+            <div class="dc-amt"><div>배송비 0원</div><div class="tot">배송지 합계 20,000원</div></div></div>
+          <div data-state="cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending cancel-card cancel-va-refund err-card-refund"><div class="wf-text">당근 1박스</div><div class="dc-amt"><span class="st">취소됨</span></div></div>
+          <div class="wf-box" style="margin:8px 0 0" data-state="paid paid-short-card paid-short-dep paid-short-va err-paid-between reorder-confirm err-reorder-empty err-receipt err-settlement paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid"><span class="wf-text">출고 준비 중</span></div>
+          <div class="wf-box" style="margin:8px 0 0" data-state="partial shipped err-has-invoice">
+            <div class="wf-text">송장번호 123456789029</div>
+            <div class="row" style="margin-top:6px"><span class="wf-btn sm">송장번호 복사</span><span class="wf-btn sm">배송 조회 ↗</span></div>
+          </div>
+          <div class="wf-box" style="margin:8px 0 0" data-state="shipped-nourl">
+            <div class="wf-text">송장번호 123456789029</div>
+            <div class="row" style="margin-top:6px"><span class="wf-btn sm">송장번호 복사</span></div>
+          </div>
+        </div>
+
+        <!-- 배송지 3: 안성 모임집 -->
+        <div class="mcard dcard ro">
+          <div class="dc-head"><span class="dc-name">안성 모임집</span><span class="chip">모임집</span></div>
+          <div class="dc-addr">(○○○○○) 경기 안성시 ○○읍 ○○로 00<div class="dc-meta">031-***-4567</div></div>
+          <div class="dc-sep"></div>
+          <div class="sec-title dc-sec">배송품목</div>
+          <div data-state="pending pending-urgent dep-pending cancel-modal dep-cancel-modal va-wait va-cancel-modal toast-copy pending-over err-state err-va-cancel err-paid-between paid partial shipped shipped-nourl reorder-confirm err-reorder-empty err-receipt err-settlement dep-confirm dep-changed dep-used paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid err-has-invoice err-edit-vaccount">
+            <div class="wf-text">당근 1박스 · 20,000원</div>
+            <div class="wf-text">유정란 6줄 · 59,400원</div>
+            <div class="wf-text">흑돼지 삼겹살 1팩 · 10,000원</div>
+            <div class="dc-amt"><div>배송비 9,000원</div><div class="tot">배송지 합계 98,400원</div></div>
+          </div>
+          <div data-state="cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending cancel-card cancel-va-refund err-card-refund">
+            <div class="wf-text">당근 1박스</div>
+            <div class="wf-text">유정란 6줄</div>
+            <div class="wf-text">흑돼지 삼겹살 1팩</div>
+            <div class="dc-amt"><span class="st">취소됨</span></div>
+          </div>
+          <div data-state="edit-saved pending-short paid-short-card paid-short-va">
+            <div class="wf-text">유정란 6줄 · 59,400원</div>
+            <div class="wf-text">흑돼지 삼겹살 1팩 · 10,000원</div>
+            <div class="dc-amt"><div>배송비 9,000원</div><div class="tot">배송지 합계 78,400원</div></div>
+          </div>
+          <div data-state="paid-short-dep">
+            <div class="wf-text">당근 1박스 · 20,000원</div>
+            <div class="wf-text">흑돼지 삼겹살 1팩 · 10,000원</div>
+            <div class="dc-amt"><div>배송비 9,000원</div><div class="tot">배송지 합계 39,000원</div></div>
+          </div>
+          <div class="dc-msg" style="margin-top:4px">배송 메시지 · 경비실에 맡겨 주세요</div>
+          <div class="wf-box" style="margin:8px 0 0" data-state="paid paid-short-card paid-short-dep paid-short-va partial err-paid-between reorder-confirm err-reorder-empty err-receipt err-settlement paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid err-has-invoice"><span class="wf-text">출고 준비 중</span></div>
+          <div class="wf-box" style="margin:8px 0 0" data-state="shipped">
+            <div class="wf-text">송장번호 123456789036</div>
+            <div class="row" style="margin-top:6px"><span class="wf-btn sm">송장번호 복사</span><span class="wf-btn sm">배송 조회 ↗</span></div>
+          </div>
+          <div class="wf-box" style="margin:8px 0 0" data-state="shipped-nourl">
+            <div class="wf-text">송장번호 123456789036</div>
+            <div class="row" style="margin-top:6px"><span class="wf-btn sm">송장번호 복사</span></div>
+          </div>
+        </div>
+        <div class="note">배송 메시지는 있는 배송지 행에만 한 줄 보인다(수령인 A·B는 없음, POL-017)</div>
+        <div class="note" data-state="pending pending-urgent dep-pending cancel-modal dep-cancel-modal va-wait va-cancel-modal toast-copy pending-over err-state err-va-cancel err-paid-between paid partial shipped shipped-nourl reorder-confirm err-reorder-empty err-receipt err-settlement dep-confirm dep-changed dep-used paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid err-has-invoice err-edit-vaccount">[19] 배송지 합계 = 상품 금액 + 배송비(선교비 빼기 전, 담당자가 그 수령인에게 받을 금액). 20,000 + 20,000 + 98,400 = 138,400원 − 선교비 3,270원 = 합계 금액 135,130원 (POL-062, D-77). 채소 배송비는 0원(OI-02)</div>
+        <div class="note" data-state="edit-saved pending-short paid-short-card paid-short-va">[19] 20,000 + 20,000 + 78,400 = 118,400원 − 선교비 3,270원 = 합계 금액 115,130원 (POL-062)</div>
+        <div class="note" data-state="paid-short-dep">[19] 20,000 + 20,000 + 39,000 = 79,000원 − 선교비 300원 = 합계 금액 78,700원 (POL-062)</div>
+        <div class="note" data-state="cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending cancel-card cancel-va-refund err-card-refund">전체 취소된 주문은 모든 배송지 행 수량이 0이라 카드마다 취소 직전 품목(금액 없이) + 「취소됨」, 금액 줄 없음 (POL-062)</div>
+        <div class="note" data-state="partial shipped err-has-invoice">[배송 조회 ↗] = 택배사 조회 페이지를 새 창으로 연다 (POL-026)</div>
+      </div>
+
+      <!-- [8] 취소·환불 내역 -->
+      <div class="wf-box none" style="margin-top:16px" data-state="pending-short paid-short-card paid-short-dep paid-short-va cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending cancel-card cancel-va-refund err-card-refund"><span class="n abs">8</span>
+        <div class="sec-title">취소·환불 내역</div>
+                <div class="mcard" data-state="pending-short"><div class="sub">11월 24일(화) 오후 1:40 · 재고 부족 취소</div><div class="wf-text">당근 1박스 · 20,000원</div></div>
+        <div class="mcard" data-state="paid-short-card"><div class="sub">11월 26일(목) 오전 9:00 · 재고 부족 취소</div><div class="wf-text">당근 1박스 · 20,000원</div><div class="rf">카드 취소 20,000원 <span class="st">환불완료</span></div></div>
+        <div class="mcard" data-state="paid-short-dep"><div class="sub">11월 26일(목) 오전 9:00 · 재고 부족 취소</div><div class="wf-text">유정란 6줄 · 56,430원</div><div class="rf">카드 취소 56,430원 <span class="st">환불완료</span></div></div>
+        <div class="mcard" data-state="paid-short-va"><div class="sub">11월 26일(목) 오전 9:00 · 재고 부족 취소</div><div class="wf-text">당근 1박스 · 20,000원</div><div class="rf">가상계좌 환불 20,000원 <span class="st">환불대기</span></div></div>
+        <div class="mcard" data-state="cancel-self"><div class="sub">11월 24일(화) 오후 2:05 · 담당자 취소</div><div class="wf-text">당근 3박스, 유정란 6줄, 흑돼지 삼겹살 1팩 · 135,130원</div></div>
+        <div class="mcard" data-state="cancel-dep"><div class="sub">11월 24일(화) 오후 2:05 · 담당자 취소</div><div class="wf-text">당근 3박스, 유정란 6줄, 흑돼지 삼겹살 1팩 · 135,130원</div><div class="rf">예치금 반환 30,000원 <span class="st">환불완료</span></div></div>
+        <div class="mcard" data-state="cancel-card"><div class="sub">11월 24일(화) 오후 4:20 · 담당자 취소</div><div class="wf-text">당근 3박스, 유정란 6줄, 흑돼지 삼겹살 1팩 · 135,130원</div><div class="rf">카드 취소 135,130원 <span class="st">환불완료</span></div></div>
+        <div class="mcard" data-state="err-card-refund"><div class="sub">11월 24일(화) 오후 4:20 · 담당자 취소</div><div class="wf-text">당근 3박스, 유정란 6줄, 흑돼지 삼겹살 1팩 · 135,130원</div><div class="rf">카드 취소 135,130원 <span class="st">환불 실패</span></div><div class="note">주문은 취소됨. 관리자가 [다시 시도]·[직접 환불로 처리]로 마무리한다(POL-020, POL-021, POL-056)</div></div>
+        <div class="mcard" data-state="cancel-va-refund"><div class="sub">11월 24일(화) 오후 4:20 · 담당자 취소</div><div class="wf-text">당근 3박스, 유정란 6줄, 흑돼지 삼겹살 1팩 · 135,130원</div><div class="rf">가상계좌 환불 135,130원 <span class="st">환불대기</span></div><div class="note">담당자가 넣은 환불 계좌와 함께 관리자 주문 현황 「환불 대기」 탭으로 간다. 시스템은 토스 환불을 바로 요청하지 않는다(POL-020, POL-031)</div></div>
+        <div class="mcard" data-state="cancel-auto"><div class="sub">11월 25일(수) 오전 10:31 · 기한 초과 자동 취소</div><div class="wf-text">당근 3박스, 유정란 6줄, 흑돼지 삼겹살 1팩 · 135,130원</div></div>
+        <div class="mcard" data-state="cancel-admin"><div class="sub">11월 25일(수) 오전 11:00 · 관리자 취소: 주문자 요청으로 전체 취소</div><div class="wf-text">당근 3박스, 유정란 6줄, 흑돼지 삼겹살 1팩 · 135,130원</div><div class="rf">카드 취소 135,130원 <span class="st">환불완료</span></div><div class="note">관리자 취소는 첫 줄에 「관리자 취소: {관리자가 적은 사유 원문}」 (POL-021, D-99). 카드+예치금 주문이면 「예치금 반환 {n}원 환불완료」 줄이 먼저, 카드 취소는 나머지 금액 (POL-065)</div></div>
+        <div class="mcard" data-state="cancel-stock"><div class="sub">11월 26일(목) 오전 9:00 · 재고 부족 취소</div><div class="wf-text">흑돼지 삼겹살 1팩 · 18,700원</div><div class="rf">카드 취소 18,700원 <span class="st">환불 실패</span></div><div class="note">환불 실패는 관리자가 다시 시도하거나 직접 환불로 처리한다 (POL-021)</div></div>
+        <div class="mcard" data-state="cancel-stock"><div class="sub">11월 26일(목) 오전 9:00 · 재고 부족 취소</div><div class="wf-text">유정란 6줄 · 56,430원</div><div class="rf">카드 취소 56,430원 <span class="st">환불완료</span></div></div>
+        <div class="mcard" data-state="cancel-stock"><div class="sub">11월 26일(목) 오전 9:00 · 재고 부족 취소</div><div class="wf-text">당근 3박스 · 60,000원</div><div class="rf">카드 취소 60,000원 <span class="st">환불완료</span></div></div>
+        <div class="mcard" data-state="cancel-stock-pending"><div class="sub">11월 24일(화) 오후 1:40 · 재고 부족 취소</div><div class="wf-text">당근 3박스, 유정란 6줄, 흑돼지 삼겹살 1팩 · 135,130원</div></div>
+        <div class="mcard" data-state="cancel-paid-after"><div class="sub">11월 25일(수) 오전 10:35 · 취소된 주문의 결제</div><div class="wf-text">135,130원</div><div class="rf">가상계좌 환불 135,130원 <span class="st">환불대기</span></div></div>
+      </div>
+
+      <!-- [13] 다시 담기 · [14] 결제 영수증·거래명세서 · [15] 정산표 받기 -->
+      <div class="wf-box none" style="margin-top:16px">
+        <div class="sec-title">주문 도구</div>
+        <div class="row" style="margin-top:6px">
+          <span class="n">13</span><span class="wf-btn grow" data-state="pending pending-urgent dep-pending edit-saved pending-short pending-over va-wait toast-copy cancel-self cancel-dep cancel-auto cancel-admin cancel-stock cancel-paid-after cancel-stock-pending partial shipped shipped-nourl paid-short-card paid-short-va err-va-cancel err-state err-paid-between err-reorder-empty err-receipt err-settlement dep-confirm dep-changed dep-used cancel-card cancel-va-refund err-card-refund err-has-invoice err-edit-vaccount" data-go="SCR-008-주문서.html#reorder">다시 담기</span>
+          <span class="wf-btn grow" data-state="paid paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid" data-go="#reorder-confirm">다시 담기</span>
+          <span class="wf-btn grow" data-state="reorder-confirm">다시 담기</span>
+        </div>
+        <div class="row" style="margin-top:6px" data-state="paid paid-short-card paid-short-va partial shipped shipped-nourl cancel-admin cancel-stock cancel-paid-after err-paid-between reorder-confirm err-reorder-empty err-receipt err-settlement paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid cancel-card cancel-va-refund err-card-refund err-has-invoice">
+          <span class="n">14</span><span class="wf-btn grow" data-go="#err-receipt">결제 영수증 ↗</span>
+          <span class="wf-btn grow" data-go="SCR-034-거래명세서.html">거래명세서 ↗</span>
+        </div>
+        <div class="row" style="margin-top:6px" data-state="pending pending-urgent dep-pending edit-saved pending-short pending-over va-wait toast-copy paid paid-short-card paid-short-dep paid-short-va partial shipped shipped-nourl err-va-cancel err-state err-paid-between reorder-confirm err-reorder-empty err-receipt err-settlement dep-confirm dep-changed dep-used paid-cancel-modal paid-va err-refund-required paid-va-cancel-modal err-refund-account err-after-paid err-has-invoice err-edit-vaccount">
+          <span class="n">15</span><span class="wf-btn grow" data-go="#err-settlement">정산표 받기</span>
+        </div>
+        <div class="note">[결제 영수증]은 토스 영수증을 새 창으로, [거래명세서]는 SCR-034를 새 창으로 연다(POL-049). [정산표 받기]는 정산표_{주문번호}.xlsx 내려받기 — 열: 배송지·유형·구역·구분 메모·{상품명}({단위})·상품 금액·선교비(음수)·배송비·합계 금액, 합계 행 = 주문 금액, 예치금을 쓴 주문은 합계 아래 「예치금 사용」 행(음수) (POL-050). 목업에서는 [결제 영수증]·[정산표 받기]가 실패 상태로 이동한다.</div>
+      </div>
+    </div>
+
+    <!-- ===== 결제완료: 예치금 전액 (다른 예시 주문 261124-0013, POL-065) ===== -->
+    <div data-state="dep-paid dep-paid-cancel-modal cancel-dep-paid">
+      <!-- [2] -->
+      <div class="os-card"><span class="n abs">2</span><div class="os-chead"><b class="os-cno">261124-0013</b><span class="os-cbadges"><span data-state="dep-paid dep-paid-cancel-modal"><span class="st ok">결제완료</span></span><span data-state="cancel-dep-paid"><span class="st cancel">취소</span></span></span></div><div class="os-cbody">        <div class="kv"><b>주문 접수</b>11월 24일(화) 오후 2:30</div>
+        <div class="kv"><b>주문자</b>김철수</div>
+        <div class="kv"><b>합계 금액</b>56,430원</div>
+        <div class="kv" data-state="cancel-dep-paid"><b>취소</b>담당자 취소 · 11월 24일(화) 오후 4:40</div></div>
+      </div>
+      <div class="wf-box none" data-state="cancel-dep-paid"><span class="n abs">3</span><div class="banner info">예치금 56,430원을 돌려받았습니다. 남은 예치금 100,000원</div></div>
+      <!-- [4] -->
+      <div class="wf-box none os-wrap"><span class="n abs">4</span><div class="os-paid"><span class="os-pchk">✓</span><div class="os-pmain"><b>결제 완료</b><span class="os-pdate">11월 24일(화) 오후 2:30</span></div><div class="os-pamt"><span>예치금</span><b>56,430원</b></div></div>
+        <div class="note">결제수단 라벨 `예치금`, 금액 = 예치금 사용액(POL-027), 결제 완료 시각 = [예치금 사용]을 누른 시각(D-85, POL-065). [예치금 사용] 직후 한 번 [3] 「예치금으로 결제가 끝났습니다. 남은 예치금 {잔액}원」(POL-065)</div>
+      </div>
+      <!-- [5] -->
+      <div class="wf-box none" style="margin-top:14px"><span class="n abs">5</span>
+        <div class="sec-title">상품</div>
+        <div class="os-list"><div class="os-row"><div class="os-main"><b><a data-go="SCR-031-상품상세.html">유정란</a></b><span class="os-sub">9,900원 × 6줄</span></div><div class="os-side"><b class="os-amt">59,400원</b></div></div></div>
+      </div>
+      <!-- [17] -->
+      <div class="wf-box none os-wrap"><span class="n abs">17</span><div class="os-amts" style="position:relative"><div class="os-arows"><div class="amt"><span>상품 금액</span><span>59,400원</span></div><div class="amt"><span>선교비 <span class="sub">계란 5%</span></span><span>−2,970원</span></div><div class="amt"><span>배송비</span><span>0원</span></div><div class="amt total"><span>합계 금액</span><span>56,430원</span></div><div class="amt"><span>예치금 사용</span><span>−56,430원</span></div></div><div class="os-pay"><div class="amt pay"><span>결제할 금액</span><span>0원</span></div></div></div></div>
+      <!-- [6] -->
+      <div class="wf-box none" style="margin-top:16px"><span class="n abs">6</span>
+        <div class="sec-title">배송지 <span class="sec-sub">1곳</span></div>
+        <div class="wf-text sm" style="margin-bottom:8px">배송지를 바꾸려면 관리자에게 문의해 주세요.</div>
+        <div class="mcard dcard ro">
+          <div class="dc-head"><span class="dc-name">안성 모임집</span><span class="chip">모임집</span></div>
+          <div class="dc-addr">(○○○○○) 경기 안성시 ○○읍 ○○로 00<div class="dc-meta">031-***-4567</div></div>
+          <div class="dc-sep"></div>
+          <div class="sec-title dc-sec">배송품목</div>
+          <div class="wf-text">유정란 6줄 · 59,400원</div>
+          <div class="dc-amt"><span class="n abs">19</span><div>배송비 0원</div><div class="tot">배송지 합계 59,400원</div></div>
+          <div class="note">59,400원 − 선교비 2,970원 = 합계 금액 56,430원 (POL-062)</div>
+          <div class="wf-box" style="margin:8px 0 0" data-state="dep-paid dep-paid-cancel-modal"><span class="n abs">7</span><span class="wf-text">출고 준비 중</span></div>
+        </div>
+      </div>
+      <div class="wf-box none" style="margin-top:16px" data-state="cancel-dep-paid"><span class="n abs">8</span>
+        <div class="sec-title">취소·환불 내역</div>
+        <div class="mcard"><div class="sub">11월 24일(화) 오후 4:40 · 담당자 취소</div><div class="wf-text">유정란 6줄 · 56,430원</div><div class="rf">예치금 반환 56,430원 <span class="st">환불완료</span></div></div>
+        <div class="note">결제수단 `예치금` 주문은 PG 취소 없이 예치금으로만 돌려준다(POL-021, POL-065)</div>
+      </div>
+      <!-- [13]·[14]·[15] -->
+      <div class="wf-box none" style="margin-top:16px">
+        <div class="sec-title">주문 도구</div>
+        <div class="row" style="margin-top:6px"><span class="n">13</span><span class="wf-btn grow" data-go="SCR-008-주문서.html#reorder">다시 담기</span></div>
+        <div class="row" style="margin-top:6px"><span class="n">14</span><span class="wf-btn grow" data-go="SCR-034-거래명세서.html#deposit-full">거래명세서 ↗</span></div>
+        <div class="row" style="margin-top:6px" data-state="dep-paid dep-paid-cancel-modal"><span class="n">15</span><span class="wf-btn grow" data-go="#err-settlement">정산표 받기</span></div>
+        <div class="note">결제수단 `예치금` 주문은 토스 결제가 없어 [결제 영수증]이 없고 [거래명세서]만 있다 (POL-049, TC-327)</div>
+      </div>
+    </div>
+
+    <!-- ===== 주문 고치기 모드 /orders/:id/edit (D-83, POL-020) — 주문서(SCR-008)와 같은 배치 ===== -->
+    <div data-state="edit edit-confirm edit-dep-confirm edit-over edit-closed edit-bundle edit-zero edit-remove">
+      <div class="wf-box none" data-state="edit-over edit-closed edit-bundle"><span class="n abs">3</span>
+        <div class="banner" data-state="edit-over"><span class="wf-text err">남은 수량이 부족합니다: 흑돼지 삼겹살 (남은 수량 12팩)</span></div>
+        <div class="banner" data-state="edit-closed"><span class="wf-text err">판매가 마감된 상품은 더하거나 늘릴 수 없습니다: 당근</span></div>
+        <div class="banner" data-state="edit-bundle"><span class="wf-text err">계란은(는) 배송지마다 6줄 단위로 담아 주세요. 같은 카테고리 상품끼리 섞어 맞출 수 있습니다. 안성 모임집: 지금 4줄</span></div>
+        <div class="note">[저장] → [18] [고치기] 응답 409 `OVER_STOCK`·`SALE_NOT_ON_SALE`, 400 `BUNDLE_MULTIPLE`. 아무것도 저장되지 않고 고치기 모드가 남는다 (POL-020, POL-014, POL-060)</div>
+      </div>
+      <div class="wf-text sm" style="margin:4px 0 8px">261124-0012 · 결제 기한 11월 25일(수) 오전 10:30까지 (고쳐도 바뀌지 않음)</div>
+      <div class="row"><span class="n">21</span><span class="wf-text grow" data-state="edit edit-confirm edit-over edit-closed edit-bundle edit-zero edit-remove"><b>배송지 3곳</b></span><span class="wf-text grow" data-state="edit-dep-confirm"><b>배송지 1곳</b></span><span class="wf-btn sm" data-go="SCR-009-수령인선택.html">배송지 추가</span></div>
+      <div style="position:relative;margin-top:8px"><span class="n abs">20</span></div>
+      <div class="mcard dcard">
+        <span class="dc-x" data-go="#edit-remove" title="빼기" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+        <div class="dc-head"><b class="dc-no">1</b><span class="dc-name">수령인 A</span><span class="chip">개별</span></div>
+        <div class="dc-addr"><div class="dc-addr-line">(○○○○○) 경기 안성시 ○○읍 ○○로 00 101동</div><div class="dc-meta">010-****-5678</div></div>
+        <div class="dc-sep"></div>
+        <div class="sec-title dc-sec">배송품목</div>
+        <div data-state="edit edit-confirm edit-over edit-closed edit-bundle edit-zero edit-remove edit-dep-confirm"><div class="dc-item"><span class="wf-text grow">당근<span class="st" data-state="edit-closed"> 판매 마감</span></span><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">1</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">박스</span></div></div>
+        <div class="dc-add"><span class="wf-btn primary" data-go="SCR-040-상품고르기.html">상품 추가</span></div>
+      </div>
+      <div class="mcard dcard" data-state="edit edit-confirm edit-over edit-closed edit-bundle edit-zero edit-remove">
+        <span class="dc-x" data-go="#edit-remove" title="빼기" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+        <div class="dc-head"><b class="dc-no">2</b><span class="dc-name">수령인 B</span><span class="chip">개별</span></div>
+        <div class="dc-addr"><div class="dc-addr-line">(○○○○○) 경기 안성시 ○○면 ○○길 00</div><div class="dc-meta">010-****-1234</div></div>
+        <div class="dc-sep"></div>
+        <div class="sec-title dc-sec">배송품목</div>
+        <div data-state="edit edit-confirm edit-over edit-bundle edit-remove"><div class="dc-item"><span class="wf-text grow">당근</span><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">1</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">박스</span></div></div>
+        <div data-state="edit-closed"><div class="dc-item"><span class="wf-text grow">당근<span class="st" data-state="edit-closed"> 판매 마감</span></span><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">2</span><span class="q-btn q-plus dis" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">박스</span></div><div class="wf-text err">판매가 마감된 상품은 더하거나 늘릴 수 없습니다: 당근</div></div>
+        <div data-state="edit-zero"><div class="dc-item"><span class="wf-text grow">당근</span><span class="qstep"><span class="q-btn q-minus dis" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">0</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">박스</span></div></div>
+        <div class="dc-add"><span class="wf-btn primary" data-go="SCR-040-상품고르기.html">상품 추가</span></div>
+      </div>
+      <div class="mcard dcard" data-state="edit edit-confirm edit-over edit-closed edit-bundle edit-zero edit-remove">
+        <span class="dc-x" data-go="#edit-remove" title="빼기" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+        <div class="dc-head"><b class="dc-no">3</b><span class="dc-name">안성 모임집</span><span class="chip">모임집</span></div>
+        <div class="dc-addr"><div class="dc-addr-line">(○○○○○) 경기 안성시 ○○읍 ○○로 00</div><div class="dc-meta">031-***-4567</div></div>
+        <div class="dc-sep"></div>
+        <div class="sec-title dc-sec">배송품목</div>
+        <div data-state="edit edit-confirm edit-over edit-closed edit-bundle edit-remove"><div class="dc-item"><span class="wf-text grow">당근</span><span class="qstep"><span class="q-btn q-minus dis" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">0</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">박스</span></div></div>
+        <div data-state="edit-zero"><div class="dc-item"><span class="wf-text grow">당근</span><span class="qstep"><span class="q-btn q-minus dis" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">0</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">박스</span></div><div class="dc-item"><span class="wf-text grow">유정란</span><span class="qstep"><span class="q-btn q-minus dis" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">0</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">줄</span></div><div class="dc-item"><span class="wf-text grow">흑돼지 삼겹살</span><span class="qstep"><span class="q-btn q-minus dis" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">0</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">팩</span></div></div>
+        <div data-state="edit edit-confirm edit-over edit-closed edit-remove"><div class="dc-item"><span class="wf-text grow">유정란</span><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">6</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">줄</span></div></div>
+        <div data-state="edit-bundle"><div class="dc-item"><span class="wf-text grow">유정란</span><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">4</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">줄</span></div><div class="wf-text err" style="font-size:13px">계란 4줄 — 6줄 단위까지 2줄 더 담아 주세요.</div></div>
+        <div data-state="edit edit-confirm edit-closed edit-bundle edit-remove"><div class="dc-item"><span class="wf-text grow">흑돼지 삼겹살</span><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">1</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">팩</span></div><div class="feeline">흑돼지 0.5kg · 박스 1개 · 배송비 9,000원</div></div>
+        <div data-state="edit-over"><div class="dc-item"><span class="wf-text grow">흑돼지 삼겹살</span><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">30</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="wf-text sm">팩</span></div><div class="feeline">흑돼지 15kg · 박스 2개 · 배송비 15,000원</div><div class="wf-text err">남은 수량이 부족합니다: 흑돼지 삼겹살 (남은 수량 12팩)</div></div>
+        <div class="dc-msg" style="margin-top:4px">배송 메시지 · 경비실에 맡겨 주세요</div>
+        <div class="dc-add"><span class="wf-btn primary" data-go="SCR-040-상품고르기.html">상품 추가</span></div>
+      </div>
+      <div class="note">이미 있던 칸은 제출 때 적용 단가, 새로 더한 칸은 저장 시각의 적용 단가(POL-061, 「제안값」). 선교비·배송비·박스는 고친 주문 전체로 다시 계산한다(배송비가 느는 경우가 있다, POL-062·POL-063). 배송 메시지는 이 모드에서 바꾸지 않는다(「제안값」)</div>
+      <div class="note" data-state="edit edit-confirm">예: 안성 모임집 당근 1 → 0. 수량을 늘리거나 [상품 추가](SCR-040)·[배송지 추가](SCR-009)로 더할 수도 있다</div>
+      <div class="note" data-state="edit-dep-confirm">예치금 30,000원을 쓴 주문에서 수령인 B·안성 모임집을 빼고 수령인 A 당근 1박스만 남김 → 합계 금액 20,000원</div>
+    </div>
+
+    <!-- ===== 고치기 저장됨(예치금 반환): 고친 합계 금액이 예치금 사용액보다 작아짐 (POL-020, POL-065) ===== -->
+    <div data-state="edit-dep-saved">
+      <div class="os-card"><span class="n abs">2</span><div class="os-chead"><b class="os-cno">261124-0012</b><span class="os-cbadges"><span class="st ok">결제완료</span></span></div><div class="os-cbody">        <div class="kv"><b>주문 접수</b>11월 24일(화) 오전 10:30</div>
+        <div class="kv"><b>주문자</b>김철수</div>
+        <div class="kv"><b>합계 금액</b>20,000원</div></div>
+      </div>
+      <div class="wf-box none"><span class="n abs">3</span>
+        <div class="banner info">예치금 10,000원을 돌려받았습니다. 남은 예치금 10,000원</div>
+        <div class="note">돌려받을 몫 = max(0, 사용액 30,000 − 새 합계 금액 20,000) = 10,000원(POL-065). 남은 결제할 금액이 0원이라 `결제완료`(결제수단 `예치금`)가 된다. 결제 완료 시각 = 저장 시각, 결제 완료 알림·거래명세서는 예치금 전액 결제(POL-065)와 같다 (POL-020, spec-review 2026-12-03 #26)</div>
+      </div>
+      <div class="wf-box none os-wrap"><span class="n abs">4</span><div class="os-paid"><span class="os-pchk">✓</span><div class="os-pmain"><b>결제 완료</b><span class="os-pdate">11월 24일(화) 오후 2:05</span></div><div class="os-pamt"><span>예치금</span><b>20,000원</b></div></div></div>
+      <div class="wf-box none os-wrap"><span class="n abs">17</span><div class="os-amts" style="position:relative"><div class="os-arows"><div class="amt"><span>상품 금액</span><span>20,000원</span></div><div class="amt"><span>선교비</span><span>0원</span></div><div class="amt"><span>배송비</span><span>0원</span></div><div class="amt total"><span>합계 금액</span><span>20,000원</span></div><div class="amt"><span>예치금 사용</span><span>−20,000원</span></div></div><div class="os-pay"><div class="amt pay"><span>결제할 금액</span><span>0원</span></div></div></div></div>
+      <div class="wf-box none" style="margin-top:14px"><span class="n abs">5</span>
+        <div class="sec-title">상품</div>
+        <div class="os-list"><div class="os-row"><div class="os-main"><b><a data-go="SCR-031-상품상세.html">당근</a></b><span class="os-sub">20,000원 × 1박스</span></div><div class="os-side"><b class="os-amt">20,000원</b></div></div></div>
+      </div>
+      <div class="wf-box none" style="margin-top:16px"><span class="n abs">6</span>
+        <div class="sec-title">배송지 <span class="sec-sub">1곳</span></div>
+        <div class="mcard dcard ro">
+          <div class="dc-head"><span class="dc-name">수령인 A</span><span class="chip">개별</span></div>
+          <div class="dc-addr">(○○○○○) 경기 안성시 ○○읍 ○○로 00 101동<div class="dc-meta">010-****-5678</div></div>
+          <div class="dc-sep"></div>
+          <div class="sec-title dc-sec">배송품목</div>
+          <div class="wf-text">당근 1박스 · 20,000원</div>
+          <div class="dc-amt"><span class="n abs">19</span><div>배송비 0원</div><div class="tot">배송지 합계 20,000원</div></div>
+          <div class="wf-box" style="margin:8px 0 0"><span class="n abs">7</span><span class="wf-text">출고 준비 중</span></div>
+        </div>
+        <div class="note">수량이 0이 된 배송지 행(수령인 B·안성 모임집)은 [주문 고치기]로 뺀 것이라 카드가 없다(POL-020 「빈 배송지 행 제거」)</div>
+      </div>
+      <div class="wf-box none" style="margin-top:16px"><span class="n abs">8</span>
+        <div class="note">[8] 취소·환불 내역 없음 — 결제 전 수정은 취소가 아니라 내역에 남기지 않는다. 바꾼 전후 수량은 처리 기록(POL-035)에만 남는다(POL-020, #16). 돌려준 예치금 10,000원은 환불 기록을 만들지 않고 예치금 내역 `주문 취소 반환`으로만 남는다(POL-065, 「제안값」) — [3] 문구로 본다</div>
+      </div>
+      <div class="wf-box none" style="margin-top:16px">
+        <div class="sec-title">주문 도구</div>
+        <div class="row" style="margin-top:6px"><span class="n">13</span><span class="wf-btn grow" data-go="SCR-008-주문서.html#reorder">다시 담기</span></div>
+        <div class="row" style="margin-top:6px"><span class="n">14</span><span class="wf-btn grow" data-go="SCR-034-거래명세서.html#deposit-full">거래명세서 ↗</span></div>
+        <div class="row" style="margin-top:6px"><span class="n">15</span><span class="wf-btn grow" data-go="#err-settlement">정산표 받기</span></div>
+      </div>
+    </div>
+
+    <!-- ===== 구독 주문 (D-84, POL-070·071·072) — 예시: 「유정란 구독 — 금요일 수령」 2026년 12월, 안성3구역 ===== -->
+    <div data-state="sub-unpaid sub-va sub-paid">
+      <!-- [2] -->
+      <div class="os-card"><span class="n abs">2</span><div class="os-chead"><b class="os-cno"><span data-state="sub-unpaid sub-va">261201-0022</span><span data-state="sub-paid">261201-0021</span></b><span class="os-cbadges"><span class="chip">구독</span> <span data-state="sub-unpaid sub-va"><span class="st cancel" style="color:#c62828;font-weight:bold">미수</span></span><span data-state="sub-unpaid"> <span class="st wait">결제 전</span></span><span data-state="sub-va"> <span class="st wait">가상계좌 입금 대기</span></span><span data-state="sub-paid"><span class="st ok">결제완료</span></span></span></div><div class="os-cbody">        <div class="kv"><b>주문 접수</b>12월 1일(화) 오전 9:12</div>
+        <div class="kv"><b>주문자</b>김철수</div>
+        <div class="kv" data-state="sub-unpaid sub-va"><b>합계 금액</b>112,860원</div>
+        <div class="kv" data-state="sub-paid"><b>합계 금액</b>169,290원</div></div>
+      </div>
+      <!-- [25] 구독 정보 -->
+      <div class="wf-box none" style="margin-top:12px"><span class="n abs">25</span>
+        <div class="sec-title">구독</div>
+        <div class="kv"><b>구독 판매</b><a data-go="SCR-047-구독.html#after">유정란 구독 — 금요일 수령</a></div>
+        <div class="kv"><b>구독 월</b>2026년 12월 · 금요일 수령</div>
+        <div class="kv" data-state="sub-unpaid sub-va"><b>주차</b>2주차 · 12월 11일(금) 수령 · 12월 10일(목) 출고</div>
+        <div class="kv" data-state="sub-paid"><b>주차</b>1주차 · 12월 4일(금) 수령 · 12월 3일(목) 출고</div>
+        <div class="kv" data-state="sub-paid"><b>묶음 결제</b>SP-261205-0001 · 주문 4건 · 카드 507,870원</div>
+        <div class="wf-text sm" style="margin-top:6px">구독 주문은 관리자에게 변경을 요청해 주세요.</div>
+      </div>
+      <!-- [26] 구독 결제 안내 -->
+      <div class="wf-box none os-wrap" data-state="sub-unpaid sub-va"><span class="n abs">26</span>
+        <div class="sec-title">결제 안내</div>
+        <div class="os-amts" style="position:relative"><div class="os-arows"><div class="amt"><span>상품 금액</span><span>118,800원</span></div><div class="amt"><span>선교비 <span class="sub">계란 5%</span></span><span>−5,940원</span></div><div class="amt"><span>배송비</span><span>0원</span></div></div><div class="os-pay"><div class="amt pay"><span>결제할 금액</span><span>112,860원</span></div></div></div>
+        <div data-state="sub-unpaid">
+          <div class="pay-guide" style="margin-top:10px">구독 주문은 결제 기한이 없습니다. [결제하기]에서 다른 주차와 함께 골라 결제할 수 있습니다.</div>
+          <span class="wf-btn primary" style="display:block;text-align:center;margin-top:10px" data-go="SCR-048-구독묶음결제.html">결제하기</span>
+        </div>
+        <div data-state="sub-va">
+          <div class="pay-guide" style="margin-top:10px">묶음 결제 가상계좌 입금을 기다리고 있습니다. 입금 정보는 구독 결제 화면에서 볼 수 있습니다.</div>
+          <span class="wf-btn" style="display:block;text-align:center;margin-top:10px" data-go="SCR-048-구독묶음결제.html#va">구독 결제 보기</span>
+        </div>
+        <div class="note">이 영역의 안내 문장·[구독 결제 보기]는 「제안값」. 금액 구성은 [17]과 같은 줄이며 마지막 줄이 결제할 금액이다(POL-062)</div>
+      </div>
+      <!-- [4] 결제 완료 + [17] -->
+      <div class="wf-box none os-wrap" data-state="sub-paid"><span class="n abs">4</span><div class="os-paid"><span class="os-pchk">✓</span><div class="os-pmain"><b>결제 완료</b><span class="os-pdate">12월 5일(토) 오전 10:21</span></div><div class="os-pamt"><span>카드</span><b>169,290원</b></div></div>
+        <div class="note">{금액} = 이 주문의 결제 금액(묶음 결제 507,870원 중 이 주문 몫), 결제 완료 시각 = 묶음 결제 완료 시각(POL-071)</div></div>
+      <div class="wf-box none os-wrap" data-state="sub-paid"><span class="n abs">17</span><div class="os-amts" style="position:relative"><div class="os-arows"><div class="amt"><span>상품 금액</span><span>178,200원</span></div><div class="amt"><span>선교비 <span class="sub">계란 5%</span></span><span>−8,910원</span></div><div class="amt"><span>배송비</span><span>0원</span></div></div><div class="os-pay"><div class="amt total"><span>합계 금액</span><span>169,290원</span></div></div></div></div>
+      <!-- [5] -->
+      <div class="wf-box none" style="margin-top:14px"><span class="n abs">5</span>
+        <div class="sec-title">상품</div>
+        <div class="os-list" data-state="sub-unpaid sub-va"><div class="os-row"><div class="os-main"><b>유정란 구독 — 금요일 수령</b><span class="os-sub">9,900원 × 12줄</span></div><div class="os-side"><b class="os-amt">118,800원</b></div></div></div>
+        <div class="os-list" data-state="sub-paid"><div class="os-row"><div class="os-main"><b>유정란 구독 — 금요일 수령</b><span class="os-sub">9,900원 × 18줄</span></div><div class="os-side"><b class="os-amt">178,200원</b></div></div></div>
+        <div class="note">구독 판매는 상품 상세(SCR-031)에 나오지 않으므로 상품명은 링크가 아니다(POL-070, 「제안값」)</div>
+      </div>
+      <!-- [6]·[7]·[19] -->
+      <div class="wf-box none" style="margin-top:16px"><span class="n abs">6</span>
+        <div class="sec-title">배송지 <span class="sec-sub" data-state="sub-unpaid sub-va">1곳</span><span class="sec-sub" data-state="sub-paid">2곳</span></div>
+        <div class="mcard dcard ro">
+          <div class="dc-head"><span class="dc-name">안성교회</span><span class="chip">모임집</span></div>
+          <div class="dc-addr">경기 안성시 ○○면 ○○로 56<div class="dc-meta">031-***-4567</div></div>
+          <div class="dc-sep"></div>
+          <div class="sec-title dc-sec">배송품목</div>
+          <div class="wf-text">유정란 구독 — 금요일 수령 12줄 · 118,800원</div>
+          <div class="dc-amt"><span class="n abs">19</span><div>배송비 0원</div><div class="tot">배송지 합계 118,800원</div></div>
+          <div class="wf-box" style="margin:8px 0 0" data-state="sub-unpaid sub-va"><span class="n abs">7</span><span class="wf-text">출고 준비 중</span></div>
+          <div class="wf-box" style="margin:8px 0 0" data-state="sub-paid"><span class="n abs">7</span><div class="wf-text">송장번호 123456789101</div><div class="row" style="margin-top:6px"><span class="wf-btn sm">송장번호 복사</span><span class="wf-btn sm">배송 조회 ↗</span></div></div>
+        </div>
+        <div class="mcard dcard ro" data-state="sub-paid">
+          <div class="dc-head"><span class="dc-name">홍길동</span><span class="chip">개별</span></div>
+          <div class="dc-addr">경기 안성시 ○○읍 ○○길 12<div class="dc-meta">010-****-5678</div></div>
+          <div class="dc-sep"></div>
+          <div class="sec-title dc-sec">배송품목</div>
+          <div class="wf-text">유정란 구독 — 금요일 수령 6줄 · 59,400원</div>
+          <div class="dc-amt"><div>배송비 0원</div><div class="tot">배송지 합계 59,400원</div></div>
+          <div class="wf-box" style="margin:8px 0 0"><div class="wf-text">송장번호 123456789102</div><div class="row" style="margin-top:6px"><span class="wf-btn sm">송장번호 복사</span><span class="wf-btn sm">배송 조회 ↗</span></div></div>
+        </div>
+        <div class="note">구독 주문은 결제와 관계없이 출고·송장 단계로 간다(POL-072). 주문 상태는 `미수`·`결제완료`·`취소`만 쓰고 `일부 발송`·`발송`이 되지 않는다 — 배송 진행은 [7]로 본다(POL-019)</div>
+      </div>
+      <!-- [14]·[15] -->
+      <div class="wf-box none" style="margin-top:16px">
+        <div class="sec-title">주문 도구</div>
+        <div class="row" style="margin-top:6px" data-state="sub-paid"><span class="n">14</span><span class="wf-btn grow" data-go="#err-receipt">결제 영수증 ↗</span><span class="wf-btn grow" data-go="SCR-034-거래명세서.html#bundle">거래명세서 ↗</span></div>
+        <div class="row" style="margin-top:6px"><span class="n">15</span><span class="wf-btn grow" data-go="#err-settlement">정산표 받기</span></div>
+        <div class="note">구독 주문에는 [다시 담기]([13])가 없다(구독 판매는 재주문에 담지 않음, POL-070, 「제안값」). [거래명세서]는 묶음 결제 거래명세서 `/payments/SP-261205-0001/statement`(연결 주문 4건, POL-049), [결제 영수증]은 묶음 결제의 토스 영수증. 예치금만으로 결제한 구독 주문(SCR-048 [예치금으로 결제], 묶음 결제 기록 없음)은 [결제 영수증] 없이 [거래명세서] → `/orders/{id}/statement`(POL-049 예외, POL-071, #10)</div>
+      </div>
+    </div>
+
+    <!-- ===== 로딩 ===== -->
+    <div data-state="loading">
+      <div class="wf-box"><div class="sk w60"></div><div class="sk w40"></div><div class="sk w40"></div></div>
+      <div class="wf-box"><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div></div>
+      <div class="wf-box"><span class="n abs">17</span><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+      <div class="mcard"><div class="sk w40"></div><div class="sk w80"></div></div>
+      <div class="mcard"><div class="sk w40"></div><div class="sk w80"></div></div>
+    </div>
+
+    <!-- ===== 빈 상태(해당 없음) ===== -->
+    <div class="note" data-state="empty">빈 상태 해당 없음 — 상세는 항상 주문 1건을 보여 준다. 없는 주문·다른 그룹 주문 ID는 「에러: 권한 없음」(SCR-006)으로 처리한다 (POL-033).</div>
+
+    <!-- ===== 조회 실패 ===== -->
+    <div class="center" data-state="err-net">
+      <div class="wf-text err">잠시 후 다시 시도해 주세요.</div>
+      <span class="wf-btn sm" style="margin-top:10px" data-go="#pending">다시 시도</span>
+    </div>
+
+    <!-- ===== 권한 없음 → SCR-006 ===== -->
+    <div class="center" data-state="err-forbidden">
+      <div class="wf-text">접근 권한이 없습니다.</div>
+      <span class="wf-btn sm" style="margin-top:10px" data-go="SCR-006-권한없음.html">SCR-006 권한 없음으로 이동</span>
+    </div>
+
+    <!-- [12] 하단 사업자 정보 (POL-043) -->
+    <div class="wf-box none" style="margin-top:16px"><span class="n abs">12</span>
+      <div class="note">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주-0000호 · 제주특별자치도 ○○ · 고객센터 064-000-0000</div>
+      <div class="note"><a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a></div>
+    </div>
+  </div>
+
+  <!-- [9] 아래 버튼 영역 -->
+  <div data-state="pending pending-urgent pending-short pending-over edit-saved cancel-modal dep-confirm dep-changed err-state">
+    <div class="mfoot"><span class="n abs">9</span>
+      <span class="wf-btn grow" data-go="#edit">주문 고치기</span>
+      <span class="wf-btn danger cancel-order grow" data-go="#cancel-modal">주문 취소</span>
+    </div>
+  </div>
+  <div data-state="dep-pending dep-cancel-modal dep-used">
+    <div class="mfoot"><span class="n abs">9</span>
+      <span class="wf-btn grow" data-go="#edit-dep-confirm">주문 고치기</span>
+      <span class="wf-btn danger cancel-order grow" data-go="#dep-cancel-modal">주문 취소</span>
+    </div>
+  </div>
+  <div data-state="va-wait va-cancel-modal toast-copy err-va-cancel err-edit-vaccount">
+    <div class="mfoot" style="flex-wrap:wrap"><span class="n abs">9</span>
+      <div class="wf-text sm" style="width:100%">가상계좌를 받은 주문은 고칠 수 없습니다. 주문을 취소하고 다시 주문해 주세요.</div>
+      <span class="wf-btn danger cancel-order grow" data-go="#va-cancel-modal">주문 취소</span>
+    </div>
+  </div>
+  <div data-state="edit edit-confirm edit-closed edit-remove">
+    <div class="mfoot" style="flex-wrap:wrap"><span class="n abs">9</span>
+      <div class="wf-text" style="width:100%">바뀐 합계 금액 <b data-state="edit edit-confirm edit-remove">115,130원</b><b data-state="edit-closed">135,130원</b></div>
+      <span class="wf-btn grow" data-go="#pending">그만두기</span>
+      <span class="wf-btn primary grow" data-go="#edit-confirm">저장</span>
+    </div>
+  </div>
+  <div data-state="edit-over">
+    <div class="mfoot" style="flex-wrap:wrap"><span class="n abs">9</span>
+      <div class="wf-text" style="width:100%">바뀐 합계 금액 <b>402,430원</b></div>
+      <span class="wf-btn grow" data-go="#pending">그만두기</span>
+      <span class="wf-btn primary grow" data-go="#edit-over">저장</span>
+    </div>
+  </div>
+  <div data-state="edit-bundle">
+    <div class="mfoot" style="flex-wrap:wrap"><span class="n abs">9</span>
+      <div class="wf-text" style="width:100%">바뀐 합계 금액 <b>96,320원</b></div>
+      <span class="wf-btn grow" data-go="#pending">그만두기</span>
+      <span class="wf-btn primary grow" data-go="#edit-bundle">저장</span>
+    </div>
+  </div>
+  <div data-state="edit-dep-confirm">
+    <div class="mfoot" style="flex-wrap:wrap"><span class="n abs">9</span>
+      <div class="wf-text" style="width:100%">바뀐 합계 금액 <b>20,000원</b></div>
+      <div class="wf-text sm" style="width:100%">바뀐 결제할 금액 <b>0원</b></div>
+      <span class="wf-btn grow" data-go="#dep-pending">그만두기</span>
+      <span class="wf-btn primary grow" data-go="#edit-dep-confirm">저장</span>
+    </div>
+  </div>
+  <div data-state="edit-zero">
+    <div class="mfoot" style="flex-wrap:wrap"><span class="n abs">9</span>
+      <div class="wf-text" style="width:100%">바뀐 합계 금액 <b>0원</b></div>
+      <span class="wf-btn grow" data-go="#pending">그만두기</span>
+      <span class="wf-btn primary grow" data-go="#edit-zero">저장</span>
+    </div>
+  </div>
+  <div data-state="paid paid-cancel-modal paid-short-card paid-short-dep err-paid-between reorder-confirm err-reorder-empty err-receipt err-settlement err-after-paid">
+    <div class="mfoot"><span class="n abs">9</span>
+      <span class="wf-btn danger cancel-order grow" data-go="#paid-cancel-modal">주문 취소</span>
+    </div>
+  </div>
+  <div data-state="paid-va err-refund-required paid-va-cancel-modal paid-short-va err-refund-account">
+    <div class="mfoot"><span class="n abs">9</span>
+      <span class="wf-btn danger cancel-order grow" data-go="#paid-va-cancel-modal">주문 취소</span>
+    </div>
+  </div>
+  <div data-state="dep-paid dep-paid-cancel-modal edit-dep-saved">
+    <div class="mfoot"><span class="n abs">9</span>
+      <span class="wf-btn danger cancel-order grow" data-go="#dep-paid-cancel-modal">주문 취소</span>
+    </div>
+  </div>
+  <div data-state="partial shipped shipped-nourl err-has-invoice">
+    <div class="mfoot"><span class="n abs">9</span>
+      <span class="wf-text">송장이 등록된 주문은 취소할 수 없습니다. 관리자에게 문의해 주세요.</span>
+    </div>
+  </div>
+  <div data-state="sub-unpaid sub-va sub-paid">
+    <div class="mfoot" style="flex-wrap:wrap"><span class="n abs">9</span>
+      <div class="wf-text sm" style="width:100%">구독 주문은 관리자에게 변경을 요청해 주세요.</div>
+      <span class="wf-btn primary grow" data-state="sub-unpaid" data-go="SCR-048-구독묶음결제.html">결제하기</span>
+    </div>
+  </div>
+
+  <!-- [10] 주문 취소 확인 창 (POL-020 — 결제 단계별 문구) -->
+  <div class="dim-bg" data-state="cancel-modal va-cancel-modal dep-cancel-modal edit-zero paid-cancel-modal paid-va-cancel-modal err-refund-account dep-paid-cancel-modal"></div>
+  <div class="modal" data-state="cancel-modal edit-zero"><span class="n abs">10</span>
+    <h2>주문 취소</h2>
+    <div class="wf-text">주문을 취소할까요? 취소하면 되돌릴 수 없습니다.</div>
+    <div class="note" data-state="edit-zero">고치기 모드에서 모든 칸을 0으로 하고 [저장] → 저장 대신 전체 취소 확인 창(POL-020)</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#pending">닫기</span>
+      <span class="wf-btn danger-fill cancel-order" data-go="#cancel-self">주문 취소</span>
+    </div>
+  </div>
+  <div class="modal" data-state="dep-cancel-modal"><span class="n abs">10</span>
+    <h2>주문 취소</h2>
+    <div class="wf-text">주문을 취소할까요? 취소하면 되돌릴 수 없습니다.</div>
+    <div class="wf-text" style="margin-top:6px">예치금 30,000원은 바로 돌려받습니다.</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#dep-pending">닫기</span>
+      <span class="wf-btn danger-fill cancel-order" data-go="#cancel-dep">주문 취소</span>
+    </div>
+  </div>
+  <div class="modal" data-state="va-cancel-modal"><span class="n abs">10</span>
+    <h2>주문 취소</h2>
+    <div class="wf-text">주문을 취소할까요? 받은 가상계좌도 함께 취소되어 입금할 수 없게 됩니다.</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#va-wait">닫기</span>
+      <span class="wf-btn danger-fill cancel-order" data-go="#cancel-self">주문 취소</span>
+    </div>
+  </div>
+  <div class="modal" data-state="paid-cancel-modal"><span class="n abs">10</span>
+    <h2>주문 취소</h2>
+    <div class="wf-text">결제한 주문을 취소할까요? 카드 결제 135,130원이 바로 취소됩니다. 취소하면 되돌릴 수 없습니다.</div>
+    <div class="note">카드에 예치금을 함께 쓴 주문이면 끝에 「예치금 {n}원은 바로 돌려받습니다.」, {금액} = PG 몫 (POL-020). [주문 취소] 요청에는 화면을 열 때 본 결제 진행 표시 `seenPaymentStatus`를 담는다(POL-020, #21)</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#paid">닫기</span>
+      <span class="wf-btn danger-fill cancel-order" data-go="#cancel-card">주문 취소</span>
+    </div>
+  </div>
+  <div class="modal" data-state="paid-va-cancel-modal err-refund-account"><span class="n abs">10</span>
+    <h2>주문 취소</h2>
+    <div class="wf-text">결제한 주문을 취소할까요? 환불 받을 계좌를 넣어 주세요. 관리자가 확인한 뒤 135,130원을 보내 드립니다.</div>
+    <div style="position:relative;margin-top:8px"><span class="n abs">27</span>
+      <div class="fld"><label>은행 *</label><span class="wf-input full">○○은행 ▾</span></div>
+      <div class="fld"><label>계좌번호 *</label><span class="wf-input full" data-state="paid-va-cancel-modal">숫자만 6~20자리</span><span class="wf-input full" data-state="err-refund-account">123-45</span></div>
+      <div class="fld"><label>예금주 *</label><span class="wf-input full">김철수</span></div>
+      <div class="wf-text err" data-state="err-refund-account">환불 계좌를 확인해 주세요. 계좌번호는 숫자 6~20자리, 예금주는 1~20자입니다.</div>
+    </div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#paid-va">닫기</span>
+      <span class="wf-btn danger-fill cancel-order" data-go="#cancel-va-refund">주문 취소</span>
+    </div>
+  </div>
+  <div class="modal" data-state="dep-paid-cancel-modal"><span class="n abs">10</span>
+    <h2>주문 취소</h2>
+    <div class="wf-text">결제한 주문을 취소할까요? 예치금 56,430원을 바로 돌려받습니다.</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#dep-paid">닫기</span>
+      <span class="wf-btn danger-fill cancel-order" data-go="#cancel-dep-paid">주문 취소</span>
+    </div>
+  </div>
+
+  <!-- [18] 주문 고치기 확인 창 (POL-020) -->
+  <div class="dim-bg" data-state="edit-confirm edit-dep-confirm"></div>
+  <div class="modal" data-state="edit-confirm"><span class="n abs">18</span>
+    <h2>주문 고치기</h2>
+    <div class="wf-text">주문을 고칠까요? 바뀐 합계 금액 115,130원</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#edit">닫기</span>
+      <span class="wf-btn primary" data-go="#edit-saved">고치기</span>
+    </div>
+  </div>
+  <div class="modal" data-state="edit-dep-confirm"><span class="n abs">18</span>
+    <h2>주문 고치기</h2>
+    <div class="wf-text">주문을 고칠까요? 바뀐 합계 금액 20,000원</div>
+    <div class="wf-text" style="margin-top:6px">예치금 10,000원은 바로 돌려받습니다.</div>
+    <div class="note">돌려받을 몫 = max(0, 사용액 30,000 − 새 합계 금액 20,000) (POL-065)</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#dep-pending">닫기</span>
+      <span class="wf-btn primary" data-go="#edit-dep-saved">고치기</span>
+    </div>
+  </div>
+
+  <!-- [22] 배송지 빼기 확인 창 (고치기 모드, SCR-008 [25]와 같은 모양) -->
+  <div class="dim-bg" data-state="edit-remove"></div>
+  <div class="modal" data-state="edit-remove"><span class="n abs">22</span>
+    <h2>배송지를 뺄까요?</h2>
+    <div class="wf-text">3 안성 모임집을 이 주문에서 뺍니다.<br>이 배송지에 넣은 상품 수량(당근 0박스, 유정란 6줄, 흑돼지 삼겹살 1팩)도 함께 빠지고, 뒤 배송지 순번이 다시 매겨집니다.</div>
+    <div class="wf-text sm" style="color:#777;margin-top:6px">주소록의 수령인은 지워지지 않습니다.</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#edit">취소</span>
+      <span class="wf-btn danger-fill" data-go="#edit">배송지 빼기</span>
+    </div>
+  </div>
+
+  <!-- [24] 예치금 사용 확인 창 (POL-065, SCR-010 [18]과 같음) -->
+  <div class="dim-bg" data-state="dep-confirm dep-changed"></div>
+  <div class="modal" data-state="dep-confirm dep-changed"><span class="n abs">24</span>
+    <h2>예치금으로 결제</h2>
+    <div class="wf-text err" data-state="dep-changed">예치금 잔액이나 결제할 금액이 바뀌었습니다. 다시 확인해 주세요.</div>
+    <div class="wf-text" data-state="dep-confirm">예치금 30,000원을 사용합니다. 남는 예치금은 0원입니다.</div>
+    <div class="wf-text" data-state="dep-changed">예치금 20,000원을 사용합니다. 남는 예치금은 0원입니다.</div>
+    <div class="note" data-state="dep-changed">팝업을 연 뒤 다른 담당자가 예치금을 써 잔액 30,000 → 20,000원. 예치금은 빠지지 않았다 (409 DEPOSIT_CHANGED)</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#pending">닫기</span>
+      <span class="wf-btn primary" data-go="#dep-used">예치금 사용</span>
+    </div>
+  </div>
+
+  <!-- [16] 다시 담기 확인 창 (POL-047) -->
+  <div class="dim-bg" data-state="reorder-confirm"></div>
+  <div class="modal" data-state="reorder-confirm"><span class="n abs">16</span>
+    <h2>다시 담기</h2>
+    <div class="wf-text">작성 중인 주문서가 있습니다. 지난 주문 내용으로 바꿀까요?</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#paid">취소</span>
+      <span class="wf-btn primary" data-go="SCR-008-주문서.html#reorder">바꾸기</span>
+    </div>
+  </div>
+
+  <!-- [11] 토스트 -->
+  <div class="toast" data-state="toast-copy"><span class="n abs">11</span>복사되었습니다</div>
+  <div class="toast" data-state="edit-saved edit-dep-saved"><span class="n abs">11</span>저장되었습니다</div>
+</div>
+
+<!-- ================= 데스크톱 틀 (768px 이상, D-72) ================= -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <div class="dbar"><span class="n abs">1</span>
+    <span class="logo" data-go="SCR-007-상품목록.html">와일드오차드</span>
+    <nav class="dnav">
+      <a data-go="SCR-008-주문서.html"><span class="ic"></span>주문하기</a>
+      <a data-go="SCR-007-상품목록.html"><span class="ic"></span>상품 보기</a>
+      <a class="on" data-go="SCR-011-내주문.html"><span class="ic"></span>내 주문</a>
+      <a data-go="SCR-013-주소록.html"><span class="ic"></span>주소록</a>
+      <a data-go="SCR-016-내정보.html"><span class="ic"></span>내 정보</a>
+
+    </nav>
+    <span class="who">안성3구역 · 김철수 님</span><span class="dlogout" role="button" data-go="SCR-001-로그인.html">로그아웃</span>
+  </div>
+  <div class="dbody">
+    <div class="dhead"><a class="back" data-go="SCR-011-내주문.html">‹ 내 주문</a><h1>주문 상세</h1></div>
+    <div class="dcols" data-state="pending pending-urgent paid dep-confirm paid-cancel-modal">
+      <!-- 왼쪽 본문 -->
+      <div>
+        <!-- [5] 상품 -->
+        <div class="wf-box none" style="margin:0"><span class="n abs">5</span>
+          <div class="sec-title">상품</div>
+          <div class="os-list"><div class="os-row"><div class="os-main"><b><a data-go="SCR-031-상품상세.html#closed">당근</a></b><span class="os-sub">20,000원 × 3박스</span></div><div class="os-side"><b class="os-amt">60,000원</b></div></div><div class="os-row"><div class="os-main"><b><a data-go="SCR-031-상품상세.html">유정란</a></b><span class="os-sub">9,900원 × 6줄</span></div><div class="os-side"><b class="os-amt">59,400원</b></div></div><div class="os-row"><div class="os-main"><b><a data-go="SCR-031-상품상세.html">흑돼지 삼겹살</a></b><span class="os-sub">10,000원 × 1팩</span></div><div class="os-side"><b class="os-amt">10,000원</b></div></div></div>
+        </div>
+        <!-- [6]·[7] 배송지 2열 -->
+        <div class="wf-box none" style="margin-top:16px"><span class="n abs">6</span>
+          <div class="sec-title">배송지 <span class="sec-sub">3곳 · 배송지를 바꾸려면 관리자에게 문의해 주세요.</span></div>
+          <div class="dgrid2" style="margin-top:8px">
+          <div class="mcard dcard ro" style="margin:0">
+            <div class="dc-head"><span class="dc-name">수령인 A</span><span class="chip">개별</span></div>
+            <div class="dc-addr">(○○○○○) 경기 안성시 ○○읍 ○○로 00 101동<div class="dc-meta">010-****-5678</div></div>
+            <div class="dc-sep"></div>
+            <div class="sec-title dc-sec">배송품목</div>
+            <div data-state="pending pending-urgent paid dep-confirm paid-cancel-modal"><div class="wf-text">당근 1박스 · 20,000원</div><div class="dc-amt"><span class="n abs">19</span><div>배송비 0원</div><div class="tot">배송지 합계 20,000원</div></div></div>
+            <div class="wf-box" style="margin:8px 0 0" data-state="paid paid-cancel-modal"><span class="wf-text">출고 준비 중</span></div>
+          </div>
+          <div class="mcard dcard ro" style="margin:0">
+            <div class="dc-head"><span class="dc-name">수령인 B</span><span class="chip">개별</span></div>
+            <div class="dc-addr">(○○○○○) 경기 안성시 ○○면 ○○길 00<div class="dc-meta">010-****-1234</div></div>
+            <div class="dc-sep"></div>
+            <div class="sec-title dc-sec">배송품목</div>
+            <div data-state="pending pending-urgent paid dep-confirm paid-cancel-modal"><div class="wf-text">당근 1박스 · 20,000원</div><div class="dc-amt"><div>배송비 0원</div><div class="tot">배송지 합계 20,000원</div></div></div>
+            <div class="wf-box" style="margin:8px 0 0" data-state="paid paid-cancel-modal"><span class="wf-text">출고 준비 중</span></div>
+          </div>
+          <div class="mcard dcard ro" style="margin:0">
+            <div class="dc-head"><span class="dc-name">안성 모임집</span><span class="chip">모임집</span></div>
+            <div class="dc-addr">(○○○○○) 경기 안성시 ○○읍 ○○로 00<div class="dc-meta">031-***-4567</div></div>
+            <div class="dc-sep"></div>
+            <div class="sec-title dc-sec">배송품목</div>
+            <div data-state="pending pending-urgent paid dep-confirm paid-cancel-modal"><div class="wf-text">당근 1박스 · 20,000원</div><div class="wf-text">유정란 6줄 · 59,400원</div><div class="wf-text">흑돼지 삼겹살 1팩 · 10,000원</div><div class="dc-amt"><div>배송비 9,000원</div><div class="tot">배송지 합계 98,400원</div></div></div>
+            <div class="dc-msg" style="margin-top:4px">배송 메시지 · 경비실에 맡겨 주세요</div>
+            <div class="wf-box" style="margin:8px 0 0" data-state="paid paid-cancel-modal"><span class="wf-text">출고 준비 중</span></div>
+          </div>
+          </div>
+          <div class="note" data-state="paid paid-cancel-modal"><span class="n">7</span>배송 상태는 카드마다 — 송장번호·[송장번호 복사]·[배송 조회 ↗] / 「출고 준비 중」</div>
+          <div class="note" data-state="pending pending-urgent paid dep-confirm paid-cancel-modal">[19] 배송지 합계 = 상품 금액 + 배송비(선교비 빼기 전). 20,000 + 20,000 + 98,400 = 138,400원 − 선교비 3,270원 = 합계 금액 135,130원 (POL-062, D-77)</div>
+        </div>
+        <div class="note">[8] 취소·환불 내역은 있을 때 왼쪽 본문 맨 아래(모바일과 같은 내용). 768 ~ 1023px에서는 오른쪽 패널이 이 본문 아래로 간다</div>
+      </div>
+      <!-- 오른쪽 고정 패널 -->
+      <div class="aside">
+        <div class="os-card"><span class="n abs">2</span><div class="os-chead"><b class="os-cno">261124-0012</b><span class="os-cbadges"><span data-state="pending pending-urgent dep-confirm"><span class="st wait">결제대기</span> <span class="st wait">결제 전</span></span>
+            <span data-state="paid paid-cancel-modal"><span class="st ok">결제완료</span></span></span></div><div class="os-cbody">          <div class="kv"><b>주문 접수</b>11월 24일(화) 오전 10:30</div>
+          <div class="kv"><b>주문자</b>김철수</div>
+          <div class="kv"><b>합계 금액</b>135,130원</div></div>
+        </div>
+        <!-- [4] 결제 안내 (결제대기: [17] 안) -->
+        <div class="wf-box none os-wrap" style="margin-top:12px" data-state="pending pending-urgent dep-confirm"><span class="n abs">4</span>
+          <div class="sec-title">결제 안내</div>
+          <div class="os-amts" style="position:relative"><span class="n abs">17</span><div class="os-arows"><div class="amt"><span>상품 금액</span><span>129,400원</span></div><div class="amt"><span>선교비 <span class="sub">흑돼지 3% · 계란 5%</span></span><span>−3,270원</span></div><div class="amt"><span>배송비</span><span>9,000원</span></div></div><div class="os-pay"><div class="amt pay"><span>결제하실 금액</span><span>135,130원</span></div></div></div>
+          <div class="due-box" style="margin-top:10px" data-state="pending dep-confirm"><span class="due-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="due-main"><span class="due-lab">결제 기한 · 23시간 50분 남음</span><b class="due-dt">11월 25일(수) 오전 10:30까지</b><span class="due-sub">지나면 주문이 자동으로 취소됩니다.</span></div></div>
+          <div class="due-box" style="margin-top:10px" data-state="pending-urgent"><span class="due-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="due-main"><span class="due-lab">결제 기한 · 3시간 10분 남음 <span class="st urgent">기한 임박</span></span><b class="due-dt">11월 25일(수) 오전 10:30까지</b><span class="due-sub">지나면 주문이 자동으로 취소됩니다.</span></div></div>
+          <div class="pay-guide" style="margin-top:10px">카드나 가상계좌로 결제할 수 있습니다. 담당자 본인이 아니어도(교회·구역 카드, 회계 담당 입금) 결제할 수 있습니다.</div>
+          <div class="row" style="margin-top:10px"><span class="wf-btn primary grow" data-go="SCR-010-주문완료.html#card-starting">카드로 결제</span><span class="wf-btn grow" data-go="SCR-010-주문완료.html#banksheet">가상계좌로 결제</span></div>
+          <div style="position:relative;margin-top:10px"><span class="n abs">23</span><div class="wf-text" style="font-size:15px">예치금 잔액 30,000원</div><span class="wf-btn" style="display:block;text-align:center;margin-top:6px" data-go="#dep-confirm">예치금으로 결제</span></div>
+        </div>
+        <!-- [4] 결제 완료 + [17] 모든 줄 -->
+        <div data-state="paid paid-cancel-modal">
+          <div class="wf-box none os-wrap" style="margin-top:12px"><span class="n abs">4</span><div class="os-paid"><span class="os-pchk">✓</span><div class="os-pmain"><b>결제 완료</b><span class="os-pdate">11월 24일(화) 오전 10:41</span></div><div class="os-pamt"><span>카드</span><b>135,130원</b></div></div></div>
+          <div class="wf-box none os-wrap"><span class="n abs">17</span><div class="os-amts" style="position:relative"><div class="os-arows"><div class="amt"><span>상품 금액</span><span>129,400원</span></div><div class="amt"><span>선교비 <span class="sub">흑돼지 3% · 계란 5%</span></span><span>−3,270원</span></div><div class="amt"><span>배송비</span><span>9,000원</span></div></div><div class="os-pay"><div class="amt total"><span>합계 금액</span><span>135,130원</span></div></div></div></div>
+        </div>
+        <!-- [9] 버튼 영역 (아래 고정 바 대신) -->
+        <div style="position:relative;margin-top:12px"><span class="n abs">9</span>
+          <div class="row" data-state="pending pending-urgent dep-confirm"><span class="wf-btn grow" data-go="#edit">주문 고치기</span><span class="wf-btn danger cancel-order grow" data-go="#cancel-modal">주문 취소</span></div>
+          <div class="row" data-state="paid paid-cancel-modal"><span class="wf-btn danger cancel-order grow" data-go="#paid-cancel-modal">주문 취소</span></div>
+          <div class="note" data-state="paid">결제완료이고 송장이 하나도 없으면 전체 취소만 된다. 송장이 있으면 버튼 대신 「송장이 등록된 주문은 취소할 수 없습니다. 관리자에게 문의해 주세요.」(POL-020)</div>
+        </div>
+        <!-- [13]~[15] 주문 도구 -->
+        <div style="margin-top:14px;border-top:1px solid #ddd;padding-top:10px" data-state="pending pending-urgent paid dep-confirm paid-cancel-modal">
+          <div class="wf-text sm"><b>주문 도구</b></div>
+          <div class="row" style="margin-top:6px"><span class="n">13</span><span class="wf-btn grow" data-state="pending pending-urgent dep-confirm" data-go="SCR-008-주문서.html#reorder">다시 담기</span><span class="wf-btn grow" data-state="paid paid-cancel-modal" data-go="#reorder-confirm">다시 담기</span></div>
+          <div class="row" style="margin-top:6px" data-state="paid paid-cancel-modal"><span class="n">14</span><span class="wf-btn grow" data-go="#err-receipt">결제 영수증 ↗</span><span class="wf-btn grow" data-go="SCR-034-거래명세서.html">거래명세서 ↗</span></div>
+          <div class="row" style="margin-top:6px"><span class="n">15</span><span class="wf-btn grow" data-go="#err-settlement">정산표 받기</span></div>
+        </div>
+      </div>
+    </div>
+      <div class="wf-box none" style="margin-top:24px;border-top:1px solid #ddd;padding-top:10px"><span class="n">12</span>
+        <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+        <div class="foot-links row" style="gap:12px;margin-top:4px;flex-wrap:wrap"><span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span><span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span><span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span></div>
+      </div>
+  </div>
+  <!-- [24]·[10] 확인 창: 가운데 520px -->
+  <div class="dim-bg" data-state="dep-confirm paid-cancel-modal"></div>
+  <div class="modal" data-state="dep-confirm"><span class="n abs">24</span>
+    <h2>예치금으로 결제</h2>
+    <div class="wf-text">예치금 30,000원을 사용합니다. 남는 예치금은 0원입니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#pending">닫기</span><span class="wf-btn primary" data-go="#dep-used">예치금 사용</span></div>
+    <div class="note">Enter = [예치금 사용], Esc = [닫기]. [10] 주문 취소·[16] 다시 담기·[18] 주문 고치기·[22] 배송지 빼기 확인 창도 같은 520px 창</div>
+  </div>
+  <div class="modal" data-state="paid-cancel-modal"><span class="n abs">10</span>
+    <h2>주문 취소</h2>
+    <div class="wf-text">결제한 주문을 취소할까요? 카드 결제 135,130원이 바로 취소됩니다. 취소하면 되돌릴 수 없습니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#paid">닫기</span><span class="wf-btn danger-fill cancel-order" data-go="#cancel-card">주문 취소</span></div>
+  </div>
+</div>
+</body>
+</html>

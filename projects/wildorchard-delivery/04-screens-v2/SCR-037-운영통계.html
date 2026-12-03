@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-037 운영 통계 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .cells { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cells .cell { flex: 1; min-width: 160px; border: 1px solid #bbb; border-radius: 8px; padding: 10px 12px; background: #fff; }
+  .cells .cell .lb { font-size: 12px; color: #666; }
+  .cells .cell .v { font-size: 20px; font-weight: bold; margin-top: 2px; }
+  .cells .cell .f { font-size: 11px; color: #777; margin-top: 6px; line-height: 1.5; }
+  .chart { display: flex; align-items: flex-end; gap: 28px; height: 150px; padding: 8px 16px 0; border-bottom: 1px solid #777; }
+  .chart .col { display: flex; flex-direction: column; align-items: center; }
+  .chart .bars { display: flex; align-items: flex-end; gap: 3px; height: 126px; }
+  .chart .bar { width: 22px; background: #555; }
+  .chart .bar.rf { background: #fff; border: 1px solid #555; }
+  .chart .lbl { font-size: 11px; color: #555; margin-top: 4px; }
+  .legend { font-size: 12px; color: #555; margin: 6px 16px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; background: #555; margin: 0 4px 0 10px; vertical-align: middle; }
+  .legend i.rf { background: #fff; border: 1px solid #555; }
+  tr.sum td { font-weight: bold; border-top: 2px solid #777; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-037 운영 통계</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-037-운영통계.md">SCR-037-운영통계.md</a>
+  <div class="tags">REQ-045 · POL-001, POL-016, POL-030, POL-033, POL-043, POL-054, POL-057 · /admin/stats · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본: 매출 추이</button>
+  <button data-s="tab-products" onclick="setState('tab-products')">상품·판매 탭</button>
+  <button data-s="tab-groups" onclick="setState('tab-groups')">그룹·지역 탭</button>
+  <button data-s="groups-none" onclick="setState('groups-none')">그룹: 주문 없는 그룹 보기</button>
+  <button data-s="tab-kpi" onclick="setState('tab-kpi')">성공 기준 지표 탭</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="error-range" onclick="setState('error-range')">에러: 시작일이 늦음</button>
+  <button data-s="error-366" onclick="setState('error-366')">에러: 366일 초과</button>
+  <button data-s="error-day92" onclick="setState('error-day92')">에러: 일 단위 92일 초과</button>
+  <button data-s="error-future" onclick="setState('error-future')">에러: 오늘 이후 날짜</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-045-판매관리.html">판매 관리</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a href="SCR-043-재고현황.html">재고 현황</a>
+    <a href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a class="on" href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 + [8] 엑셀 다운로드 -->
+    <div class="pagehead"><span class="n abs">2</span>
+      <h1>운영 통계</h1><span class="spacer"></span>
+    </div>
+
+    <!-- [3] 탭 -->
+    <div class="wf-box none"><span class="n abs">3</span>
+      <div class="tabs">
+        <div class="cur" data-state="default loading empty error-range error-366 error-day92 error-future err-load">매출 추이</div><div data-state="tab-products tab-groups groups-none tab-kpi" data-go="#default">매출 추이</div>
+        <div class="cur" data-state="tab-products">상품·판매</div><div data-state="default loading empty error-range error-366 error-day92 error-future err-load tab-groups groups-none tab-kpi" data-go="#tab-products">상품·판매</div>
+        <div class="cur" data-state="tab-groups groups-none">그룹·지역</div><div data-state="default loading empty error-range error-366 error-day92 error-future err-load tab-products tab-kpi" data-go="#tab-groups">그룹·지역</div>
+        <div class="cur" data-state="tab-kpi">성공 기준 지표</div><div data-state="default loading empty error-range error-366 error-day92 error-future err-load tab-products tab-groups groups-none" data-go="#tab-kpi">성공 기준 지표</div>
+      </div>
+    </div>
+
+    <!-- [4] 기간 바 -->
+    <div class="filterbar"><span class="n abs">4</span>
+      기간
+      <span class="wf-input val" data-state="default tab-products tab-groups groups-none tab-kpi loading err-load error-day92">2026-11-01</span>
+      <span class="wf-input val" data-state="empty">2026-11-01</span>
+      <span class="wf-input val err" data-state="error-range">2026-11-30</span>
+      <span class="wf-input val err" data-state="error-366">2025-10-01</span>
+      <span class="wf-input val" data-state="error-future">2026-11-01</span>
+      ~
+      <span class="wf-input val" data-state="default tab-products tab-groups groups-none tab-kpi loading empty err-load error-range error-366 error-day92">2026-11-24</span>
+      <span class="wf-input val err" data-state="error-future">2026-12-31</span>
+      <span class="wf-btn sm">이번 주</span><span class="wf-btn sm">이번 달</span><span class="wf-btn sm">지난달</span><span class="wf-btn sm" data-go="#error-day92">최근 3개월</span>
+      <span data-state="default loading empty error-range error-366 error-future err-load">단위 <span class="wf-btn sm">일</span><span class="wf-btn sm primary">주</span><span class="wf-btn sm">월</span></span>
+      <span data-state="error-day92">단위 <span class="wf-btn sm primary">일</span><span class="wf-btn sm">주</span><span class="wf-btn sm">월</span></span>
+      <span class="wf-btn sm primary" data-go="#loading">조회</span>
+      <div style="width:100%" data-state="error-range"><span class="wf-text err">시작일이 종료일보다 늦습니다.</span></div>
+      <div style="width:100%" data-state="error-366"><span class="wf-text err">기간은 최대 366일까지 고를 수 있습니다.</span></div>
+      <div style="width:100%" data-state="error-day92"><span class="wf-text err">기간이 92일보다 길면 일 단위로 볼 수 없습니다. 주나 월 단위를 골라 주세요.</span> <span class="note">(기간 2026-08-25 ~ 2026-11-24, 92일 초과 예)</span></div>
+      <div style="width:100%" data-state="error-future"><span class="wf-text err">오늘 이후 날짜는 고를 수 없습니다.</span></div>
+    </div>
+
+    <!-- [5] 합계 칸 -->
+    <div class="wf-box none"><span class="n abs">5</span>
+      <div class="cells" data-state="default error-range error-366 error-day92 error-future">
+        <div class="cell"><div class="lb">결제 금액</div><div class="v">3,033,000원</div></div>
+        <div class="cell"><div class="lb">환불 금액</div><div class="v">102,000원</div></div>
+        <div class="cell"><div class="lb">순매출</div><div class="v">2,931,000원</div></div>
+        <div class="cell"><div class="lb">카드 : 가상계좌</div><div class="v">61% : 39%</div><div class="f">금액 기준</div></div>
+      </div>
+      <div class="cells" data-state="empty">
+        <div class="cell"><div class="lb">결제 금액</div><div class="v">0원</div></div>
+        <div class="cell"><div class="lb">환불 금액</div><div class="v">0원</div></div>
+        <div class="cell"><div class="lb">순매출</div><div class="v">0원</div></div>
+        <div class="cell"><div class="lb">카드 : 가상계좌</div><div class="v">—</div></div>
+      </div>
+      <div class="cells" data-state="loading">
+        <div class="cell"><div class="lb">결제 금액</div><div class="v">…</div></div>
+        <div class="cell"><div class="lb">환불 금액</div><div class="v">…</div></div>
+        <div class="cell"><div class="lb">순매출</div><div class="v">…</div></div>
+        <div class="cell"><div class="lb">카드 : 가상계좌</div><div class="v">…</div></div>
+      </div>
+      <div class="cells" data-state="tab-products">
+        <div class="cell"><div class="lb">판매</div><div class="v">4건</div></div>
+        <div class="cell"><div class="lb">판매된 수량</div><div class="v">242</div></div>
+        <div class="cell"><div class="lb">매출</div><div class="v">3,342,000원</div><div class="f">판매 오픈 시각이 기간 안인 판매 기준 — 매출 추이 합계와 다를 수 있음</div></div>
+      </div>
+      <div class="cells" data-state="tab-groups groups-none">
+        <div class="cell"><div class="lb">주문</div><div class="v">64건</div></div>
+        <div class="cell"><div class="lb">결제 금액</div><div class="v">3,033,000원</div></div>
+        <div class="cell"><div class="lb">환불 금액</div><div class="v">102,000원</div></div>
+        <div class="cell"><div class="lb">순매출</div><div class="v">2,931,000원</div></div>
+      </div>
+      <div class="cells" data-state="tab-kpi">
+        <div class="cell"><div class="lb">결제 기한 내 결제율</div><div class="v">90%</div>
+          <div class="f">기간 안에 접수된 주문 중 결제가 끝났거나 자동 취소된 주문 대비, 결제 기한 안에 결제 완료된 주문. 결제 전 취소·아직 기한이 남은 결제대기는 빠지고, 기한 후 결제는 분자에서 빠진다</div></div>
+        <div class="cell"><div class="lb">결제 후 재고 부족</div><div class="v">3건</div><div class="wf-text sm">4박스 · 환불 80,000원</div>
+          <div class="f">기간 안에 부족 처리 확정으로 줄어든 주문 중 결제를 마친 주문</div></div>
+        <div class="cell"><div class="lb">담당자 사용률 <span class="chip">지금 기준</span></div><div class="v">50%</div><div class="wf-text sm">첫 로그인 완료 75%</div>
+          <div class="f">사용 담당자 중 첫 로그인을 마치고 결제를 1번 이상 한 담당자</div>
+          <span class="wf-btn sm link" data-go="SCR-039-담당자사용현황.html">담당자 사용 현황 보기</span></div>
+        <div class="cell"><div class="lb">오배송 건수</div><div class="v" style="font-size:14px">관리자 집계 — 시스템 집계 없음</div></div>
+      </div>
+    </div>
+
+    <!-- [6] 매출 그래프 (매출 추이 탭만) -->
+    <div class="wf-box none" data-state="default error-range error-366 error-day92 error-future"><span class="n abs">6</span>
+      <div class="chart">
+        <div class="col"><div class="bars"><div class="bar" style="height:1px"></div><div class="bar rf" style="height:1px"></div></div><div class="lbl">11/1</div></div>
+        <div class="col"><div class="bars"><div class="bar" style="height:53px" title="11/2 결제 540,000원 · 환불 0원"></div><div class="bar rf" style="height:1px"></div></div><div class="lbl">11/2</div></div>
+        <div class="col"><div class="bars"><div class="bar" style="height:84px" title="11/9 결제 846,000원 · 환불 24,000원"></div><div class="bar rf" style="height:3px"></div></div><div class="lbl">11/9</div></div>
+        <div class="col"><div class="bars"><div class="bar" style="height:120px" title="11/16 결제 1,215,000원 · 환불 60,000원"></div><div class="bar rf" style="height:6px"></div></div><div class="lbl">11/16</div></div>
+        <div class="col"><div class="bars"><div class="bar" style="height:43px" title="11/23 결제 432,000원 · 환불 18,000원"></div><div class="bar rf" style="height:2px"></div></div><div class="lbl">11/23</div></div>
+      </div>
+      <div class="legend"><i></i>결제 <i class="rf"></i>환불 · 막대에 마우스를 올리면 「{칸} 결제 {n}원 · 환불 {n}원」</div>
+    </div>
+
+    <!-- [7] 표 -->
+    <div class="wf-box none" data-state="default error-range error-366 error-day92 error-future"><span class="n abs">7</span>
+      <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span style="position:relative"><span class="n abs">8</span> <span class="wf-btn" data-state="default tab-products tab-groups groups-none tab-kpi">엑셀 다운로드</span> <span class="wf-btn dis" data-state="loading empty error-range error-366 error-day92 error-future err-load">엑셀 다운로드</span> </span></span></div>
+      <table class="wf" data-count="off">
+        <thead><tr><th>기간</th><th class="num">결제 건수</th><th class="num">결제 금액</th><th class="num">환불 금액</th><th class="num">순매출</th><th class="num">카드</th><th class="num">가상계좌</th></tr></thead>
+        <tbody>
+          <tr><td>11월 1일(일)</td><td class="num">0</td><td class="num">0원</td><td class="num">0원</td><td class="num">0원</td><td class="num">0원</td><td class="num">0원</td></tr>
+          <tr><td>11월 2일(월) ~ 11월 8일(일)</td><td class="num">12</td><td class="num">540,000원</td><td class="num">0원</td><td class="num">540,000원</td><td class="num">324,000원</td><td class="num">216,000원</td></tr>
+          <tr><td>11월 9일(월) ~ 11월 15일(일)</td><td class="num">18</td><td class="num">846,000원</td><td class="num">24,000원</td><td class="num">822,000원</td><td class="num">510,000원</td><td class="num">336,000원</td></tr>
+          <tr><td>11월 16일(월) ~ 11월 22일(일)</td><td class="num">25</td><td class="num">1,215,000원</td><td class="num">60,000원</td><td class="num">1,155,000원</td><td class="num">765,000원</td><td class="num">450,000원</td></tr>
+          <tr><td>11월 23일(월) ~ 11월 24일(화)</td><td class="num">9</td><td class="num">432,000원</td><td class="num">18,000원</td><td class="num">414,000원</td><td class="num">252,000원</td><td class="num">180,000원</td></tr>
+          <tr class="sum"><td>합계</td><td class="num">64</td><td class="num">3,033,000원</td><td class="num">102,000원</td><td class="num">2,931,000원</td><td class="num">1,851,000원</td><td class="num">1,182,000원</td></tr>
+        </tbody>
+      </table>
+      <div class="note" style="margin-top:6px">결제 = 결제 완료 시각, 환불 = 환불 완료 시각·직접 환불일 기준. 다른 기간에 결제된 주문의 환불도 이 기간 환불로 센다 — 순매출이 음수일 수 있음 (POL-054). 기간 경계에서 잘린 주는 잘린 날짜로 표시</div>
+    </div>
+
+    <div class="wf-box none" data-state="tab-products"><span class="n abs">7</span>
+      <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span style="position:relative"><span class="n abs">8</span> <span class="wf-btn" data-state="default tab-products tab-groups groups-none tab-kpi">엑셀 다운로드</span> <span class="wf-btn dis" data-state="loading empty error-range error-366 error-day92 error-future err-load">엑셀 다운로드</span> </span></span></div>
+      <table class="wf" data-count="off">
+        <thead><tr><th>상품명</th><th>오픈일</th><th>상태</th><th class="num">판매 수량</th><th class="num">판매된 수량</th><th class="num">판매율</th><th class="num">매출</th><th class="num">재고 부족 취소</th><th class="num">담당자·관리자 취소</th></tr></thead>
+        <tbody>
+          <tr><td><a href="SCR-029-판매상세.html">유정란</a></td><td>11월 2일(월)</td><td><span class="st">마감</span></td><td class="num">100</td><td class="num">96</td><td class="num">96%</td><td class="num">1,152,000원</td><td class="num">0</td><td class="num">2</td></tr>
+          <tr><td><a href="SCR-029-판매상세.html">녹차</a></td><td>11월 16일(월)</td><td><span class="st ok">판매중</span></td><td class="num">200</td><td class="num">50</td><td class="num">25%</td><td class="num">750,000원</td><td class="num">0</td><td class="num">1</td></tr>
+          <tr><td><a href="SCR-029-판매상세.html">유정란</a></td><td>11월 16일(월)</td><td><span class="st">마감</span></td><td class="num">60</td><td class="num">60</td><td class="num">100%</td><td class="num">720,000원</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><td><a href="SCR-029-판매상세.html">감자</a></td><td>11월 9일(월)</td><td><span class="st">마감</span></td><td class="num">40</td><td class="num">36</td><td class="num">90%</td><td class="num">720,000원</td><td class="num">4</td><td class="num">0</td></tr>
+          <tr class="sum"><td>합계</td><td>4건</td><td></td><td class="num">400</td><td class="num">242</td><td class="num">61%</td><td class="num">3,342,000원</td><td class="num">4</td><td class="num">3</td></tr>
+        </tbody>
+      </table>
+      <div class="note" style="margin:6px 0 12px">대상 = 판매 오픈 시각이 기간 안인 판매. 판매된 수량 = 결제완료·일부 발송·발송 주문의 남은 수량 합. 매출 큰 순. 행 → SCR-029</div>
+      <span class="sec-title">상품별 합계</span>
+      <table class="wf" data-count="off">
+        <thead><tr><th>상품명</th><th class="num">판매 횟수</th><th class="num">판매된 수량 합</th><th class="num">매출 합</th></tr></thead>
+        <tbody>
+          <tr><td>유정란</td><td class="num">2</td><td class="num">156</td><td class="num">1,872,000원</td></tr>
+          <tr><td>녹차</td><td class="num">1</td><td class="num">50</td><td class="num">750,000원</td></tr>
+          <tr><td>감자</td><td class="num">1</td><td class="num">36</td><td class="num">720,000원</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="wf-box none" data-state="tab-groups groups-none"><span class="n abs">7</span>
+      <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span style="position:relative"><span class="n abs">8</span> <span class="wf-btn" data-state="default tab-products tab-groups groups-none tab-kpi">엑셀 다운로드</span> <span class="wf-btn dis" data-state="loading empty error-range error-366 error-day92 error-future err-load">엑셀 다운로드</span> </span></span></div>
+      <table class="wf" data-count="off">
+        <thead><tr><th class="num">순위</th><th>그룹</th><th>지역</th><th class="num">주문 수</th><th class="num">결제 금액</th><th class="num">환불 금액</th><th class="num">순매출</th><th class="num">배송지 행 수</th><th>마지막 결제일</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td><a href="SCR-028-그룹상세.html">안성3구역</a></td><td>안성</td><td class="num">20</td><td class="num">1,020,000원</td><td class="num">24,000원</td><td class="num">996,000원</td><td class="num">58</td><td>11월 24일(화)</td></tr>
+          <tr><td class="num">2</td><td><a href="SCR-028-그룹상세.html">분당</a></td><td>분당</td><td class="num">16</td><td class="num">783,000원</td><td class="num">18,000원</td><td class="num">765,000원</td><td class="num">41</td><td>11월 23일(월)</td></tr>
+          <tr><td class="num">3</td><td><a href="SCR-028-그룹상세.html">안양</a></td><td>안양</td><td class="num">14</td><td class="num">690,000원</td><td class="num">60,000원</td><td class="num">630,000원</td><td class="num">35</td><td>11월 22일(일)</td></tr>
+          <tr><td class="num">4</td><td><a href="SCR-028-그룹상세.html">안성1구역</a></td><td>안성</td><td class="num">9</td><td class="num">375,000원</td><td class="num">0원</td><td class="num">375,000원</td><td class="num">22</td><td>11월 20일(금)</td></tr>
+          <tr><td class="num">5</td><td><a href="SCR-028-그룹상세.html">안성5구역</a></td><td>안성</td><td class="num">5</td><td class="num">165,000원</td><td class="num">0원</td><td class="num">165,000원</td><td class="num">12</td><td>11월 18일(수)</td></tr>
+          <tr class="sum"><td></td><td>합계</td><td></td><td class="num">64</td><td class="num">3,033,000원</td><td class="num">102,000원</td><td class="num">2,931,000원</td><td class="num">168</td><td></td></tr>
+        </tbody>
+      </table>
+      <div class="note" style="margin:6px 0 12px">대상 = 기간 안에 결제완료가 된 주문. 환불 금액은 그 주문들의 환불(환불 시각과 무관). 그룹은 지금 이름으로 묶음. 순매출 큰 순</div>
+      <span class="sec-title">지역 합계</span>
+      <table class="wf" data-count="off">
+        <thead><tr><th>지역</th><th class="num">그룹 수</th><th class="num">주문 수</th><th class="num">순매출</th></tr></thead>
+        <tbody>
+          <tr><td>안성</td><td class="num">3</td><td class="num">34</td><td class="num">1,536,000원</td></tr>
+          <tr><td>분당</td><td class="num">1</td><td class="num">16</td><td class="num">765,000원</td></tr>
+          <tr><td>안양</td><td class="num">1</td><td class="num">14</td><td class="num">630,000원</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px">
+        <span data-state="tab-groups"><span class="check"></span><span class="wf-btn sm link" data-go="#groups-none">주문 없는 그룹 보기</span></span>
+        <span data-state="groups-none"><span class="check on"></span><span class="wf-btn sm link" data-go="#tab-groups">주문 없는 그룹 보기</span></span>
+      </div>
+      <div data-state="groups-none">
+        <div class="wf-text sm" style="margin:6px 0">주문 없는 그룹 1개</div>
+        <table class="wf" data-count="off">
+          <thead><tr><th>그룹</th><th>지역</th><th>마지막 결제일</th></tr></thead>
+          <tbody><tr><td><a href="SCR-028-그룹상세.html">안성2구역</a></td><td>안성</td><td>없음</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="wf-box none" data-state="tab-kpi"><span class="n abs">7</span>
+      <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span style="position:relative"><span class="n abs">8</span> <span class="wf-btn" data-state="default tab-products tab-groups groups-none tab-kpi">엑셀 다운로드</span> <span class="wf-btn dis" data-state="loading empty error-range error-366 error-day92 error-future err-load">엑셀 다운로드</span> </span></span></div>
+      <table class="wf" data-count="off">
+        <thead><tr><th>지표</th><th class="num">분자</th><th class="num">분모</th><th class="num">값</th><th>기준</th></tr></thead>
+        <tbody>
+          <tr><td>결제 기한 내 결제율</td><td class="num">64건</td><td class="num">71건 (결제 끝남 65 + 자동 취소 6)</td><td class="num">90%</td><td>기간(접수 시각)</td></tr>
+          <tr><td>결제 후 재고 부족</td><td class="num">3건 · 4박스</td><td class="num">—</td><td class="num">환불 80,000원</td><td>기간(부족 처리 확정 시각)</td></tr>
+          <tr><td>담당자 사용률</td><td class="num">88명</td><td class="num">176명</td><td class="num">50%</td><td>지금 기준</td></tr>
+          <tr><td>첫 로그인 완료율</td><td class="num">132명</td><td class="num">176명</td><td class="num">75%</td><td>지금 기준</td></tr>
+          <tr><td>오배송 건수</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td>관리자 집계 — 시스템 집계 없음</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 로딩 / 빈 상태 / 에러 -->
+    <div data-state="loading"><div class="sk w80"></div><div class="sk"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk"></div></div>
+    <div class="center" data-state="empty"><div class="ic"></div>이 기간에 결제가 없습니다.
+      <div class="note" style="margin-top:6px">상품·판매 탭: 「이 기간에 오픈한 판매가 없습니다.」 · 그룹·지역 탭: 「이 기간에 결제된 주문이 없습니다.」 (「제안」)</div></div>
+    <div class="center" data-state="err-load"><div class="ic"></div><span class="wf-text err">잠시 후 다시 시도해 주세요.</span><div style="margin-top:10px"><span class="wf-btn" data-go="#loading">다시 시도</span></div></div>
+    <div class="note" data-state="error-range error-366 error-day92 error-future">기간 오류 때는 조회하지 않고 이전 결과를 그대로 둔다(회색 처리)</div>
+
+    <!-- [9] 하단 사업자 정보 (POL-043) -->
+    <div class="wf-box none" style="margin-top:24px"><span class="n abs">9</span>
+      <div class="note">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주-0000호 · 제주특별자치도 ○○ · 고객센터 064-000-0000 · <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

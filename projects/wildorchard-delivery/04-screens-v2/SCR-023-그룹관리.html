@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-023 그룹 관리 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-023 그룹 관리</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-023-그룹관리.md">SCR-023-그룹관리.md</a>
+  <div class="tags">REQ-002 · POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-039, POL-043, POL-064, POL-073 · /admin/groups · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="empty-search" onclick="setState('empty-search')">빈 상태: 검색 결과 없음</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="new-group" onclick="setState('new-group')">창: 새 그룹</button>
+  <button data-s="err-field" onclick="setState('err-field')">에러: 그룹 입력 범위</button>
+  <button data-s="err-dup" onclick="setState('err-dup')">에러: 그룹 이름 중복</button>
+  <button data-s="del-confirm" onclick="setState('del-confirm')">창: 그룹 지우기</button>
+  <button data-s="err-in-use" onclick="setState('err-in-use')">에러: 쓰이는 그룹</button>
+  <button data-s="err-has-deposit" onclick="setState('err-has-deposit')">에러: 예치금 내역 있는 그룹</button>
+  <button data-s="up" onclick="setState('up')">창: 엑셀 일괄 — 파일 고르기</button>
+  <button data-s="up-err-header" onclick="setState('up-err-header')">에러: 엑셀 양식</button>
+  <button data-s="up-err-limit" onclick="setState('up-err-limit')">에러: 엑셀 제한</button>
+  <button data-s="up-result" onclick="setState('up-result')">창: 엑셀 일괄 — 결과</button>
+  <button data-s="saved" onclick="setState('saved')">저장 완료</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-045-판매관리.html">판매 관리</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a href="SCR-043-재고현황.html">재고 현황</a>
+    <a href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a class="on" href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><h1>그룹 관리</h1><span class="spacer"></span></div>
+
+    <div class="banner" data-state="err-in-use"><span class="wf-text err">이 그룹에 담당자·수령인·주문이 있어 지울 수 없습니다. 이름만 바꿀 수 있습니다.</span></div>
+    <div class="banner" data-state="err-has-deposit"><span class="wf-text err">이 그룹에 예치금 내역이 있어 지울 수 없습니다. 이름만 바꿀 수 있습니다.</span></div>
+
+    <!-- [3] 필터바 -->
+    <div class="filterbar"><span class="n abs">3</span>
+      <span data-state="default new-group err-field err-dup del-confirm err-in-use up up-err-header up-err-limit up-result saved loading empty err-load err-has-deposit"><span class="wf-input">그룹 이름 검색</span></span>
+      <span data-state="empty-search"><span class="wf-input val">구월</span></span>
+      <span class="wf-input wf-sel">지역: 전체</span>
+    </div>
+
+    <!-- [4] 그룹 표 -->
+    <div class="wf-box solid" style="padding:8px"><span class="n abs">4</span>
+      <div data-state="default new-group err-field err-dup del-confirm err-in-use up up-err-header up-err-limit up-result saved err-has-deposit">
+        <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span class="wf-btn" data-go="#up">담당자 엑셀 일괄 등록·조정</span> <span class="wf-btn btn-new" data-go="#new-group">새 그룹</span></span></div>
+        <table class="wf">
+          <tr><th>그룹 이름</th><th>지역</th><th class="num">담당자(사용)</th><th class="num">텔레그램 연결</th><th class="num">수령인</th><th class="num">주문</th><th class="num">예치금 잔액</th><th>만든 일시</th><th>동작</th></tr>
+          <tr><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안성1구역</span></td><td>안성</td><td class="num">3/10</td><td class="num">2명</td><td class="num">214</td><td class="num">38</td><td class="num"><span class="wf-btn link" data-go="SCR-028-그룹상세.html">120,000원</span></td><td>11월 20일(금)</td><td></td></tr>
+          <tr><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안성2구역</span></td><td>안성</td><td class="num">2/10</td><td class="num">1명</td><td class="num">187</td><td class="num">25</td><td class="num"><span class="wf-btn link" data-go="SCR-028-그룹상세.html">0원</span></td><td>11월 20일(금)</td><td></td></tr>
+          <tr><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안성전체</span></td><td>안성</td><td class="num">1/10</td><td class="num">1명</td><td class="num">12</td><td class="num">3</td><td class="num"><span class="wf-btn link" data-go="SCR-028-그룹상세.html">0원</span></td><td>11월 20일(금)</td><td></td></tr>
+          <tr><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안산3구역</span></td><td>안산</td><td class="num">2/10</td><td class="num">2명</td><td class="num">356</td><td class="num">41</td><td class="num"><span class="wf-btn link" data-go="SCR-028-그룹상세.html">43,570원</span></td><td>11월 20일(금)</td><td></td></tr>
+          <tr><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">분당</span></td><td>분당</td><td class="num">4/10</td><td class="num">3명</td><td class="num">98</td><td class="num">17</td><td class="num"><span class="wf-btn link" data-go="SCR-028-그룹상세.html">300,000원</span></td><td>11월 20일(금)</td><td></td></tr>
+          <tr><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안양</span></td><td>안양</td><td class="num">0/10</td><td class="num">0명</td><td class="num">0</td><td class="num">0</td><td class="num"><span class="wf-btn link" data-go="SCR-028-그룹상세.html">0원</span></td><td>11월 24일(화)</td><td><span class="row-ic del" role="button" data-go="#del-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+          <tr><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">심사용</span></td><td>심사용</td><td class="num">1/10</td><td class="num">0명</td><td class="num">2</td><td class="num">1</td><td class="num"><span class="wf-btn link" data-go="SCR-028-그룹상세.html">0원</span></td><td>11월 24일(화)</td><td></td></tr>
+        </table>
+        <div class="wf-text sm" style="margin-top:6px">정렬: 지역 → 그룹 이름 · 50개/쪽 · 행을 누르면 SCR-028 그룹 상세 · [지우기]는 담당자·수령인·주문이 모두 0이고 예치금 내역이 없는 그룹만 · 심사용 = PG 심사 테스트 계정용(POL-043) · 예치금 잔액 = 그룹 예치금 잔액(POL-064), 누르면 SCR-028 예치금 섹션</div>
+      </div>
+      <div data-state="loading"><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+      <div class="center" data-state="empty"><div class="ic"></div>등록된 그룹이 없습니다. [새 그룹]으로 지역·구역 그룹을 만들어 주세요.<div style="margin-top:10px"><span class="wf-btn btn-new" data-go="#new-group">새 그룹</span></div></div>
+      <div class="center" data-state="empty-search"><div class="ic"></div>조건에 맞는 그룹이 없습니다.</div>
+      <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><br><span class="wf-btn" data-go="#default">다시 시도</span></div>
+    </div>
+
+    <!-- [10] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">10</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+
+  <div class="dim-bg" data-state="new-group err-field err-dup del-confirm up up-err-header up-err-limit up-result"></div>
+
+  <!-- [5] 새 그룹 창 -->
+  <div class="modal" data-state="new-group err-field err-dup"><span class="n abs">5</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>새 그룹</h2>
+    <div class="fld"><label class="req">그룹 이름 <span class="cnt" data-state="new-group err-dup">5/20</span><span class="cnt" data-state="err-field">0/20</span></label>
+      <div data-state="new-group"><span class="wf-input full val">안성16구역</span></div>
+      <div data-state="err-dup"><span class="wf-input full val err">안성1구역</span><div class="wf-text err">같은 이름의 그룹이 있습니다.</div></div>
+      <div data-state="err-field"><span class="wf-input full err">그룹 이름</span><div class="wf-text err">그룹 이름을 확인해 주세요. 1~20자입니다.</div></div>
+    </div>
+    <div class="fld"><label class="req">지역</label><span class="wf-input full val wf-sel">안성</span>
+      <div class="wf-text sm">입력하면 기존 지역(안성·안산·분당·안양…)을 고를 수 있다. 예: 안성은 구역마다 그룹 + 안성전체, 분당·안양은 교회 1곳이 1그룹</div></div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="#saved">만들기</span></div>
+  </div>
+
+  <!-- [6] 그룹 지우기 확인 창 -->
+  <div class="modal" data-state="del-confirm"><span class="n abs">6</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>그룹 지우기</h2>
+    <div class="wf-text">안양 그룹을 지울까요?</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn danger-fill" data-go="#saved">지우기</span></div>
+  </div>
+
+  <!-- [7] 담당자 엑셀 일괄 등록·조정 창 -->
+  <div class="modal wide" data-state="up up-err-header up-err-limit up-result"><span class="n abs">7</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <div class="row"><h2 class="grow" style="margin:0">담당자 엑셀 일괄 등록·조정</h2></div>
+    <div class="line"></div>
+    <div class="kv">① <span class="wf-btn sm">양식 받기</span> 열: 이름 · 휴대폰번호 · 그룹</div>
+    <div class="wf-text sm">새 휴대폰번호는 새 담당자로 등록됩니다. 이미 있는 담당자 번호는 이름·그룹이 바뀝니다. 엑셀로 사용 중지는 하지 않습니다.</div>
+    <div class="wf-box" style="text-align:center;padding:18px;margin-top:8px" data-state="up up-err-header up-err-limit">② 엑셀 파일을 끌어 놓거나 <span class="wf-btn sm" data-go="#up-result">파일 고르기</span><div class="wf-text sm">엑셀(.xlsx) 파일, 5MB·1,000행 이하</div></div>
+    <div class="wf-text err" data-state="up-err-header">양식이 맞지 않습니다. [양식 받기]로 받은 파일을 사용해 주세요.</div>
+    <div class="wf-text err" data-state="up-err-limit">엑셀(.xlsx) 파일, 5MB·1,000행 이하만 올릴 수 있습니다.</div>
+    <!-- [8] 결과 -->
+    <div data-state="up-result" style="position:relative;margin-top:10px"><span class="n">8</span>
+      <b>③ 결과: 12명 등록, 3명 변경, 2건 오류</b>
+      <table class="wf">
+        <tr><th class="num">오류 행</th><th>사유</th></tr>
+        <tr><td class="num">5</td><td>휴대폰번호 형식이 맞지 않습니다</td></tr>
+        <tr><td class="num">9</td><td>등록되지 않은 그룹입니다: 안성16구역</td></tr>
+      </table>
+      <div class="note">결과는 화면에만 보인다. 결과 파일·초기 비밀번호는 없다 — 새 담당자는 첫 텔레그램 로그인 때 등록 번호로 연결된다 (POL-006, POL-073, D-119)</div>
+    </div>
+  </div>
+
+  <!-- [9] 토스트 -->
+  <div class="toast" data-state="saved"><span class="n abs">9</span>저장되었습니다</div>
+</div>
+</body>
+</html>

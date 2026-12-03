@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-007 상품 목록 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .thumb { width:72px; height:72px; flex:none; border:1px dashed #999; background:#eee; display:flex; align-items:center; justify-content:center; font-size:12px; color:#777; }
+  .cardrow { display:flex; gap:10px; align-items:flex-start; }
+  .strip { display:flex; align-items:center; gap:8px; min-height:44px; border:1px solid #ccc; border-radius:6px; padding:6px 10px; background:#fafafa; margin-bottom:8px; }
+  .cats { display:flex; gap:6px; overflow-x:auto; margin-bottom:8px; }
+  .cats span { border:1px solid #bbb; border-radius:18px; padding:8px 14px; min-height:44px; display:inline-flex; align-items:center; font-size:15px; white-space:nowrap; background:#fff; }
+  .cats span.on { font-weight:bold; text-decoration:underline; border-color:#333; background:#eee; }
+  .strike { text-decoration: line-through; color: #888; }
+  .thumb.s { width:40px; height:40px; font-size:10px; }
+  .sugg { border:1px solid #777; border-radius:8px; background:#fff; margin:-4px 0 10px; box-shadow:0 4px 10px rgba(0,0,0,.12); position:relative; }
+  .sugg .it { display:flex; align-items:center; gap:8px; min-height:48px; padding:4px 10px; border-bottom:1px solid #eee; font-size:15px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .grid3 .gc { border:1px solid #999; border-radius:8px; padding:6px; font-size:12px; background:#fff; }
+  .grid3 .ph { aspect-ratio:4/3; border:1px dashed #999; background:#eee; display:flex; align-items:center; justify-content:center; color:#777; margin-bottom:4px; }
+  .grid3 .gbtn { margin-top:4px; border:1px solid #777; border-radius:4px; text-align:center; padding:4px 0; }
+  .grid3 .gbtn.on { font-weight:bold; background:#ddd; }
+  .grid3 .gbtn.dis { color:#bbb; border-color:#ccc; }
+  .dsk .mcard.dk .ph { aspect-ratio:4/3; border:1px dashed #999; background:#eee; display:flex; align-items:center; justify-content:center; color:#777; margin:-2px 0 8px; }
+  .dsk .mcard.dk:hover { border-color:#333; }
+  .popimg { height:120px; border:1px dashed #999; background:#eee; display:flex; align-items:center; justify-content:center; color:#777; font-size:13px; margin:8px 0; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-007 상품 목록</strong> · v0.6 · 상태: 초안 · 정의서: <a href="SCR-007-상품목록.md">SCR-007-상품목록.md</a>
+  <div class="tags">REQ-011, REQ-012, REQ-014, REQ-015, REQ-034, REQ-035, REQ-037, REQ-039, REQ-042, REQ-051 · POL-001, POL-012, POL-013, POL-014, POL-017, POL-033, POL-039, POL-043, POL-044, POL-046, POL-048, POL-051, POL-061, POL-062 · / · 반응형 담당자 틀(모바일 360px 한 줄 카드 / 데스크톱 1280px 상단 메뉴·3열 사진 카드) · 아래 탭</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본: 담은 상품 있음</button>
+  <button data-s="none" onclick="setState('none')">기본: 아직 안 담음</button>
+  <button data-s="destonly" onclick="setState('destonly')">기본: 받는 곳만 있음</button>
+  <button data-s="popup" onclick="setState('popup')">기본: 팝업 공지</button>
+  <button data-s="catsearch" onclick="setState('catsearch')">기본: 카테고리·검색</button>
+  <button data-s="suggest" onclick="setState('suggest')">기본: 검색 후보</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="empty-search" onclick="setState('empty-search')">빈 상태: 검색 결과 없음</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="err-limit" onclick="setState('err-limit')">에러: 20종 초과</button>
+  <button data-s="err-save" onclick="setState('err-save')">에러: 주문서 저장 실패</button>
+  <button data-s="err-photo" onclick="setState('err-photo')">에러: 사진 불러오기 실패</button>
+  <button data-s="err-session" onclick="setState('err-session')">에러: 세션 만료</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 상단 바 -->
+  <div class="mbar"><span class="n abs">1</span><h1>주문하기</h1></div>
+
+  <div class="mbody">
+    <!-- [11] 그룹 표시 (POL-039) -->
+    <div class="wf-box none" style="margin-bottom:8px">
+      <span class="n">11</span><span class="wf-text sm">안성3구역 · 안성</span>
+    </div>
+
+    <!-- [13] 공지 띠 (POL-046) -->
+    <div class="strip" style="position:relative" data-go="SCR-032-공지사항.html#detail">
+      <span class="n abs">13</span>
+      <span class="st">공지</span><span class="wf-text grow" style="font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">재래란 가격 조정 안내</span><span>›</span>
+    </div>
+
+    <!-- [14] 카테고리 탭 (POL-048) -->
+    <div class="cats" style="position:relative" data-state="default suggest none destonly popup catsearch loading empty-search err-load err-limit err-save err-photo err-session">
+      <span class="n abs">14</span>
+      <span class="on" data-state="default suggest none destonly popup loading err-load err-limit err-save err-photo err-session">전체</span><span data-state="catsearch empty-search" data-go="#default">전체</span>
+      <span>육우</span>
+      <span data-state="default suggest none destonly popup loading err-load err-limit err-save err-photo err-session" data-go="#catsearch">흑돼지</span><span class="on" data-state="catsearch empty-search">흑돼지</span>
+      <span>계란</span><span>채소</span><span>우유</span>
+    </div>
+
+    <!-- [15] 상품 검색 (POL-048) -->
+    <div class="row" style="margin-bottom:8px;position:relative" data-state="default suggest none destonly popup catsearch loading empty-search err-load err-limit err-save err-photo err-session">
+      <span class="n abs">15</span>
+      <span class="wf-input grow" data-state="default none destonly popup loading err-load err-limit err-save err-photo err-session" style="color:#999">상품 검색</span>
+      <span class="wf-input grow" data-state="suggest">삼</span>
+      <span class="wf-input grow" data-state="catsearch">삼겹</span>
+      <span class="wf-input grow" data-state="empty-search">오리</span>
+      <span class="wf-btn sm" data-state="suggest catsearch empty-search" data-go="#default">×</span>
+    </div>
+
+    <!-- [17] 검색 후보 (POL-048: 1자 이상, 0.3초, 최대 8개) -->
+    <div class="sugg" data-state="suggest">
+      <span class="n abs">17</span>
+      <div class="it" data-go="SCR-031-상품상세.html"><span class="thumb s">사진</span><span>삼겹 구이용 · 13,000원/팩</span></div>
+      <div class="it" data-go="SCR-031-상품상세.html"><span class="thumb s">사진</span><span>흑돈 삼겹살 · 12,000원/팩</span></div>
+      <div class="note" style="margin:4px 10px 6px">「삼」 입력이 멈춘 뒤 0.3초. 상품명 앞부분 일치 먼저, 최대 8개. 가격은 적용 단가(할인 중이면 할인가). 누르면 <a href="SCR-031-상품상세.html">SCR-031</a>. [Esc]·바깥 누르기로 닫음</div>
+    </div>
+    <div class="sugg" data-state="empty-search">
+      <span class="n abs">17</span>
+      <div class="it" style="color:#666">찾는 상품이 없습니다.</div>
+    </div>
+
+    <!-- [2] 안내·오류 영역 -->
+    <div class="wf-box" style="min-height:44px">
+      <span class="n abs">2</span>
+      <div class="wf-text sm" data-state="default suggest none destonly popup catsearch loading empty empty-search err-photo">(문구 없음 — 실제 화면에서는 높이 0)</div>
+      <div class="wf-text err" data-state="err-load">잠시 후 다시 시도해 주세요.</div>
+      <div class="wf-text err" data-state="err-limit">한 주문에 상품은 20종, 배송지는 50곳까지 넣을 수 있습니다. 나머지는 새 주문으로 넣어 주세요.</div>
+      <div class="wf-text err" data-state="err-save">저장하지 못했습니다. 연결을 확인해 주세요.</div>
+      <div class="wf-text err" data-state="err-session">로그인 시간이 지났습니다. 다시 로그인해 주세요.</div>
+    </div>
+
+    <!-- [3] 조회 시각 + 새로고침 -->
+    <div class="wf-box none" style="margin-bottom:12px">
+      <div class="row">
+        <span class="n">3</span>
+        <span class="wf-text sm grow">11월 24일(화) 오전 10:30 기준</span>
+        <span class="wf-btn sm" data-state="default suggest none destonly popup catsearch empty empty-search err-load err-limit err-save err-photo err-session" data-go="#loading">새로고침</span>
+        <span class="wf-btn sm dis" data-state="loading">새로고침</span>
+      </div>
+    </div>
+
+    <!-- [4] 판매 카드 목록 — 판매중만, 판매 오픈 최근순, 카드 → SCR-031 -->
+    <div style="position:relative" data-state="default suggest none destonly popup catsearch err-limit err-save err-photo err-session">
+      <span class="n abs">4</span>
+
+      <!-- 흑돈 삼겹살 -->
+      <div class="mcard">
+        <div class="cardrow" data-go="SCR-031-상품상세.html">
+          <span class="n">9</span>
+          <div class="thumb" data-state="default suggest none destonly popup catsearch err-limit err-save err-session">사진</div>
+          <div class="thumb" style="font-size:22px;font-weight:bold" data-state="err-photo">흑</div>
+          <div class="grow" style="flex:1">
+            <div class="ttl">흑돈 삼겹살 <span style="float:right">›</span></div>
+            <div class="wf-text" style="font-size:15px"><span class="n">18</span><span class="strike">15,000원</span> <b>12,000원</b> / 팩</div>
+            <div class="wf-text sm">20% 할인 · 11월 28일(토) 오후 6:00까지</div>
+            <div class="sub">500g 진공 포장</div>
+            <div class="wf-text" style="font-size:15px;margin-top:2px"><span class="n">10</span>수요일 14시까지 결제하면 목요일 출고</div>
+          </div>
+        </div>
+        <div class="rowl">
+          <span class="n">5</span><span class="wf-text grow"><b>남은 수량 120팩</b></span>
+          <span class="n">6</span>
+          <span class="wf-btn sm primary" data-state="default suggest popup catsearch err-limit err-photo err-session" data-go="#none">담음 ✓</span>
+          <span class="wf-btn sm" data-state="none destonly err-save" data-go="#default">담기</span>
+        </div>
+      </div>
+
+      <!-- 삼겹 구이용 (품절) -->
+      <div class="mcard" data-state="default suggest none destonly popup catsearch err-limit err-save err-photo err-session">
+        <div class="cardrow" data-go="SCR-031-상품상세.html#soldout">
+          <div class="thumb">사진</div>
+          <div style="flex:1">
+            <div class="ttl">삼겹 구이용 <span style="float:right">›</span></div>
+            <div class="wf-text" style="font-size:15px">13,000원 / 팩</div>
+            <div class="wf-text" style="font-size:15px;margin-top:2px">수요일 14시까지 결제하면 목요일 출고</div>
+          </div>
+        </div>
+        <div class="rowl">
+          <span class="grow"><span class="st" style="border-color:#333">품절</span></span>
+          <span class="wf-btn sm dis">품절</span>
+        </div>
+      </div>
+
+      <!-- 일반란 -->
+      <div class="mcard" data-state="default none destonly popup err-limit err-save err-photo err-session">
+        <div class="cardrow" data-go="SCR-031-상품상세.html">
+          <div class="thumb">사진</div>
+          <div style="flex:1">
+            <div class="ttl">일반란 <span style="float:right">›</span></div>
+            <div class="wf-text" style="font-size:15px">9,900원 / 줄</div>
+            <div class="wf-text" style="font-size:15px;margin-top:2px">월~화 결제분은 목요일 발송</div>
+          </div>
+        </div>
+        <div class="rowl">
+          <span class="wf-text grow"><b>남은 수량 320줄</b></span>
+          <span class="wf-btn sm primary" data-state="default suggest popup err-limit err-save err-photo err-session" data-go="#none">담음 ✓</span>
+          <span class="wf-btn sm" data-state="none destonly" data-go="#default">담기</span>
+        </div>
+      </div>
+
+      <!-- 재래란 -->
+      <div class="mcard" data-state="default none destonly popup err-limit err-save err-photo err-session">
+        <div class="cardrow" data-go="SCR-031-상품상세.html">
+          <div class="thumb">사진</div>
+          <div style="flex:1">
+            <div class="ttl">재래란 <span style="float:right">›</span></div>
+            <div class="wf-text" style="font-size:15px">11,000원 / 줄</div>
+            <div class="wf-text" style="font-size:15px;margin-top:2px">월~화 결제분은 목요일 발송</div>
+          </div>
+        </div>
+        <div class="rowl">
+          <span class="wf-text grow"><b>남은 수량 30줄</b></span>
+          <span class="wf-btn sm" data-go="#default">담기</span>
+        </div>
+      </div>
+
+      <div class="note" data-state="err-limit">이 상태는 주문서에 이미 20종이 있는 경우다(목업은 일부만 그림). 21종째 [담기]를 누르면 담지 않고 [2]에 문구를 띄운다.</div>
+      <div class="note" data-state="err-save">[담기] 저장이 실패해 흑돈 삼겹살 버튼이 [담기]로 돌아간 모습. 다음 [담기] 때 다시 저장한다.</div>
+      <div class="note" data-state="err-photo">[9] 사진을 받지 못하면 회색 상자 + 상품명 첫 글자(「제안」). 다른 정보와 [담기]는 그대로.</div>
+      <div class="note" data-state="err-session">[확인] 후 <a href="SCR-001-로그인.html">SCR-001 로그인</a>(returnTo=/). 주문서는 서버에 있으므로 다시 로그인하면 그대로 보인다.</div>
+      <div class="note" data-state="catsearch">「흑돼지」 탭 안에서 「삼겹」 검색 결과. [×]를 누르면 검색어가 지워진다.</div>
+      <div class="note" data-state="suggest">후보와 함께 목록도 「삼」으로 걸러진다. 키보드 [검색]은 후보만 닫는다(「제안」).</div>
+      <div class="note">카드(사진·상품명·[›])를 누르면 <a href="SCR-031-상품상세.html">SCR-031 상품 상세</a>. [담기]는 주문서의 「받는 곳을 정하지 않은 상품」으로 들어간다(<a href="SCR-008-주문서.html#tray">SCR-008</a>). 768px 이상 배치는 상태 바 [데스크톱 1280px]로 본다(상단 메뉴 + 3열 사진 카드)</div>
+    </div>
+
+    <!-- [4] 로딩: 스켈레톤 -->
+    <div style="position:relative" data-state="loading">
+      <span class="n abs">4</span>
+      <div class="mcard"><div class="cardrow"><div class="thumb"></div><div style="flex:1"><div class="sk w40"></div><div class="sk w60"></div><div class="sk w80"></div></div></div></div>
+      <div class="mcard"><div class="cardrow"><div class="thumb"></div><div style="flex:1"><div class="sk w40"></div><div class="sk w60"></div><div class="sk w80"></div></div></div></div>
+      <div class="mcard"><div class="cardrow"><div class="thumb"></div><div style="flex:1"><div class="sk w40"></div><div class="sk w60"></div><div class="sk w80"></div></div></div></div>
+    </div>
+
+    <!-- [4] 빈 상태 -->
+    <div class="wf-box solid center" data-state="empty">
+      <span class="n abs">4</span>
+      <div class="ic"></div>
+      <div class="wf-text">지금 판매 중인 상품이 없습니다.</div>
+      <div style="margin-top:12px"><span class="wf-btn sm" data-go="#loading">새로고침</span></div>
+    </div>
+
+    <!-- [4] 빈 상태: 검색 결과 없음 -->
+    <div class="wf-box solid center" data-state="empty-search">
+      <span class="n abs">4</span>
+      <div class="ic"></div>
+      <div class="wf-text">찾는 상품이 없습니다.</div>
+    </div>
+
+    <!-- [4] 조회 실패 -->
+    <div class="wf-box solid center" data-state="err-load">
+      <span class="n abs">4</span>
+      <div class="ic"></div>
+      <span class="wf-btn sm" data-go="#loading">다시 시도</span>
+    </div>
+
+    <!-- [12] 하단 사업자 정보 (공통, POL-043) -->
+    <div class="wf-box none" style="margin-top:24px;border-top:1px solid #ddd;padding-top:10px">
+      <span class="n">12</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="row" style="gap:12px;margin-top:4px;flex-wrap:wrap">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- [7] 주문서 바 (POL-051) — 늘 보임, 문구 3가지 -->
+  <div class="mfoot" data-state="default suggest popup catsearch empty empty-search err-load err-limit err-photo err-session">
+    <span class="n abs">7</span>
+    <span class="wf-text grow"><b>주문서에 2개 상품</b></span>
+    <span class="wf-btn primary" data-go="SCR-008-주문서.html">주문서 보기</span>
+  </div>
+  <div class="mfoot" data-state="err-save">
+    <span class="n abs">7</span>
+    <span class="wf-text grow"><b>주문서에 1개 상품</b></span>
+    <span class="wf-btn primary" data-go="SCR-008-주문서.html">주문서 보기</span>
+  </div>
+  <div class="mfoot" data-state="none loading">
+    <span class="n abs">7</span>
+    <span class="wf-text grow"><b>주문서 쓰기 — 받는 곳부터 고르세요</b></span>
+    <span class="wf-btn primary" data-go="SCR-008-주문서.html#empty-dest">주문서 보기</span>
+  </div>
+  <div class="mfoot" data-state="destonly">
+    <span class="n abs">7</span>
+    <span class="wf-text grow"><b>주문서에 받는 곳 2곳</b></span>
+    <span class="wf-btn primary" data-go="SCR-008-주문서.html#empty-card">주문서 보기</span>
+  </div>
+
+  <!-- [8] 아래 탭 -->
+  <div class="mtabs"><span class="n abs">8</span>
+    <a class="on" href="SCR-007-상품목록.html"><span class="ic"></span>주문하기</a>
+    <a href="SCR-011-내주문.html"><span class="ic"></span>내 주문</a>
+    <a href="SCR-013-주소록.html"><span class="ic"></span>주소록</a>
+    <a href="SCR-016-내정보.html"><span class="ic"></span>내 정보</a>
+  </div>
+
+  <!-- [16] 팝업 공지 (POL-046) -->
+  <div class="dim-bg" data-state="popup"></div>
+  <div class="modal" data-state="popup"><span class="n abs">16</span>
+    <div class="wf-text sm">공지 1/2</div>
+    <h2>재래란 가격 조정 안내</h2>
+    <div class="popimg">[공지 이미지]</div>
+    <div class="wf-text" style="font-size:15px;max-height:120px;overflow:auto">12월 첫 주문부터 재래란 단가가 8,000원에서 9,000원으로 바뀝니다.<br>재래란은 산란율이 낮아 맞춤 생산으로 바꿉니다.</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#default">오늘 하루 보지 않기</span>
+      <span class="wf-btn primary" data-go="#default">닫기</span>
+    </div>
+    <div class="note" style="margin-top:8px">[닫기]를 누르면 다음 팝업(2/2)을 이어서 띄운다. 마지막이면 목록만 남는다. 목업은 바로 기본 상태로 간다.</div>
+  </div>
+</div>
+<!-- ===================== 데스크톱 틀 (768px 이상, D-72) ===================== -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」(3열 사진 카드, 아래 주문서 바)과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <div class="dbar"><span class="n abs">8</span>
+    <span class="logo">와일드오차드</span>
+    <nav class="dnav">
+      <a class="on" data-go="SCR-007-상품목록.html"><span class="ic"></span>주문하기</a>
+      <a data-go="SCR-011-내주문.html"><span class="ic"></span>내 주문</a>
+      <a data-go="SCR-013-주소록.html"><span class="ic"></span>주소록</a>
+      <a data-go="SCR-016-내정보.html"><span class="ic"></span>내 정보</a>
+    </nav>
+    <span class="who">안성3구역 · 김철수 님</span>
+  </div>
+  <div class="dbody" data-state="default suggest none destonly popup">
+    <div class="dhead"><span class="n">1</span><h1>주문하기</h1><span class="wf-text sm"><span class="n">11</span>안성3구역 · 안성</span></div>
+    <!-- [13] 공지 띠 -->
+    <div class="strip" style="position:relative" data-go="SCR-032-공지사항.html#detail"><span class="n abs">13</span><span class="st">공지</span><span class="wf-text grow">재래란 가격 조정 안내</span><span>›</span></div>
+    <!-- [14] 탭 + [15] 검색 한 줄 -->
+    <div class="row" style="gap:16px;align-items:flex-start;margin:6px 0 8px">
+      <div class="cats" style="position:relative;flex:1;margin:0"><span class="n abs">14</span><span class="on">전체</span><span>육우</span><span>흑돼지</span><span>계란</span><span>채소</span><span>우유</span></div>
+      <div style="width:360px;position:relative"><span class="n abs">15</span>
+        <span class="wf-input full" style="color:#999" data-state="default none destonly popup">상품 검색</span>
+        <span class="wf-input full val" data-state="suggest">삼 <span style="float:right;color:#777">×</span></span>
+        <div class="sugg" style="margin:4px 0 0;position:absolute;left:0;right:0;z-index:2" data-state="suggest"><span class="n abs">17</span>
+          <div class="it" data-go="SCR-031-상품상세.html?vp=d"><span class="thumb s">사진</span><span>삼겹 구이용 · 13,000원/팩</span></div>
+          <div class="it" data-go="SCR-031-상품상세.html?vp=d"><span class="thumb s">사진</span><span>흑돈 삼겹살 · 12,000원/팩</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:12px"><span class="n">2</span><span class="wf-text sm grow">(안내·오류 영역 — 문구 없음)</span><span class="n">3</span><span class="wf-text sm">11월 24일(화) 오전 10:30 기준</span><span class="wf-btn sm">새로고침</span></div>
+
+    <!-- [4] 3열 사진 카드 -->
+    <div class="dgrid3" style="position:relative"><span class="n abs">4</span>
+      <div class="mcard dk" style="margin:0" data-go="SCR-031-상품상세.html?vp=d"><div class="ph"><span class="n">9</span>사진</div>
+        <div class="ttl">흑돈 삼겹살 <span style="float:right">›</span></div>
+        <div class="wf-text"><span class="n">18</span><span class="strike">15,000원</span> <b>12,000원</b> / 팩</div>
+        <div class="wf-text sm">20% 할인 · 11월 28일(토) 오후 6:00까지</div>
+        <div class="sub">500g 진공 포장</div>
+        <div class="wf-text sm"><span class="n">10</span>수요일 14시까지 결제하면 목요일 출고</div>
+        <div class="rowl"><span class="n">5</span><span class="wf-text grow"><b>남은 수량 120팩</b></span><span class="n">6</span><span class="wf-btn sm primary" data-state="default suggest popup">담음 ✓</span><span class="wf-btn sm" data-state="none destonly">담기</span></div>
+      </div>
+      <div class="mcard dk" style="margin:0" data-go="SCR-031-상품상세.html?vp=d#soldout"><div class="ph">사진</div>
+        <div class="ttl">삼겹 구이용 <span style="float:right">›</span></div>
+        <div class="wf-text">13,000원 / 팩</div>
+        <div class="wf-text sm">수요일 14시까지 결제하면 목요일 출고</div>
+        <div class="rowl"><span class="grow"><span class="st">품절</span></span><span class="wf-btn sm dis">품절</span></div>
+      </div>
+      <div class="mcard dk" style="margin:0" data-state="default none destonly popup"><div class="ph">사진</div>
+        <div class="ttl">일반란 <span style="float:right">›</span></div>
+        <div class="wf-text">9,900원 / 줄</div>
+        <div class="wf-text sm">월~화 결제분은 목요일 발송</div>
+        <div class="rowl"><span class="wf-text grow"><b>남은 수량 320줄</b></span><span class="wf-btn sm primary" data-state="default popup">담음 ✓</span><span class="wf-btn sm" data-state="none destonly">담기</span></div>
+      </div>
+      <div class="mcard dk" style="margin:0" data-state="default none destonly popup"><div class="ph">사진</div>
+        <div class="ttl">재래란 <span style="float:right">›</span></div>
+        <div class="wf-text">11,000원 / 줄</div>
+        <div class="wf-text sm">월~화 결제분은 목요일 발송</div>
+        <div class="rowl"><span class="wf-text grow"><b>남은 수량 30줄</b></span><span class="wf-btn sm">담기</span></div>
+      </div>
+    </div>
+    <div class="note">카드 아무 곳(담기 버튼 제외) → <a data-go="SCR-031-상품상세.html?vp=d">SCR-031</a>. 마우스를 올리면 카드 테두리가 진해진다. 768~1023px은 2열.</div>
+
+    <!-- [12] 하단 사업자 정보 (전체 폭) -->
+    <div class="wf-box none" style="margin-top:32px;border-top:1px solid #ddd;padding-top:10px"><span class="n">12</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000 · <a data-go="SCR-030-약관정책.html#terms">이용약관</a> · <a data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a data-go="SCR-030-약관정책.html#refund">배송·환불 정책</a></div>
+    </div>
+  </div>
+  <!-- [7] 주문서 바: 화면 아래 고정, 본문 폭 1200px -->
+  <div class="dfoot" data-state="default suggest none destonly popup"><div class="in"><span class="n abs">7</span>
+    <span class="wf-text grow" data-state="default suggest popup"><b>주문서에 2개 상품</b></span>
+    <span class="wf-text grow" data-state="none"><b>주문서 쓰기 — 받는 곳부터 고르세요</b></span>
+    <span class="wf-text grow" data-state="destonly"><b>주문서에 받는 곳 2곳</b></span>
+    <span class="wf-btn primary" data-go="SCR-008-주문서.html?vp=d">주문서 보기</span>
+  </div></div>
+  <!-- [16] 팝업 공지: 가운데 창(520px) -->
+  <div data-state="popup"><div class="dim-bg"></div>
+    <div class="modal"><span class="n abs">16</span>
+      <div class="wf-text sm">공지 1/2</div><h2>재래란 가격 조정 안내</h2>
+      <div class="popimg">[공지 이미지]</div>
+      <div class="wf-text" style="font-size:15px">12월 첫 주문부터 재래란 단가가 8,000원에서 9,000원으로 바뀝니다.</div>
+      <div class="foot"><span class="wf-btn" data-go="#default">오늘 하루 보지 않기</span><span class="wf-btn primary" data-go="#default">닫기</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

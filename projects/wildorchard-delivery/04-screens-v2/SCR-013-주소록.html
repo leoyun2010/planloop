@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-013 주소록 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  /* 데스크톱 수령인 표: 글자와 버튼을 행 가운데 정렬 (이 목업만) */
+  .dsk table.wf td { vertical-align: middle; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-013 주소록</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-013-주소록.md">SCR-013-주소록.md</a>
+  <div class="tags">REQ-008, REQ-009, NFR-001, NFR-002 · POL-009, POL-033, POL-037, POL-038, POL-039, POL-043 · /recipients · 반응형 담당자 틀 — 모바일 360px(아래 탭) / 데스크톱 1280px(D-72, 상단 메뉴 · 수령인 표)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="search" onclick="setState('search')">검색·필터 적용</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty-search" onclick="setState('empty-search')">빈 상태: 검색 결과 없음</button>
+  <button data-s="empty-book" onclick="setState('empty-book')">빈 상태: 주소록 0명</button>
+  <button data-s="delete-confirm" onclick="setState('delete-confirm')">지우기 확인</button>
+  <button data-s="toast-deleted" onclick="setState('toast-deleted')">지우기 완료</button>
+  <button data-s="toast-saved" onclick="setState('toast-saved')">저장 후 돌아옴</button>
+  <button data-s="err-limit" onclick="setState('err-limit')">에러: 한도 도달</button>
+  <button data-s="err-net" onclick="setState('err-net')">에러: 조회 실패</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 상단 바 -->
+  <div class="mbar"><span class="n abs">1</span><h1>주소록</h1><span class="wf-text sm" style="margin-left:8px">안성전체 · 안성</span></div>
+
+  <div class="mbody">
+    <!-- 검색·필터·머리 (주소록 0명 상태 외) -->
+    <div data-state="default search loading empty-search delete-confirm toast-deleted toast-saved err-limit err-net">
+      <!-- [2] 이름 검색 -->
+      <div class="fld"><span class="n abs">2</span>
+        <div data-state="default loading delete-confirm toast-deleted toast-saved err-limit err-net"><span class="wf-input full">이름으로 찾기</span></div>
+        <div data-state="search"><span class="search-field"><span class="wf-input full val">수령인 A</span><span class="search-x" data-go="#default" title="검색어 지우기" aria-label="검색어 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></span></div>
+        <div data-state="empty-search"><span class="search-field"><span class="wf-input full val">홍</span><span class="search-x" data-go="#default" title="검색어 지우기" aria-label="검색어 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></span></div>
+      </div>
+
+      <!-- [3] 필터 -->
+      <div class="wf-box none" style="margin-bottom:12px"><span class="n abs">3</span>
+        <div class="row">
+          <span class="wf-input wf-sel" style="min-width:0">구역: 전체</span>
+          <span class="wf-btn sm primary">전체</span><span class="wf-btn sm">개별</span><span class="wf-btn sm">모임집</span>
+        </div>
+        <div class="note" style="margin-top:4px">구역 = 내 그룹과 지역이 같은 그룹 목록 (안성1구역 ~ 안성15구역, 안성전체) (POL-009)</div>
+      </div>
+
+      <!-- [4] 목록 머리 -->
+      <div class="wf-box none"><span class="n abs">4</span>
+        <div data-state="default search loading empty-search delete-confirm toast-saved err-net"><div class="wf-text">수령인 128명 (최대 2,000명)</div></div>
+        <div data-state="toast-deleted"><div class="wf-text">수령인 127명 (최대 2,000명)</div></div>
+        <div data-state="err-limit"><div class="wf-text">수령인 2,000명 (최대 2,000명)</div></div>
+        <div class="row" style="margin-top:6px">
+          <span class="wf-btn sm grow" data-go="SCR-014-수령인등록.html#new">수령인 추가</span>
+          <span class="wf-btn sm grow" data-go="SCR-015-수령인엑셀등록.html">엑셀로 등록</span>
+        </div>
+        <div class="wf-text err" style="margin-top:6px" data-state="err-limit">수령인은 2,000명까지 저장할 수 있습니다. 쓰지 않는 수령인을 지운 뒤 추가해 주세요.</div>
+      </div>
+    </div>
+
+    <!-- [5] 수령인 카드 목록 -->
+    <div class="wf-box none" style="margin-top:12px" data-state="default search loading delete-confirm toast-deleted toast-saved err-limit err-net"><span class="n abs">5</span>
+      <!-- 수령인 A (동명이인 1) -->
+      <div class="mcard lcard dcard-like" data-state="default search delete-confirm toast-deleted toast-saved err-limit" data-go="SCR-014-수령인등록.html#edit">
+        <span class="lc-x" data-go="#delete-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+        <div class="lc-head"><span class="ttl">수령인 A</span><span class="chip">개별</span><span class="chip">안성3구역</span><span class="lc-edit" data-go="SCR-014-수령인등록.html#edit" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></div>
+        <div class="lc-addr"><div class="lc-a1">경기 안성시 ○○읍 ○○로 00 101동</div><div class="dc-meta">010-****-5678 · 고잔동</div></div>
+      </div>
+      <!-- 수령인 A (동명이인 2) -->
+      <div class="mcard lcard dcard-like" data-state="default search delete-confirm toast-deleted toast-saved err-limit" data-go="SCR-014-수령인등록.html#edit">
+        <span class="lc-x" data-go="#delete-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+        <div class="lc-head"><span class="ttl">수령인 A</span><span class="chip">개별</span><span class="chip">안성5구역</span><span class="lc-edit" data-go="SCR-014-수령인등록.html#edit" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></div>
+        <div class="lc-addr"><div class="lc-a1">경기 안성시 ○○면 ○○길 00</div><div class="dc-meta">010-****-9012 · 선부동</div></div>
+      </div>
+      <!-- 수령인 B -->
+      <div class="mcard lcard dcard-like" data-state="default delete-confirm toast-deleted toast-saved err-limit" data-go="SCR-014-수령인등록.html#edit">
+        <span class="lc-x" data-go="#delete-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+        <div class="lc-head"><span class="ttl">수령인 B</span><span class="chip">개별</span><span class="chip">안성3구역</span><span class="lc-edit" data-go="SCR-014-수령인등록.html#edit" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></div>
+        <div class="lc-addr"><div class="lc-a1">경기 안성시 ○○읍 ○○길 00</div><div class="dc-meta">010-****-1234</div></div>
+      </div>
+      <!-- 안성 모임집 (지우기 완료 상태에서는 빠짐) -->
+      <div class="mcard lcard dcard-like" data-state="default delete-confirm toast-saved err-limit" data-go="SCR-014-수령인등록.html#edit">
+        <span class="lc-x" data-go="#delete-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+        <div class="lc-head"><span class="ttl">안성 모임집</span><span class="chip">모임집</span><span class="chip">안성전체</span><span class="lc-edit" data-go="SCR-014-수령인등록.html#edit" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></div>
+        <div class="lc-addr"><div class="lc-a1">경기 안성시 ○○읍 ○○로 00</div><div class="dc-meta">031-***-4567 · 교회 1층</div></div>
+      </div>
+
+      <!-- 로딩 -->
+      <div data-state="loading">
+        <div class="mcard"><div class="sk w60"></div><div class="sk w40"></div><div class="sk w80"></div></div>
+        <div class="mcard"><div class="sk w60"></div><div class="sk w40"></div><div class="sk w80"></div></div>
+        <div class="mcard"><div class="sk w60"></div><div class="sk w40"></div><div class="sk w80"></div></div>
+      </div>
+
+      <!-- 조회 실패 -->
+      <div class="center" data-state="err-net">
+        <div class="wf-text err">잠시 후 다시 시도해 주세요.</div>
+        <span class="wf-btn sm" style="margin-top:10px" data-go="#default">다시 시도</span>
+      </div>
+    </div>
+
+    <!-- [6] 더 보기 -->
+    <div class="wf-box none" data-state="default toast-deleted toast-saved err-limit"><span class="n abs">6</span>
+      <span class="wf-btn block">더 보기</span>
+      <div class="note" style="margin-top:4px">50명씩 더 불러온다. 더 없으면 숨김</div>
+    </div>
+
+    <!-- [7] 빈 상태 -->
+    <div class="wf-box none" style="margin-top:12px" data-state="empty-search"><span class="n abs">7</span>
+      <div class="center">
+        <div class="ic"></div>
+        <div class="wf-text">찾는 수령인이 없습니다.</div>
+        <span class="wf-btn primary" style="margin-top:12px" data-go="SCR-014-수령인등록.html#new">수령인 추가</span>
+      </div>
+    </div>
+    <div class="wf-box none" style="margin-top:40px" data-state="empty-book"><span class="n abs">7</span>
+      <div class="center">
+        <div class="ic"></div>
+        <div class="wf-text">저장된 수령인이 없습니다.</div>
+        <div class="row" style="justify-content:center;margin-top:12px">
+          <span class="wf-btn primary" data-go="SCR-014-수령인등록.html#new">수령인 추가</span>
+          <span class="wf-btn" data-go="SCR-015-수령인엑셀등록.html">엑셀로 등록</span>
+        </div>
+      </div>
+    </div>
+    <!-- [11] 하단 사업자 정보 (POL-043) -->
+    <div class="wf-box none" style="margin-top:16px"><span class="n abs">11</span>
+      <div class="note">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주-0000호 · 제주특별자치도 ○○ · 고객센터 064-000-0000</div>
+      <div class="note"><a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a></div>
+    </div>
+  </div>
+
+  <!-- [8] 지우기 확인 창 -->
+  <div class="dim-bg" data-state="delete-confirm"></div>
+  <div class="modal" data-state="delete-confirm"><span class="n abs">8</span>
+    <h2>수령인 지우기</h2>
+    <div class="wf-text">안성 모임집 수령인을 지울까요? 지난 주문의 배송 기록은 남습니다.</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#default">닫기</span>
+      <span class="wf-btn danger-fill" data-go="#toast-deleted">지우기</span>
+    </div>
+  </div>
+
+  <!-- [9] 토스트 -->
+  <div class="toast" data-state="toast-deleted"><span class="n abs">9</span>수령인을 지웠습니다.</div>
+  <div class="toast" data-state="toast-saved"><span class="n abs">9</span>저장되었습니다</div>
+
+  <!-- [10] 아래 탭 -->
+  <div class="mtabs"><span class="n abs">10</span>
+    <a href="SCR-008-주문서.html"><span class="ic"></span>주문하기</a>
+    <a href="SCR-007-상품목록.html"><span class="ic"></span>상품 보기</a>
+    <a href="SCR-011-내주문.html"><span class="ic"></span>내 주문</a>
+    <a class="on" href="SCR-013-주소록.html"><span class="ic"></span>주소록</a>
+    <a href="SCR-016-내정보.html"><span class="ic"></span>내 정보</a>
+
+  </div>
+</div>
+
+<!-- ===== 데스크톱 배치 (768px 이상, D-72) — 정의서 2-1장. 상단 메뉴(현재 주소록), 검색·필터 줄 + 수령인 표 ===== -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <!-- [10] 상단 메뉴(데스크톱) — 모바일 아래 탭 대신 -->
+  <div class="dbar"><span class="n abs">10</span>
+    <span class="logo" data-go="SCR-008-주문서.html">와일드오차드</span>
+    <nav class="dnav">
+      <a data-go="SCR-008-주문서.html"><span class="ic"></span>주문하기</a>
+      <a data-go="SCR-007-상품목록.html"><span class="ic"></span>상품 보기</a>
+      <a data-go="SCR-011-내주문.html"><span class="ic"></span>내 주문</a>
+      <a class="on" data-go="SCR-013-주소록.html"><span class="ic"></span>주소록</a>
+      <a data-go="SCR-016-내정보.html"><span class="ic"></span>내 정보</a>
+
+    </nav>
+    <span class="who">안성3구역 · 김철수 님</span><span class="dlogout" role="button" data-go="SCR-001-로그인.html">로그아웃</span>
+  </div>
+  <div class="dbody">
+    <!-- [1] 본문 제목 + 그룹 표시 (탭 첫 화면이라 뒤로 없음) -->
+    <div class="dhead"><span class="n abs">1</span><h1>주소록</h1><span class="wf-text" style="color:#666">안성전체 · 안성</span></div>
+
+    <!-- 검색·필터 줄 + 목록 머리 (주소록 0명 상태 외) -->
+    <div data-state="default search loading empty-search delete-confirm toast-deleted toast-saved err-limit err-net">
+      <div class="row" style="gap:12px;margin-bottom:12px;position:relative">
+        <!-- [2] 이름 검색 -->
+        <span class="n">2</span>
+        <span data-state="default loading delete-confirm toast-deleted toast-saved err-limit err-net"><span class="wf-input" style="width:360px">이름으로 찾기</span></span>
+        <span data-state="search"><span class="search-field" style="width:360px;flex:none;display:inline-block"><span class="wf-input val">수령인 A</span><span class="search-x" data-go="?vp=d#default" title="검색어 지우기" aria-label="검색어 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></span></span>
+        <span data-state="empty-search"><span class="search-field" style="width:360px;flex:none;display:inline-block"><span class="wf-input val">홍</span><span class="search-x" data-go="?vp=d#default" title="검색어 지우기" aria-label="검색어 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></span></span>
+        <!-- [3] 필터 -->
+        <span class="n" style="margin-left:12px">3</span>
+        <span class="wf-input wf-sel" style="min-width:0">구역: 전체</span>
+        <span class="wf-btn primary">전체</span><span class="wf-btn">개별</span><span class="wf-btn">모임집</span>
+      </div>
+      <!-- [4] 목록 머리 -->
+      <div class="row" style="gap:8px;position:relative">
+        <span class="n">4</span>
+        <span data-state="default search loading empty-search delete-confirm toast-saved err-net"><span class="wf-text">수령인 128명 (최대 2,000명)</span></span>
+        <span data-state="toast-deleted"><span class="wf-text">수령인 127명 (최대 2,000명)</span></span>
+        <span data-state="err-limit"><span class="wf-text">수령인 2,000명 (최대 2,000명)</span></span>
+        <span class="grow"></span>
+        <span class="wf-btn" data-go="SCR-014-수령인등록.html#new">수령인 추가</span>
+        <span class="wf-btn" data-go="SCR-015-수령인엑셀등록.html">엑셀로 등록</span>
+      </div>
+      <div class="wf-text err" style="margin-top:6px;font-size:15px" data-state="err-limit">수령인은 2,000명까지 저장할 수 있습니다. 쓰지 않는 수령인을 지운 뒤 추가해 주세요.</div>
+    </div>
+
+    <!-- [5] 수령인 표 (모바일 카드 목록 대신) -->
+    <div class="wf-box none" style="margin-top:14px" data-state="default search loading delete-confirm toast-deleted toast-saved err-limit err-net"><span class="n abs">5</span>
+      <table class="wf">
+        <thead><tr><th>이름</th><th>유형</th><th>구역</th><th>연락처</th><th>주소</th><th>구분 메모</th><th></th></tr></thead>
+        <tbody>
+          <tr data-state="default search delete-confirm toast-deleted toast-saved err-limit" data-go="SCR-014-수령인등록.html#edit" style="cursor:pointer"><td><b>수령인 A</b></td><td><span class="chip">개별</span></td><td>안성3구역</td><td>010-****-5678</td><td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">경기 안성시 ○○읍 ○○로 00 101동</td><td>고잔동</td><td class="row-acts"><span class="row-ic lg" role="button" data-go="SCR-014-수령인등록.html#edit" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic lg del" role="button" data-go="#delete-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+          <tr data-state="default search delete-confirm toast-deleted toast-saved err-limit" data-go="SCR-014-수령인등록.html#edit" style="cursor:pointer"><td><b>수령인 A</b></td><td><span class="chip">개별</span></td><td>안성5구역</td><td>010-****-9012</td><td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">경기 안성시 ○○면 ○○길 00</td><td>선부동</td><td class="row-acts"><span class="row-ic lg" role="button" data-go="SCR-014-수령인등록.html#edit" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic lg del" role="button" data-go="#delete-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+          <tr data-state="default delete-confirm toast-deleted toast-saved err-limit" data-go="SCR-014-수령인등록.html#edit" style="cursor:pointer"><td><b>수령인 B</b></td><td><span class="chip">개별</span></td><td>안성3구역</td><td>010-****-1234</td><td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">경기 안성시 ○○읍 ○○길 00</td><td></td><td class="row-acts"><span class="row-ic lg" role="button" data-go="SCR-014-수령인등록.html#edit" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic lg del" role="button" data-go="#delete-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+          <tr data-state="default delete-confirm toast-saved err-limit" data-go="SCR-014-수령인등록.html#edit" style="cursor:pointer"><td><b>안성 모임집</b></td><td><span class="chip">모임집</span></td><td>안성전체</td><td>031-***-4567</td><td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">경기 안성시 ○○읍 ○○로 00</td><td>교회 1층</td><td class="row-acts"><span class="row-ic lg" role="button" data-go="SCR-014-수령인등록.html#edit" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="row-ic lg del" role="button" data-go="#delete-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td></tr>
+          <tr data-state="loading"><td><div class="sk w80"></div></td><td><div class="sk w60"></div></td><td><div class="sk w80"></div></td><td><div class="sk w80"></div></td><td><div class="sk w80"></div></td><td><div class="sk w60"></div></td><td><div class="sk w60"></div></td></tr>
+          <tr data-state="loading"><td><div class="sk w80"></div></td><td><div class="sk w60"></div></td><td><div class="sk w80"></div></td><td><div class="sk w80"></div></td><td><div class="sk w80"></div></td><td><div class="sk w60"></div></td><td><div class="sk w60"></div></td></tr>
+          <tr data-state="loading"><td><div class="sk w80"></div></td><td><div class="sk w60"></div></td><td><div class="sk w80"></div></td><td><div class="sk w80"></div></td><td><div class="sk w80"></div></td><td><div class="sk w60"></div></td><td><div class="sk w60"></div></td></tr>
+          <tr data-state="err-net"><td colspan="7" style="text-align:center;padding:28px 0"><div class="wf-text err" style="font-size:15px">잠시 후 다시 시도해 주세요.</div><span class="wf-btn" style="margin-top:10px" data-go="#default">다시 시도</span></td></tr>
+        </tbody>
+      </table>
+      <div class="note" style="margin-top:6px" data-state="default search">행(버튼 칸 제외)을 누르면 SCR-014 수정 — 카드 누르기와 같음. 마우스를 올리면 행 배경 표시. [수정]은 데스크톱에만 있음(「제안」, 키보드로 행 열기). 연락처는 API가 가린 값(POL-037)</div>
+    </div>
+
+    <!-- [6] 더 보기 -->
+    <div class="wf-box none" style="text-align:center;margin-top:12px" data-state="default toast-deleted toast-saved err-limit"><span class="n">6</span>
+      <span class="wf-btn" style="width:240px;display:inline-block">더 보기</span>
+    </div>
+
+    <!-- [7] 빈 상태 -->
+    <div class="wf-box none" style="margin-top:12px" data-state="empty-search"><span class="n abs">7</span>
+      <div class="center">
+        <div class="ic"></div>
+        <div class="wf-text">찾는 수령인이 없습니다.</div>
+        <span class="wf-btn primary" style="margin-top:12px" data-go="SCR-014-수령인등록.html#new">수령인 추가</span>
+      </div>
+    </div>
+    <div class="wf-box none" style="margin-top:40px" data-state="empty-book"><span class="n abs">7</span>
+      <div class="center">
+        <div class="ic"></div>
+        <div class="wf-text">저장된 수령인이 없습니다.</div>
+        <div class="row" style="justify-content:center;margin-top:12px">
+          <span class="wf-btn primary" data-go="SCR-014-수령인등록.html#new">수령인 추가</span>
+          <span class="wf-btn" data-go="SCR-015-수령인엑셀등록.html">엑셀로 등록</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- [11] 하단 사업자 정보 (POL-043) — 데스크톱은 본문 맨 아래 전체 폭 -->
+    <div class="wf-box none" style="margin-top:40px;border-top:1px solid #ddd;padding-top:12px">
+      <span class="n">11</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주-0000호 · 제주특별자치도 ○○ · 고객센터 064-000-0000</div>
+      <div class="foot-links row" style="gap:12px;margin-top:4px">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- [8] 지우기 확인 창 — 데스크톱 가운데 확인 창 520px. Esc·바깥 누르기 = [닫기] -->
+  <div class="dim-bg" data-state="delete-confirm" data-go="#default"></div>
+  <div class="modal" data-state="delete-confirm"><span class="n abs">8</span>
+    <h2>수령인 지우기</h2>
+    <div class="wf-text">안성 모임집 수령인을 지울까요? 지난 주문의 배송 기록은 남습니다.</div>
+    <div class="foot">
+      <span class="wf-btn" data-go="#default">닫기</span>
+      <span class="wf-btn danger-fill" data-go="#toast-deleted">지우기</span>
+    </div>
+  </div>
+
+  <!-- [9] 토스트 -->
+  <div class="toast" data-state="toast-deleted"><span class="n abs">9</span>수령인을 지웠습니다.</div>
+  <div class="toast" data-state="toast-saved"><span class="n abs">9</span>저장되었습니다</div>
+</div>
+</body>
+</html>

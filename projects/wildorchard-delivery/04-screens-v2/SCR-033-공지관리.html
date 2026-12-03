@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-033 공지 관리 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .editor { border-left:1px solid #d8d2c4; padding-left:14px; }
+  .phone { width:300px; border:1px solid #bbb; border-radius:10px; padding:10px; background:#fff; display:inline-block; vertical-align:top; margin-right:12px; }
+  .phone .img { height:110px; background:#e9e2d2; border-radius:6px; margin-bottom:8px; }
+  /* ---- 등록·수정 패널: 반응형 표 (패널 폭 기준) ----
+     좁을 때(기본): 제목 행(헤더) 위 + 입력 행 아래 / 패널이 560px 이상이면 한 행(헤더 | 입력) */
+  .editor { container-type: inline-size; }
+  .rform { border-top: 2px solid var(--a-green); font-size: 14px; }
+  .rform .r { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--a-line); }
+  .rform .h { background: var(--a-sand); font-weight: 700; color: var(--a-ink); padding: 8px 12px; display: flex; align-items: center; gap: 6px; }
+  .rform .h .sub { font-weight: 400; font-size: 11px; color: var(--a-muted); margin-left: auto; }
+  .rform .h .req::after { content: " *"; color: var(--a-red); }
+  .rform .c { padding: 10px 12px; min-width: 0; }
+  @container (min-width: 560px) {
+    .rform .r { grid-template-columns: 150px 1fr; }
+    .rform .h { border-right: 1px solid var(--a-line); }
+    .rform .h.top { align-items: flex-start; padding-top: 18px; }
+    .rform .h .sub { margin-left: 4px; }
+  }
+  .rform .wf-input { display: inline-block; padding: 8px 12px; box-sizing: border-box; min-width: 0; }
+  .rform .wf-input.full, .rform .wf-input.area { width: 100%; }
+  .rform .wf-input.area { min-height: 84px; }
+  .actions { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 18px; position: relative; }
+  .actions .wf-btn { min-width: 100px; padding: 10px 0; font-size: 14px; }
+  .editor > .x-close { top: -6px; right: 0; }
+  /* 이미지: SCR-021 사진 칸과 같은 모양 */
+  .photos { display: flex; flex-wrap: wrap; gap: 14px; }
+  .pt .ph { position: relative; width: 96px; height: 96px; border-radius: 10px; background: #e9e2d2; }
+  .pt .x { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: var(--a-ink); color: #fff; font-size: 14px; line-height: 22px; text-align: center; cursor: pointer; box-shadow: 0 0 0 2px var(--a-surface); }
+  .pt .add { width: 96px; height: 96px; border-radius: 10px; border: 1.5px dashed var(--a-line2); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: var(--a-green); font-weight: 600; cursor: pointer; line-height: 1.5; box-sizing: border-box; }
+  /* 날짜·시간 선택 팝업 (입력칸을 누르면 아래에 뜬다) */
+  .dtp.pop { position: relative; }
+  /* 입력칸 + [되돌리기](수정일 때만). 종료 일시는 입력칸 안 오른쪽에 지우기 X */
+  .dtp-line { display: flex; align-items: center; gap: 6px; }
+  .dtp-line .dtp-revert { box-sizing: border-box; width: var(--ctl-h); min-width: var(--ctl-h); height: var(--ctl-h); padding: 0; flex: none; }
+  .dtp-line .dtp-revert svg { width: 17px; height: 17px; }
+  .dtp.pop .dtp-input { cursor: pointer; font: inherit; font-size: 14px; outline: none; }
+  .dtp-pop { display: none; position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; background: #fff; border: 1px solid var(--a-line); border-radius: 12px; box-shadow: 0 12px 32px rgba(31,42,31,.18); padding: 12px; }
+  .dtp.open .dtp-pop { display: block; }
+  .dtp.open .dtp-input { border-color: var(--a-green); }
+  .dtp-body { display: flex; gap: 10px; }
+  .dtp-foot { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+  .cal { width: 252px; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .cal-nav { width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--a-green); font-size: 18px; }
+  .cal-nav:hover { background: var(--a-green-lt); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 13px; }
+  .cal-grid .dow { font-size: 11px; color: var(--a-muted); padding: 3px 0; }
+  .cal-grid .dow.sun, .cal-grid .d.sun { color: var(--a-red); }
+  .cal-grid .d { height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 8px; cursor: pointer; }
+  .cal-grid .d:hover { background: var(--a-green-lt); }
+  .cal-grid .d.past { color: #ccc4b3; cursor: default; background: none; }
+  .cal-grid .d.today { box-shadow: inset 0 0 0 1.5px var(--a-green); }
+  .cal-grid .d.sel { background: var(--a-green); color: #fff; font-weight: 700; }
+  .wheel { width: 110px; display: flex; flex-direction: column; }
+  .wheel-label { font-weight: 700; margin-bottom: 6px; text-align: center; }
+  .wheel-box { position: relative; height: 200px; flex: 1; }
+  .wheel-band { position: absolute; left: 0; right: 0; top: 50%; height: 36px; margin-top: -18px; background: var(--a-green-lt); border-radius: 8px; pointer-events: none; }
+  .wheel-list { position: absolute; inset: 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 82px 0; -webkit-mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+  .wheel-list::-webkit-scrollbar { display: none; }
+  .wheel-list .t { height: 36px; line-height: 36px; text-align: center; scroll-snap-align: center; cursor: pointer; color: var(--a-muted); font-size: 13px; }
+  .wheel-list .t.mid { color: var(--a-ink); font-weight: 700; font-size: 15px; }
+</style>
+<script>
+/* 게시 시작·게시 종료: 입력칸을 누르면 달력 + 시간 슬롯 팝업. 고르면 입력칸에 바로 들어가고 [확인]·바깥 클릭으로 닫힘 */
+(function () {
+  var DOW = ["일", "월", "화", "수", "목", "금", "토"];
+  function fmtTime(m) { var h = Math.floor(m / 60), mm = m % 60, ap = h < 12 ? "오전" : "오후", h12 = h % 12 === 0 ? 12 : h % 12; return ap + " " + h12 + ":" + (mm < 10 ? "0" : "") + mm; }
+  function fmt(d, m) { return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일(" + DOW[d.getDay()] + ") " + fmtTime(m); }
+  function Picker(root, opt) {
+    var q = function (s) { return root.querySelector(s); };
+    var inp = q(".dtp-input"), grid = q(".cal-grid"), title = q(".cal-title"), wheel = q(".wheel-list");
+    var P = { selDate: null, selMin: 12 * 60, view: null, onChange: null };
+    var today = new Date(); today.setHours(0, 0, 0, 0); P.view = new Date(today.getFullYear(), today.getMonth(), 1);
+    function lo() { return opt.minDate ? opt.minDate() : null; }
+    function slot(m) { return Math.round(m / 30) * 30 % 1440; }
+    function renderCal() {
+      title.textContent = P.view.getFullYear() + "년 " + (P.view.getMonth() + 1) + "월"; grid.innerHTML = ""; var min = lo();
+      DOW.forEach(function (w, i) { var e = document.createElement("div"); e.className = "dow" + (i === 0 ? " sun" : ""); e.textContent = w; grid.appendChild(e); });
+      for (var i = 0; i < P.view.getDay(); i++) grid.appendChild(document.createElement("div"));
+      var days = new Date(P.view.getFullYear(), P.view.getMonth() + 1, 0).getDate();
+      for (var d = 1; d <= days; d++) {
+        var dt = new Date(P.view.getFullYear(), P.view.getMonth(), d), e = document.createElement("div"), past = min && dt < min;
+        e.className = "d" + (dt.getDay() === 0 ? " sun" : "") + (past ? " past" : "") + (+dt === +today ? " today" : "") + (P.selDate && +dt === +P.selDate ? " sel" : "");
+        e.textContent = d; if (!past) (function (dt) { e.onclick = function () { P.selDate = dt; apply(); }; })(dt); grid.appendChild(e);
+      }
+    }
+    function renderWheel() { wheel.innerHTML = ""; for (var m = 0; m < 1440; m += 30) { var e = document.createElement("div"); e.className = "t"; e.dataset.m = m; e.textContent = fmtTime(m); (function (m) { e.onclick = function () { P.selMin = m; center(true); if (P.selDate) apply(); }; })(m); wheel.appendChild(e); } }
+    function center(smooth) { var s = slot(P.selMin), el = wheel.querySelector('[data-m="' + s + '"]'); if (!el || !wheel.clientHeight) return; var top = el.offsetTop - wheel.clientHeight / 2 + el.offsetHeight / 2; wheel.scrollTo({ top: top, behavior: smooth && Math.abs(top - wheel.scrollTop) < 240 ? "smooth" : "auto" }); wheel.querySelectorAll(".t").forEach(function (t) { t.classList.toggle("mid", +t.dataset.m === s); }); }
+    var rv = q(".dtp-revert"), xb = q(".dtp-x");
+    function sync() {   // 되돌리기: 저장된 값과 다르면 활성 / 지우기 X: 값이 있을 때만 보임
+      if (rv) rv.classList.toggle("dis", inp.value === P.savedText);
+      if (xb) xb.style.display = inp.value ? "" : "none";
+    }
+    function apply() { inp.classList.remove("err"); inp.value = fmt(P.selDate, P.selMin); renderCal(); center(true); sync(); if (P.onChange) P.onChange(); }
+    P.set = function (d, min, err) { P.selDate = d; P.selMin = d ? min : 12 * 60; inp.value = d ? fmt(d, min) : ""; P.view = d ? new Date(d.getFullYear(), d.getMonth(), 1) : new Date(today.getFullYear(), today.getMonth(), 1); inp.classList.toggle("err", !!err); renderCal(); P.saved = { d: d, min: min }; P.savedText = inp.value; sync(); };
+    P.refresh = function () { renderCal(); };
+    P.setSaved = function (d, min) { P.saved = { d: d, min: min }; P.savedText = d ? fmt(d, min) : ""; sync(); };
+    if (rv) rv.onclick = function (e) { e.stopPropagation(); if (rv.classList.contains("dis")) return; root.classList.remove("open"); P.set(P.saved.d, P.saved.min, false); if (P.onChange) P.onChange(); };
+    if (xb) xb.onclick = function (e) { e.stopPropagation(); P.selDate = null; inp.value = ""; inp.classList.remove("err"); renderCal(); root.classList.remove("open"); sync(); if (P.onChange) P.onChange(); };
+    function open() { document.querySelectorAll(".dtp.pop.open").forEach(function (o) { if (o !== root) o.classList.remove("open"); }); root.classList.add("open"); renderCal(); requestAnimationFrame(function () { center(false); }); }
+    inp.addEventListener("click", function (e) { e.stopPropagation(); open(); });
+    root.querySelector(".dtp-pop").addEventListener("click", function (e) { e.stopPropagation(); });
+    q(".dtp-ok").onclick = function () { root.classList.remove("open"); };
+    var clr = q(".dtp-clear"); if (clr) clr.onclick = function () { P.selDate = null; inp.value = ""; inp.classList.remove("err"); renderCal(); root.classList.remove("open"); if (P.onChange) P.onChange(); };
+    q(".cal-prev").onclick = function () { P.view = new Date(P.view.getFullYear(), P.view.getMonth() - 1, 1); renderCal(); };
+    q(".cal-next").onclick = function () { P.view = new Date(P.view.getFullYear(), P.view.getMonth() + 1, 1); renderCal(); };
+    var tmr; wheel.addEventListener("scroll", function () { clearTimeout(tmr); tmr = setTimeout(function () { var mid = wheel.scrollTop + wheel.clientHeight / 2, best = null, bd = 1e9; wheel.querySelectorAll(".t").forEach(function (t) { var c = t.offsetTop + t.offsetHeight / 2, dd = Math.abs(c - mid); if (dd < bd) { bd = dd; best = t; } }); if (best && +best.dataset.m !== slot(P.selMin)) { P.selMin = +best.dataset.m; wheel.querySelectorAll(".t").forEach(function (t) { t.classList.toggle("mid", t === best); }); if (P.selDate) { inp.value = fmt(P.selDate, P.selMin); sync(); if (P.onChange) P.onChange(); } } }, 120); });
+    renderWheel(); renderCal(); return P;
+  }
+  document.addEventListener("click", function () { document.querySelectorAll(".dtp.pop.open").forEach(function (o) { o.classList.remove("open"); }); });
+  document.addEventListener("DOMContentLoaded", function () {
+    var start = Picker(document.getElementById("pkStart"), {});
+    var end = Picker(document.getElementById("pkEnd"), { minDate: function () { return start.selDate; } });
+    start.onChange = function () { end.refresh(); };
+    var EDIT = "edit err-title err-body err-image err-period err-start preview err-save".split(" ");
+    function init() {
+      var s = location.hash.slice(1);
+      document.querySelectorAll(".dtp.pop.open").forEach(function (o) { o.classList.remove("open"); });
+      var errEl = document.querySelector("#pkEnd ~ .dtp-err"); if (errEl) errEl.style.display = "";
+      if (s === "new") { start.set(new Date(2026, 10, 24), 15 * 60 + 20); end.set(null); }           // 지금(목업 기준)
+      else if (EDIT.indexOf(s) >= 0) {
+        start.set(new Date(2026, 10, 24), 9 * 60);
+        if (s === "err-period") { end.set(new Date(2026, 10, 20), 23 * 60 + 59, true); end.setSaved(new Date(2026, 11, 7), 23 * 60 + 59); }   // 저장된 값 12월 7일, 화면은 잘못 고친 11월 20일
+        else end.set(new Date(2026, 11, 7), 23 * 60 + 59);
+      }
+    }
+    end.onChange = function () { var e = document.querySelector("#pkEnd ~ .dtp-err"); if (e && document.querySelector("#pkEnd .dtp-input").value !== "2026년 11월 20일(금) 오후 11:59") e.style.display = "none"; };
+    window.addEventListener("hashchange", init); setTimeout(init, 30);
+  });
+})();
+</script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-033 공지 관리</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-033-공지관리.md">SCR-033-공지관리.md</a>
+  <div class="tags">REQ-037 · POL-001, POL-033, POL-035, POL-043, POL-046 · /admin/notices · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="new" onclick="setState('new')">등록</button>
+  <button data-s="edit" onclick="setState('edit')">수정</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="err-title" onclick="setState('err-title')">에러: 제목 범위</button>
+  <button data-s="err-body" onclick="setState('err-body')">에러: 본문 길이</button>
+  <button data-s="err-image" onclick="setState('err-image')">에러: 이미지 형식·크기</button>
+  <button data-s="err-period" onclick="setState('err-period')">에러: 게시 기간</button>
+  <button data-s="err-start" onclick="setState('err-start')">에러: 게시 시작 비움</button>
+  <button data-s="preview" onclick="setState('preview')">창: 미리보기</button>
+  <button data-s="del-confirm" onclick="setState('del-confirm')">창: 공지 삭제 확인</button>
+  <button data-s="saved" onclick="setState('saved')">저장 완료</button>
+  <button data-s="deleted" onclick="setState('deleted')">삭제 완료</button>
+  <button data-s="err-save" onclick="setState('err-save')">에러: 저장 실패</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-045-판매관리.html">판매 관리</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a href="SCR-043-재고현황.html">재고 현황</a>
+    <a href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a class="on" href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <div class="two">
+      <!-- 왼쪽: 목록 -->
+      <div>
+        <!-- [2] 페이지 머리 -->
+        <div class="pagehead"><span class="n abs">2</span><h1>공지 관리</h1></div>
+
+        <!-- [3] 상태 탭 -->
+        <div class="tabs"><span class="n abs">3</span>
+          <div class="on">전체 <span data-state="default new edit err-title err-body err-image err-period err-start preview del-confirm saved err-save">4</span><span data-state="deleted">3</span><span data-state="loading err-load">…</span><span data-state="empty">0</span></div>
+          <div>게시 중 <span data-state="default new edit err-title err-body err-image err-period err-start preview del-confirm saved err-save">2</span><span data-state="deleted">1</span><span data-state="loading err-load">…</span><span data-state="empty">0</span></div>
+          <div>게시 예정 <span data-state="default new edit err-title err-body err-image err-period err-start preview del-confirm saved err-save deleted">1</span><span data-state="loading err-load">…</span><span data-state="empty">0</span></div>
+          <div>게시 종료 <span data-state="default new edit err-title err-body err-image err-period err-start preview del-confirm saved err-save deleted">1</span><span data-state="loading err-load">…</span><span data-state="empty">0</span></div>
+        </div>
+
+        <!-- [4] 공지 목록 -->
+        <div class="wf-box solid" style="padding:8px"><span class="n abs">4</span>
+          <div class="list-head" data-state="default new edit err-title err-body err-image err-period err-start preview del-confirm saved deleted err-save"><span class="lh-left"></span><span class="lh-right"><span class="wf-btn btn-new" data-go="#new">새 공지</span></span></div>
+          <table class="wf" data-state="default new edit err-title err-body err-image err-period err-start preview del-confirm saved deleted err-save">
+            <tr><th>상태</th><th>제목</th><th>게시 기간</th><th>작성</th><th>동작</th></tr>
+            <tr data-state="default new edit err-title err-body err-image err-period err-start preview del-confirm saved err-save">
+              <td><span class="st ok">게시 중</span></td>
+              <td><span class="wf-btn link" data-go="#edit">재래란 가격 조정 안내</span><br><span class="chip">고정</span><span class="chip">팝업</span><span class="chip">이미지</span></td>
+              <td>11월 24일(화) 오전 9:00 ~<br>12월 7일(월) 오후 11:59</td><td>김관리 · 11/24 08:50</td>
+              <td><span class="row-ic del" role="button" data-go="#del-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td>
+            </tr>
+            <tr>
+              <td><span class="st ok">게시 중</span></td>
+              <td><span class="wf-btn link" data-go="#edit">12월 고기 출고 일정</span></td>
+              <td>11월 20일(금) 오전 10:00 ~ (계속)</td><td>조엘 · 11/20 09:40</td>
+              <td><span class="row-ic del" role="button" data-go="#del-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td>
+            </tr>
+            <tr>
+              <td><span class="st wait">게시 예정</span></td>
+              <td><span class="wf-btn link" data-go="#edit">연말 배송 휴무 안내</span><br><span class="chip">팝업</span></td>
+              <td>12월 20일(일) 오전 12:00 ~<br>1월 3일(일) 오후 11:59</td><td>조엘 · 11/23 16:10</td>
+              <td><span class="row-ic del" role="button" data-go="#del-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td>
+            </tr>
+            <tr>
+              <td><span class="st cancel" style="text-decoration:none">게시 종료</span></td>
+              <td><span class="wf-btn link" data-go="#edit">11월 먹거리 미팅 안내</span></td>
+              <td>11월 2일(월) 오전 9:00 ~<br>11월 3일(화) 오후 11:59</td><td>김관리 · 11/1 18:00</td>
+              <td><span class="row-ic del" role="button" data-go="#del-confirm" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg></span></td>
+            </tr>
+          </table>
+          <div class="wf-text sm" data-state="default new edit err-title err-body err-image err-period err-start preview del-confirm saved deleted err-save" style="margin-top:6px">상태는 지금 시각으로 계산 (POL-046) · 정렬: 게시 시작 최근순 · 50개/쪽 · 제목을 누르면 오른쪽에 수정 패널</div>
+          <div data-state="loading"><div class="sk"></div><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+          <div class="center" data-state="empty"><div class="ic"></div>공지가 없습니다.<div style="margin-top:10px"><span class="wf-btn btn-new" data-go="#new">새 공지</span></div></div>
+          <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><div style="margin-top:10px"><span class="wf-btn" data-go="#default">다시 시도</span></div></div>
+        </div>
+
+        <!-- [16] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+        <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">16</span>
+          {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+          <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+        </div>
+      </div>
+
+      <!-- 오른쪽: [5] 등록·수정 패널 — 표 형태(좁으면 제목 행 + 입력 행, 넓으면 한 행) -->
+      <div class="narrow editor" style="flex:0 0 420px;position:relative" data-state="new edit err-title err-body err-image err-period err-start preview err-save"><span class="n abs">5</span>
+        <span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+        <div class="sec-title" style="padding-right:44px"><span data-state="new">새 공지</span><span data-state="edit err-title err-body err-image err-period err-start preview err-save">공지 수정</span></div>
+        <div class="rform">
+          <!-- [6] 제목 -->
+          <div class="r"><div class="h"><span class="n">6</span><span class="req">제목</span></div><div class="c">
+            <div data-state="new"><span class="wf-input full">제목</span><div class="cntrow"><span class="cnt">0/40</span></div></div>
+            <div data-state="edit err-body err-image err-period err-start preview err-save"><span class="wf-input full val">재래란 가격 조정 안내</span><div class="cntrow"><span class="cnt">11/40</span></div></div>
+            <div data-state="err-title"><span class="wf-input full err">제목</span><div class="cntrow"><span class="wf-text err">제목을 확인해 주세요. 1~40자입니다.</span><span class="cnt">0/40</span></div></div>
+          </div></div>
+          <!-- [7] 본문 -->
+          <div class="r"><div class="h top"><span class="n">7</span>본문</div><div class="c">
+            <div data-state="new"><span class="wf-input area">본문 (선택)</span><div class="cntrow"><span class="hint">줄바꿈만 그대로 보입니다.</span><span class="cnt">0/2,000</span></div></div>
+            <div data-state="edit err-title err-image err-period err-start preview err-save"><span class="wf-input area val">12월 첫 판매부터 재래란 가격을 조정합니다.<br>재래란은 산란율이 낮아 … (줄바꿈 그대로)</span><div class="cntrow"><span class="hint">줄바꿈만 그대로 보입니다.</span><span class="cnt">182/2,000</span></div></div>
+            <div data-state="err-body"><span class="wf-input area val err">12월 첫 판매부터 … (2,000자)</span><div class="cntrow"><span class="wf-text err">본문은 2,000자까지 쓸 수 있습니다.</span><span class="cnt">2,000/2,000</span></div></div>
+          </div></div>
+          <!-- [8] 이미지 (1장) -->
+          <div class="r"><div class="h top"><span class="n">8</span>이미지<span class="sub" data-state="new">0/1장</span><span class="sub" data-state="edit err-title err-body err-image err-period err-start preview err-save">1/1장</span></div><div class="c">
+            <div class="photos" data-state="new"><div class="pt"><span class="add" data-go="#err-image">+<br>사진 올리기</span></div></div>
+            <div class="photos" data-state="edit err-title err-body err-image err-period err-start preview err-save"><div class="pt"><div class="ph"><span class="x" title="지우기">×</span></div></div></div>
+            <div class="wf-text err hint" data-state="err-image">이미지는 jpg·png·webp 파일, 5MB까지 올릴 수 있습니다.</div>
+            <div class="hint">jpg·png·webp, 5MB까지 · 1장 (지우면 다시 올릴 수 있습니다)</div>
+          </div></div>
+          <!-- [9] 게시 시작: 누르면 달력 + 시간 슬롯 -->
+          <div class="r"><div class="h"><span class="n">9</span><span class="req">게시 시작</span></div><div class="c">
+            <div class="dtp pop" id="pkStart">
+              <div class="dtp-line"><span class="dtp-field"><input type="text" class="wf-input val full dtp-input" placeholder="날짜·시각 고르기" autocomplete="off" readonly><span class="dtp-x" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></span><span data-state="edit err-title err-body err-image err-period err-start preview err-save"><span class="wf-btn dtp-revert dis" title="저장된 값으로 되돌리기" aria-label="저장된 값으로 되돌리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span></span></div>
+              <div class="dtp-pop">
+                <div class="dtp-body">
+                  <div class="cal"><div class="cal-head"><span class="cal-nav cal-prev">‹</span><b class="cal-title"></b><span class="cal-nav cal-next">›</span></div><div class="cal-grid"></div></div>
+                  <div class="wheel"><div class="wheel-label">시간</div><div class="wheel-box"><div class="wheel-band"></div><div class="wheel-list"></div></div></div>
+                </div>
+                <div class="dtp-foot"><span class="wf-btn sm primary dtp-ok">확인</span></div>
+              </div>
+            </div>
+            <div class="note" style="margin-top:4px">필수 항목이지만 지우기 X로 비울 수 있다. 비운 채 [저장]하면 저장 때 필수 입력 검사로 막고 입력칸 아래 「게시 시작을 입력해 주세요.」(R1 결정)</div>
+            <div class="wf-text err hint" data-state="err-start">게시 시작을 입력해 주세요.</div>
+          </div></div>
+          <!-- [10] 게시 종료: 누르면 달력 + 시간 슬롯 -->
+          <div class="r"><div class="h top"><span class="n">10</span>게시 종료</div><div class="c">
+            <div class="dtp pop" id="pkEnd">
+              <div class="dtp-line"><span class="dtp-field"><input type="text" class="wf-input val full dtp-input" placeholder="날짜·시각 고르기 (선택)" autocomplete="off" readonly><span class="dtp-x" title="지우기" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></span><span data-state="edit err-title err-body err-image err-period err-start preview err-save"><span class="wf-btn dtp-revert dis" title="저장된 값으로 되돌리기" aria-label="저장된 값으로 되돌리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span></span></div>
+              <div class="dtp-pop">
+                <div class="dtp-body">
+                  <div class="cal"><div class="cal-head"><span class="cal-nav cal-prev">‹</span><b class="cal-title"></b><span class="cal-nav cal-next">›</span></div><div class="cal-grid"></div></div>
+                  <div class="wheel"><div class="wheel-label">시간</div><div class="wheel-box"><div class="wheel-band"></div><div class="wheel-list"></div></div></div>
+                </div>
+                <div class="dtp-foot"><span class="wf-btn sm primary dtp-ok">확인</span></div>
+              </div>
+            </div>
+            <div class="wf-text err hint dtp-err" data-state="err-period err-start">게시 종료 일시는 시작 일시보다 뒤여야 합니다.</div>
+            <div class="hint">비우면 계속 게시합니다.</div>
+          </div></div>
+          <!-- [11] 팝업·고정 -->
+          <div class="r"><div class="h top"><span class="n">11</span>표시</div><div class="c">
+            <div data-state="new"><div class="kv"><span class="check"></span>팝업으로 보이기</div><div class="kv"><span class="check"></span>위에 고정</div></div>
+            <div data-state="edit err-title err-body err-image err-period err-start preview err-save"><div class="kv"><span class="check on"></span>팝업으로 보이기</div><div class="kv"><span class="check on"></span>위에 고정</div></div>
+            <div class="hint">팝업: 담당자가 주문하기(첫 화면)를 열 때 게시 중 팝업 공지를 최근 순 최대 3개 (POL-046)</div>
+          </div></div>
+        </div>
+        <!-- [12] 패널 버튼: 가운데 -->
+        <div class="wf-text err" data-state="err-save" style="text-align:center;margin-top:10px">잠시 후 다시 시도해 주세요.</div>
+        <div class="actions"><span class="n">12</span>
+          <span class="wf-btn" data-go="#preview">미리보기</span>
+          <span class="wf-btn" data-go="#default">취소</span>
+          <span data-state="new"><span class="wf-btn primary dis">저장</span></span>
+          <span data-state="edit err-title err-body err-image err-period err-start preview err-save"><span class="wf-btn primary" data-go="#saved">저장</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 창 배경 -->
+  <div class="dim-bg" data-state="preview del-confirm"></div>
+
+  <!-- [13] 미리보기 창 -->
+  <div class="modal wide" data-state="preview"><span class="n abs">13</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <div class="row"><h2 class="grow" style="margin:0">미리보기 — 담당자 화면</h2></div>
+    <div class="line"></div>
+    <div class="phone"><div class="wf-text sm">팝업 (SCR-008 주문하기 위)</div>
+      <div class="img"></div><b>재래란 가격 조정 안내</b>
+      <div class="wf-text sm">12월 첫 판매부터 재래란 가격을 조정합니다. 재래란은 산란율이 낮아 …</div>
+      <div class="foot" style="justify-content:space-between"><span class="wf-btn sm">오늘 하루 보지 않기</span><span class="wf-btn sm primary">닫기</span></div>
+    </div>
+    <div class="phone"><div class="wf-text sm">공지 상세 (SCR-032)</div>
+      <b>재래란 가격 조정 안내</b><div class="wf-text sm">11월 24일(화) 오전 9:00</div>
+      <div class="img"></div>
+      <div class="wf-text">12월 첫 판매부터 재래란 가격을 조정합니다.<br>재래란은 산란율이 낮아 … (본문 전체)</div>
+    </div>
+  </div>
+
+  <!-- [14] 공지 삭제 확인 창 -->
+  <div class="modal" data-state="del-confirm"><span class="n abs">14</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>공지 삭제</h2>
+    <div class="wf-text">재래란 가격 조정 안내 공지를 지울까요? 지운 공지는 되돌릴 수 없습니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn danger-fill" data-go="#deleted">지우기</span></div>
+  </div>
+
+  <!-- [15] 토스트 -->
+  <div class="toast" data-state="saved"><span class="n abs">15</span>저장되었습니다</div>
+  <div class="toast" data-state="deleted"><span class="n abs">15</span>삭제되었습니다</div>
+</div>
+</body>
+</html>

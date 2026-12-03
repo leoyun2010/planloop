@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-039 담당자 사용 현황 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .cells { display: flex; gap: 10px; flex-wrap: wrap; }
+  .cells .cell { flex: 1; min-width: 150px; border: 1px solid #bbb; border-radius: 8px; padding: 10px 12px; background: #fff; }
+  .cells .cell .lb { font-size: 12px; color: #666; }
+  .cells .cell .v { font-size: 20px; font-weight: bold; margin-top: 2px; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-039 담당자 사용 현황</strong> · v0.1 · 상태: 초안 · 정의서: <a href="SCR-039-담당자사용현황.md">SCR-039-담당자사용현황.md</a>
+  <div class="tags">REQ-048 · POL-001, POL-005, POL-033, POL-037, POL-043, POL-057 · /admin/users/activity · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="tab-expired" onclick="setState('tab-expired')">구분: 초기 비밀번호 만료</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="temp-confirm" onclick="setState('temp-confirm')">창: 임시 비밀번호 확인</button>
+  <button data-s="temp-result" onclick="setState('temp-result')">창: 임시 비밀번호 결과</button>
+  <button data-s="temp-fail" onclick="setState('temp-fail')">에러: 발급 실패</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-019-결제환불현황.html">결제·환불 현황</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a class="on" href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span>
+      <h1>담당자 사용 현황</h1><span class="spacer"></span>
+      <span class="note">엑셀 받기 없음 — 휴대폰번호가 들어가므로 (POL-057)</span>
+    </div>
+
+    <!-- [3] 요약 카드 -->
+    <div class="wf-box none"><span class="n abs">3</span>
+      <div class="cells" data-state="default tab-expired empty temp-confirm temp-result temp-fail">
+        <div class="cell"><div class="lb">사용 중 담당자</div><div class="v">176명</div></div>
+        <div class="cell"><div class="lb">첫 로그인 완료</div><div class="v">132명 (75%)</div></div>
+        <div class="cell"><div class="lb">결제 1번 이상</div><div class="v">88명 (50%)</div></div>
+        <div class="cell"><div class="lb">장기 미접속</div><div class="v">7명</div></div>
+        <div class="cell" data-go="SCR-023-그룹관리.html"><div class="lb">담당자 없는 그룹</div><div class="v">2개 →</div></div>
+      </div>
+      <div class="cells" data-state="loading">
+        <div class="cell"><div class="lb">사용 중 담당자</div><div class="v">…</div></div>
+        <div class="cell"><div class="lb">첫 로그인 완료</div><div class="v">…</div></div>
+        <div class="cell"><div class="lb">결제 1번 이상</div><div class="v">…</div></div>
+        <div class="cell"><div class="lb">장기 미접속</div><div class="v">…</div></div>
+        <div class="cell"><div class="lb">담당자 없는 그룹</div><div class="v">…</div></div>
+      </div>
+      <div class="note" style="margin-top:6px">모두 지금 기준. %는 사용 중 담당자 대비 정수 % (POL-057)</div>
+    </div>
+
+    <!-- [4] 필터 -->
+    <div class="wf-box none"><span class="n abs">4</span>
+      <div class="tabs">
+        <div class="on" data-state="default loading empty err-load temp-confirm temp-result temp-fail">전체 176</div><div data-state="tab-expired" data-go="#default">전체 176</div>
+        <div class="on" data-state="tab-expired">초기 비밀번호 만료 30</div><div data-state="default loading empty err-load temp-confirm temp-result temp-fail" data-go="#tab-expired">초기 비밀번호 만료 30</div>
+        <div>첫 로그인 전 14</div>
+        <div>장기 미접속 7</div>
+        <div>정상 125</div>
+      </div>
+      <div class="filterbar" style="margin:0">
+        그룹 <span class="wf-input wf-sel val">전체</span>
+        <span class="wf-input" style="min-width:200px" data-state="default tab-expired loading err-load temp-confirm temp-result temp-fail">이름·휴대폰번호 검색</span>
+        <span class="wf-input val" style="min-width:200px" data-state="empty">홍길순</span>
+        <span class="wf-btn sm" data-go="#loading">검색</span>
+        <span class="wf-btn sm link" data-go="#default">필터 초기화</span>
+      </div>
+    </div>
+
+    <!-- [5] 담당자 표 -->
+    <div class="wf-box none" data-state="default tab-expired temp-confirm temp-result temp-fail"><span class="n abs">5</span>
+      <table class="wf">
+        <thead><tr><th>그룹</th><th>이름</th><th>휴대폰번호</th><th>구분</th><th>등록일</th><th>첫 로그인</th><th>마지막 접속</th><th>마지막 결제일</th><th>텔레그램</th><th>작업</th></tr></thead>
+        <tbody>
+          <tr><td><a href="SCR-028-그룹상세.html">안성1구역</a></td><td>최영수</td><td>010-3333-4444</td><td><span class="st urgent">초기 비밀번호 만료</span></td><td>11월 10일(화)</td><td>—</td><td>—</td><td>—</td><td>—</td>
+            <td><span class="wf-btn sm" data-go="#temp-confirm">임시 비밀번호 발급</span> <span class="wf-btn sm" data-go="SCR-028-그룹상세.html">그룹 상세</span></td></tr>
+          <tr><td><a href="SCR-028-그룹상세.html">분당</a></td><td>정미숙</td><td>010-4444-5555</td><td><span class="st urgent">초기 비밀번호 만료</span></td><td>11월 12일(목)</td><td>—</td><td>—</td><td>—</td><td>—</td>
+            <td><span class="wf-btn sm" data-go="#temp-confirm">임시 비밀번호 발급</span> <span class="wf-btn sm" data-go="SCR-028-그룹상세.html">그룹 상세</span></td></tr>
+          <tr data-state="default temp-confirm temp-result temp-fail"><td><a href="SCR-028-그룹상세.html">안성3구역</a></td><td>한지민</td><td>010-5555-6666</td><td><span class="st wait">첫 로그인 전 · 11월 27일(금)까지</span></td><td>11월 20일(금)</td><td>—</td><td>—</td><td>—</td><td>—</td>
+            <td><span class="wf-btn sm" data-go="#temp-confirm">임시 비밀번호 발급</span> <span class="wf-btn sm" data-go="SCR-028-그룹상세.html">그룹 상세</span></td></tr>
+          <tr data-state="default temp-confirm temp-result temp-fail"><td><a href="SCR-028-그룹상세.html">안양</a></td><td>서영자</td><td>010-6666-7777</td><td><span class="st">장기 미접속</span></td><td>8월 3일(월)</td><td>8월 4일(화)</td><td>106일 전 · 8월 10일(월)</td><td>8월 10일(월)</td><td>—</td>
+            <td><span class="wf-btn sm" data-go="#temp-confirm">임시 비밀번호 발급</span> <span class="wf-btn sm" data-go="SCR-028-그룹상세.html">그룹 상세</span></td></tr>
+          <tr data-state="default temp-confirm temp-result temp-fail"><td><a href="SCR-028-그룹상세.html">안성3구역</a></td><td>김철수</td><td>010-2222-1111</td><td><span class="st ok">정상</span></td><td>11월 2일(월)</td><td>11월 2일(월)</td><td>오늘</td><td>11월 24일(화)</td><td>연결</td>
+            <td><span class="wf-btn sm" data-go="#temp-confirm">임시 비밀번호 발급</span> <span class="wf-btn sm" data-go="SCR-028-그룹상세.html">그룹 상세</span></td></tr>
+        </tbody>
+      </table>
+      <div class="note" style="margin-top:6px">사용 담당자만(사용 중지·직원 제외). 정렬: 구분(초기 비밀번호 만료 → 첫 로그인 전 → 장기 미접속 → 정상) → 그룹 이름. 휴대폰번호는 가리지 않음(POL-037 예외). 장기 미접속 = 마지막 접속 90일 초과(「제안값」, OI-35)</div>
+    </div>
+
+    <!-- 로딩 / 빈 상태 / 에러 -->
+    <div data-state="loading"><div class="sk w80"></div><div class="sk"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk"></div></div>
+    <div class="center" data-state="empty"><div class="ic"></div>조건에 맞는 담당자가 없습니다.<div style="margin-top:10px"><span class="wf-btn" data-go="#default">필터 초기화</span></div></div>
+    <div class="center" data-state="err-load"><div class="ic"></div><span class="wf-text err">잠시 후 다시 시도해 주세요.</span><div style="margin-top:10px"><span class="wf-btn" data-go="#loading">다시 시도</span></div></div>
+
+    <!-- [8] 페이지 이동 -->
+    <div class="pager"><span class="n abs">8</span>
+      <span data-state="default temp-confirm temp-result temp-fail">‹ 이전 <b>1</b> / 4 다음 › · 50명/쪽</span>
+      <span data-state="tab-expired">‹ 이전 <b>1</b> / 1 다음 › · 50명/쪽</span>
+    </div>
+
+    <!-- [9] 하단 사업자 정보 (POL-043) -->
+    <div class="wf-box none" style="margin-top:24px"><span class="n abs">9</span>
+      <div class="note">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주-0000호 · 제주특별자치도 ○○ · 고객센터 064-000-0000 · <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a></div>
+    </div>
+  </div>
+
+  <!-- ================= 창 ================= -->
+  <div class="dim-bg" data-state="temp-confirm temp-result temp-fail"></div>
+
+  <!-- [6] 임시 비밀번호 발급 확인 창 (SCR-024 [10]과 같음) -->
+  <div class="modal" data-state="temp-confirm temp-fail"><span class="n abs">6</span>
+    <h2>임시 비밀번호 발급</h2>
+    <div class="wf-text">최영수(010-3333-4444)님에게 임시 비밀번호를 발급할까요? 지금 비밀번호는 바로 쓸 수 없게 되고, 로그인된 기기에서 모두 로그아웃됩니다.</div>
+    <div class="wf-text err" data-state="temp-fail" style="margin-top:8px">잠시 후 다시 시도해 주세요.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="#temp-result">발급</span></div>
+  </div>
+
+  <!-- [7] 임시 비밀번호 결과 창 (SCR-024 [11]과 같음) -->
+  <div class="modal" data-state="temp-result"><span class="n abs">7</span>
+    <h2>임시 비밀번호 발급</h2>
+    <div class="wf-text">임시 비밀번호: <b style="font-family:monospace;font-size:20px">k7mp3xq9ra</b> — 이 화면을 닫으면 다시 볼 수 없습니다. 11월 25일(수) 오후 3:20까지 쓸 수 있습니다.</div>
+    <div class="foot"><span class="wf-btn">복사</span><span class="wf-btn primary" data-go="#default">닫기</span></div>
+  </div>
+</div>
+</body>
+</html>

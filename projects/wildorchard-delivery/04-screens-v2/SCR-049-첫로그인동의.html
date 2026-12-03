@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-049 첫 로그인 동의 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-049 첫 로그인 동의</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-049-첫로그인동의.md">SCR-049-첫로그인동의.md</a>
+  <div class="tags">REQ-005, NFR-001, NFR-002 · POL-001, POL-036, POL-043, POL-057, POL-073 · /consent(담당자 동의 전 세션만, D-119) · 반응형 담당자 틀 — 모바일 360px(아래 탭·뒤로 없음) / 데스크톱 1280px(상단 바 사이트 이름만)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="checked" onclick="setState('checked')">기본: 체크함</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(해당 없음)</button>
+  <button data-s="err-save" onclick="setState('err-save')">에러: 저장 실패</button>
+  <button data-s="err-consent" onclick="setState('err-consent')">에러: 동의 누락</button>
+  <button data-s="err-session" onclick="setState('err-session')">에러: 세션 만료</button>
+  <button data-s="done" onclick="setState('done')">완료</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 제목 (상단 바, 뒤로 없음) -->
+  <div class="mbar"><span class="n abs">1</span><h1>김철수 님, 환영합니다</h1></div>
+
+  <div class="mbody">
+    <!-- [2] 안내·오류 영역 -->
+    <div class="wf-box" style="min-height:52px">
+      <span class="n abs">2</span>
+      <div class="wf-text" style="font-size:16px;color:#222">안성3구역 담당자로 로그인했습니다. 처음 한 번만 개인정보 수집·이용에 동의해 주세요.</div>
+      <div class="wf-text err" style="margin-top:6px" data-state="err-save">저장하지 못했습니다. 다시 눌러 주세요.</div>
+      <div class="wf-text err" style="margin-top:6px" data-state="err-consent">동의 항목을 확인해 주세요.</div>
+      <div class="note" data-state="err-consent">POST /api/auth/consent가 동의 값 없이 와서 HTTP 400 CONSENT_REQUIRED (POL-036, spec-review #26)</div>
+    </div>
+
+    <!-- [3] 본인 동의 체크 (필수, POL-036 — SCR-005 [5]와 같은 문구) -->
+    <div class="wf-box" style="margin-top:12px">
+      <span class="n abs">3</span>
+      <div class="row top" style="flex-wrap:nowrap">
+        <span class="check" data-state="default empty err-consent"></span>
+        <span class="check on" data-state="checked loading err-save err-session done"></span>
+        <span class="wf-text" style="font-size:15px">(필수) 주문·배송·결제 알림 처리를 위해 이름·휴대폰번호·소속 그룹을 수집·이용하는 데 동의합니다.
+          <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">자세히 보기</span></span>
+      </div>
+    </div>
+
+    <!-- [4] 시작하기 -->
+    <div class="wf-box none" style="margin-top:18px">
+      <span class="n">4</span>
+      <span class="wf-btn dis block" style="margin-top:6px" data-state="default empty loading err-consent err-session done">시작하기</span>
+      <span class="wf-btn primary block" style="margin-top:6px" data-state="checked err-save" data-go="#done">시작하기</span>
+      <div class="wf-text sm" style="margin-top:6px" data-state="default empty">[3]을 체크하면 활성 → <a href="#checked" onclick="setState('checked');return false">체크함</a></div>
+      <div class="note" data-state="loading">POST /api/auth/consent 요청 중 — [4] 비활성, [3]·[5] 잠금</div>
+    </div>
+
+    <!-- [5] 로그아웃 -->
+    <div class="wf-box none" style="margin-top:6px">
+      <span class="n">5</span><span class="wf-btn link" data-go="SCR-001-로그인.html">로그아웃</span> <span class="wf-text sm">→ <a href="SCR-001-로그인.html">SCR-001</a></span>
+    </div>
+
+    <div class="note" style="margin-top:14px" data-state="default">동의 전 허용 목록: /consent · GET /api/me · POST /api/auth/consent · POST /api/auth/logout + 공개 경로(POL-001). 그 밖의 화면은 이 화면으로 돌아오고, API는 403 CONSENT_PENDING 「개인정보 수집·이용 동의를 먼저 해 주세요.」 (POL-073). [1] 이름·[2] 그룹은 GET /api/me. 이미 동의한 담당자가 /consent에 오면 /orders/new로, 직원 세션은 403 FORBIDDEN (spec-review #24·#25·#27)</div>
+    <div class="note" style="margin-top:14px" data-state="err-session">401 → 「로그인 시간이 지났습니다. 다시 로그인해 주세요.」 후 <a href="SCR-001-로그인.html#err-expired">SCR-001</a></div>
+    <div class="note" style="margin-top:14px" data-state="done">동의 기록 + 첫 로그인 완료 시각 저장(POL-036, POL-057) + 세션 ID 새로 발급(spec-review #7) → returnTo 또는 <a href="SCR-008-주문서.html">SCR-008 주문하기</a> /orders/new</div>
+
+    <!-- [6] 하단 사업자 정보 (공통, POL-043) -->
+    <div class="wf-box none" style="margin-top:28px;border-top:1px solid #ddd;padding-top:10px">
+      <span class="n">6</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="foot-links row" style="gap:12px;margin-top:4px;flex-wrap:wrap">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 데스크톱 배치 (768px 이상) — 정의서 2-1장. 상단 바는 사이트 이름만(동의 전, POL-073), 본문 560px 가운데 1단 ===== -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <!-- [7] 상단 바(데스크톱) — 사이트 이름만 -->
+  <div class="dbar"><span class="n abs">7</span>
+    <span class="logo">와일드오차드</span>
+  </div>
+  <div class="dbody">
+    <div class="dnarrow">
+      <!-- [1] 본문 제목 (뒤로 없음) -->
+      <div class="dhead"><span class="n abs">1</span><h1>김철수 님, 환영합니다</h1></div>
+      <div data-state="default">
+        <!-- [2] 안내·오류 영역 -->
+        <div class="wf-box" style="min-height:52px">
+          <span class="n abs">2</span>
+          <div class="wf-text" style="font-size:16px;color:#222">안성3구역 담당자로 로그인했습니다. 처음 한 번만 개인정보 수집·이용에 동의해 주세요.</div>
+        </div>
+        <!-- [3] 본인 동의 체크 -->
+        <div class="wf-box" style="margin-top:12px">
+          <span class="n abs">3</span>
+          <div class="row top" style="flex-wrap:nowrap">
+            <span class="check" style="width:24px;height:24px"></span>
+            <span class="wf-text" style="font-size:15px">(필수) 주문·배송·결제 알림 처리를 위해 이름·휴대폰번호·소속 그룹을 수집·이용하는 데 동의합니다.
+              <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">자세히 보기</span></span>
+          </div>
+        </div>
+        <!-- [4] 시작하기 (단 폭 100%) -->
+        <div class="wf-box none" style="margin-top:18px">
+          <span class="n">4</span>
+          <span class="wf-btn dis" style="display:block;width:100%;min-height:48px;margin-top:6px">시작하기</span>
+          <div class="wf-text sm" style="margin-top:6px">[3]을 체크하면 활성 → <a href="#done" onclick="setState('done');return false">완료</a></div>
+        </div>
+        <!-- [5] 로그아웃 -->
+        <div class="wf-box none" style="margin-top:6px">
+          <span class="n">5</span><span class="wf-btn link" data-go="SCR-001-로그인.html">로그아웃</span> <span class="wf-text sm">→ <a href="SCR-001-로그인.html">SCR-001</a></span>
+        </div>
+        <div class="note" style="margin-top:14px">Tab 순서: [3] 체크 → [자세히 보기] → [4] → [5] → [6] 링크. [3]은 Space로 켜고 끈다</div>
+      </div>
+    </div>
+
+    <!-- [6] 하단 사업자 정보 (공통, POL-043) — 데스크톱은 본문 맨 아래 전체 폭 -->
+    <div class="wf-box none" style="margin-top:40px;border-top:1px solid #ddd;padding-top:12px">
+      <span class="n">6</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="foot-links row" style="gap:12px;margin-top:4px">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

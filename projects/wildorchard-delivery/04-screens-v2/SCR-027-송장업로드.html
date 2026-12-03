@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-027 송장 업로드 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-027 송장 업로드</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-027-송장업로드.md">SCR-027-송장업로드.md</a>
+  <div class="tags">REQ-028, REQ-056, REQ-065 · POL-019, POL-024, POL-033, POL-043, POL-066, POL-072 · /logistics/upload · PC 틀(1280px) · 관리자 전용(D-89 — 역할 물류 없음)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본(파일 고르기)</button>
+  <button data-s="loading" onclick="setState('loading')">로딩: 파일 읽는 중</button>
+  <button data-s="columns" onclick="setState('columns')">열 고르기</button>
+  <button data-s="columns-first" onclick="setState('columns-first')">열 고르기(첫 업로드)</button>
+  <button data-s="applying" onclick="setState('applying')">로딩: 반영 중</button>
+  <button data-s="result" onclick="setState('result')">결과(실패 있음)</button>
+  <button data-s="result-ok" onclick="setState('result-ok')">결과(실패 없음)</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태</button>
+  <button data-s="err-limit" onclick="setState('err-limit')">에러: 파일 제한</button>
+  <button data-s="err-net" onclick="setState('err-net')">에러: 네트워크</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통) — 관리자 사이드바 (D-89: 물류 사이드바 없음) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-045-판매관리.html">판매 관리</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a href="SCR-043-재고현황.html">재고 현황</a>
+    <a href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a class="on" href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><h1>송장 업로드</h1><span class="spacer"></span>
+      <span class="wf-btn" data-go="SCR-026-출고목록.html">출고 목록으로</span></div>
+
+    <!-- [3] 단계 표시 -->
+    <div data-state="default loading empty err-limit"><div class="psteps"><span class="n abs">3</span><span class="step on"><span class="num">1</span>파일 고르기</span><span class="bar"></span><span class="step"><span class="num">2</span>열 고르기</span><span class="bar"></span><span class="step"><span class="num">3</span>결과</span></div></div>
+    <div data-state="columns columns-first applying err-net"><div class="psteps"><span class="n abs">3</span><span class="step done"><span class="num">1</span>파일 고르기</span><span class="bar"></span><span class="step on"><span class="num">2</span>열 고르기</span><span class="bar"></span><span class="step"><span class="num">3</span>결과</span></div></div>
+    <div data-state="result result-ok"><div class="psteps"><span class="n abs">3</span><span class="step done"><span class="num">1</span>파일 고르기</span><span class="bar"></span><span class="step done"><span class="num">2</span>열 고르기</span><span class="bar"></span><span class="step on"><span class="num">3</span>결과</span></div></div>
+
+    <!-- ① [4] 파일 고르기 -->
+    <div class="wf-box none" data-state="default loading empty err-limit"><span class="n abs">4</span>
+      <div class="drop" data-state="default empty err-limit">택배사 회신 파일을 끌어 놓거나 <span class="wf-btn sm" data-go="#columns">파일 고르기</span><br>
+        <span class="wf-text sm">엑셀(.xlsx, .xls) 또는 CSV 파일, 5MB·2,000행 이하</span></div>
+      <div class="drop" data-state="loading">파일을 읽는 중…</div>
+      <div class="banner" data-state="err-limit" style="margin-top:8px"><span class="wf-text err">엑셀(.xlsx, .xls) 또는 CSV 파일, 5MB·2,000행 이하만 올릴 수 있습니다.</span></div>
+      <div class="banner" data-state="empty" style="margin-top:8px"><span class="wf-text err">파일에 송장 행이 없습니다.</span>
+        <div class="note" style="margin:4px 0 0">정책 없음 — 확인 필요</div></div>
+    </div>
+
+    <!-- ② 열 고르기 -->
+    <div data-state="columns columns-first applying err-net">
+      <div class="wf-text" style="margin-bottom:8px">파일: <b>회신_1110.xlsx</b> (데이터 122행)</div>
+      <!-- [5] 열 고르기 -->
+      <div class="wf-box solid sform"><span class="n abs">5</span>
+        <table class="form">
+          <colgroup><col style="width:170px"><col><col style="width:170px"><col></colgroup>
+          <tr>
+            <th><span class="req">박스 번호 열</span></th><td><span data-state="columns applying err-net"><span class="wf-input full wf-sel val">A열: 박스 번호</span></span><span data-state="columns-first"><span class="wf-input full wf-sel">열 고르기</span></span></td>
+            <th><span class="req">송장번호 열</span></th><td><span data-state="columns applying err-net"><span class="wf-input full wf-sel val">D열: 운송장번호</span></span><span data-state="columns-first"><span class="wf-input full wf-sel">열 고르기</span></span></td>
+          </tr>
+        </table>
+        <div class="hint">지난번에 고른 열을 기본으로 보여 줍니다. 두 칸이 같은 열이면 「박스 번호 열과 송장번호 열을 다르게 골라 주세요.」 + [반영하기] 비활성</div>
+      </div>
+      <!-- [6] 미리보기 -->
+      <div class="wf-box solid"><span class="n abs">6</span>
+        <div class="sec-title">미리보기 <span class="sec-sub">첫 5행</span></div>
+        <table class="wf" data-count="off">
+          <tr><th class="num">행</th><th>A 박스 번호 <span data-state="columns applying err-net"><span class="chip">박스 번호</span></span></th><th>B 받는 분</th><th>C 주소</th><th>D 운송장번호 <span data-state="columns applying err-net"><span class="chip">송장번호</span></span></th></tr>
+          <tr><td class="num">2</td><td>261110-0012-01</td><td>수령인A</td><td>경기 안산시 ○○구 …</td><td>512345678900</td></tr>
+          <tr><td class="num">3</td><td>261110-0012-02</td><td>안산 모임집</td><td>경기 안산시 ○○구 …</td><td>512345678901</td></tr>
+          <tr><td class="num">4</td><td>261110-0012-03</td><td>수령인B</td><td>경기 안산시 ○○구 …</td><td>5123-4567-8902</td></tr>
+          <tr><td class="num">5</td><td></td><td>수령인D</td><td>경기 안성시 ○○면 …</td><td>512345678903</td></tr>
+          <tr><td class="num">6</td><td>261110-0015-01</td><td>안성 모임집</td><td>경기 안성시 ○○면 …</td><td>512345678904</td></tr>
+        </table>
+        <div class="wf-text sm">첫 행 = 열 이름, 데이터는 엑셀 2행부터</div>
+      </div>
+      <!-- [7] 반영 버튼 -->
+      <div class="banner" data-state="err-net"><span class="wf-text err">잠시 후 다시 시도해 주세요.</span></div>
+      <div class="actions"><span class="n">7</span>
+        <span class="wf-btn" data-go="#default">다른 파일 고르기</span>
+        <span data-state="columns err-net"><span class="wf-btn primary" data-go="#result">반영하기</span></span>
+        <span data-state="columns-first"><span class="wf-btn dis">반영하기</span></span>
+        <span data-state="applying"><span class="wf-btn dis">반영 중…</span></span>
+      </div>
+    </div>
+
+    <!-- ③ 결과 -->
+    <div data-state="result result-ok">
+      <!-- [8] 결과 요약 -->
+      <div class="wf-box solid"><span class="n abs">8</span>
+        <div class="row">
+          <span class="wf-text big" data-state="result">114건 반영, 6건 실패</span>
+          <span class="wf-text big" data-state="result-ok">120건 반영, 0건 실패</span>
+          <span data-state="result"><span class="chip">변경 없음 2건</span></span>
+          <span data-state="result-ok"><span class="chip">변경 없음 0건</span></span>
+        </div>
+        <div class="wf-text sm">반영한 배송지는 발송으로 바뀌었습니다.</div>
+        <div class="note" style="margin:4px 0 0">구독 주문(미수·결제완료)의 행은 주문 상태가 그대로이고 출고 단계만 발송이 된다(POL-024 예외, POL-072). 일반 주문은 모든 행에 송장이 있으면 발송, 일부면 일부 발송(POL-019)</div>
+        <div class="wf-text sm" data-state="result-ok">포장 묶음 <a href="SCR-041-포장묶음.html#done">PK-261126-01</a>의 배송지가 모두 발송되어 완료로 바뀌었습니다. <span class="chip">「제안」 문구</span></div>
+      </div>
+      <!-- [9] 실패 목록 -->
+      <div class="wf-box solid" data-state="result"><span class="n abs">9</span>
+        <table class="wf">
+          <tr><th class="num">엑셀 행</th><th>박스 번호</th><th>송장번호</th><th>사유</th></tr>
+          <tr><td class="num">5</td><td></td><td>512345678903</td><td>박스 번호가 없습니다</td></tr>
+          <tr><td class="num">14</td><td>261110-0012-09</td><td>512345678912</td><td>등록되지 않은 박스 번호입니다</td></tr>
+          <tr><td class="num">37</td><td>261110-0013-01</td><td>512345678935</td><td>취소된 배송지입니다</td></tr>
+          <tr><td class="num">52</td><td>261109-0031-01</td><td>512345678950</td><td>이미 다른 송장번호가 있습니다</td></tr>
+          <tr><td class="num">77</td><td>261110-0015-02</td><td>5123-45</td><td>송장번호 형식이 맞지 않습니다</td></tr>
+          <tr><td class="num">98</td><td>261110-0012-02</td><td>512345678996</td><td>파일 안에 같은 박스 번호가 다른 송장번호로 두 번 있습니다</td></tr>
+        </table>
+        <div class="wf-text sm">이미 다른 송장번호가 있는 행은 <a href="SCR-026-출고목록.html">출고 목록</a>의 [송장번호 수정]으로 사유와 함께 고친다(POL-025)</div>
+      </div>
+      <!-- [10] 결과 후 버튼 -->
+      <div class="actions"><span class="n">10</span>
+        <span class="wf-btn" data-go="#default">다른 파일 올리기</span>
+        <span class="wf-btn primary" data-go="SCR-026-출고목록.html">출고 목록으로</span>
+      </div>
+    </div>
+    <!-- [11] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">11</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

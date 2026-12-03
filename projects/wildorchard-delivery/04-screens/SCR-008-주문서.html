@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-008 주문서 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .strike { text-decoration: line-through; color: #888; }
+  .errbox { position:absolute; inset:-2px; border:3px solid #a33; border-radius:9px; pointer-events:none; }
+  .errline { position:absolute; inset:-2px -4px; border:3px solid #a33; border-radius:6px; pointer-events:none; }
+  .amt { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:15px; min-height:28px; }
+  .amt .sub { font-size:13px; color:#666; }
+  .amt.total { font-size:17px; font-weight:bold; }
+  .amt.pay { font-size:20px; font-weight:bold; }
+  .feeline { font-size:14px; background:#f4f4f4; border-radius:6px; padding:6px 8px; margin:6px 0; }
+  .hint { font-size:14px; border:1px dashed #a33; color:#a33; border-radius:6px; padding:6px 8px; margin:6px 0; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-008 주문서</strong> · v0.6 · 상태: 초안 · 정의서: <a href="SCR-008-주문서.md">SCR-008-주문서.md</a>
+  <div class="tags">REQ-008, REQ-015, REQ-018, REQ-034, REQ-038, REQ-042, REQ-050, REQ-053, REQ-054, REQ-055, REQ-058 · POL-001, POL-009, POL-011, POL-013, POL-014, POL-017, POL-018, POL-028, POL-033, POL-036, POL-037, POL-039, POL-043, POL-047, POL-051, POL-059, POL-060, POL-061, POL-062, POL-063, POL-065 · /orders/new · 그룹 주문서(서버 저장) · 반응형 담당자 틀(360px 기준) · 하위 화면(탭 없음) · 받는 곳 먼저(D-66)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="tray" onclick="setState('tray')">기본: 정하지 않은 상품 있음</button>
+  <button data-s="newdest" onclick="setState('newdest')">기본: 새 배송지 포함</button>
+  <button data-s="edited" onclick="setState('edited')">기본: 받는 곳 수정 후</button>
+  <button data-s="reorder" onclick="setState('reorder')">기본: 재주문으로 채움</button>
+  <button data-s="bundle-hint" onclick="setState('bundle-hint')">기본: 묶음 수량 안내</button>
+  <button data-s="confirm" onclick="setState('confirm')">기본: 제출 전 확인 창</button>
+  <button data-s="loading" onclick="setState('loading')">로딩: 화면 열기</button>
+  <button data-s="submitting" onclick="setState('submitting')">로딩: 주문 중</button>
+  <button data-s="empty-dest" onclick="setState('empty-dest')">빈 상태: 받는 곳 없음</button>
+  <button data-s="empty-dest-tray" onclick="setState('empty-dest-tray')">빈 상태: 받는 곳 없음 + 정하지 않은 상품</button>
+  <button data-s="empty-card" onclick="setState('empty-card')">빈 상태: 카드에 상품 없음</button>
+  <button data-s="err-noqty" onclick="setState('err-noqty')">에러: 수량 없는 상품</button>
+  <button data-s="err-unassigned" onclick="setState('err-unassigned')">에러: 미배정 수량 남음</button>
+  <button data-s="err-norow" onclick="setState('err-norow')">에러: 상품 없는 받는 곳</button>
+  <button data-s="err-bundle" onclick="setState('err-bundle')">에러: 묶음 수량</button>
+  <button data-s="err-message" onclick="setState('err-message')">에러: 배송 메시지 길이</button>
+  <button data-s="err-amount" onclick="setState('err-amount')">에러: 금액 바뀜</button>
+  <button data-s="err-limit" onclick="setState('err-limit')">에러: 상한 초과</button>
+  <button data-s="err-cellqty" onclick="setState('err-cellqty')">에러: 칸 수량 범위</button>
+  <button data-s="err-stock" onclick="setState('err-stock')">에러: 남은 수량 부족</button>
+  <button data-s="err-closed" onclick="setState('err-closed')">에러: 판매 마감</button>
+  <button data-s="err-consent" onclick="setState('err-consent')">에러: 동의 없음</button>
+  <button data-s="err-dup" onclick="setState('err-dup')">에러: 주소록 중복</button>
+  <button data-s="err-booklimit" onclick="setState('err-booklimit')">에러: 주소록 2,000건</button>
+  <button data-s="err-net" onclick="setState('err-net')">에러: 네트워크</button>
+  <button data-s="err-conflict" onclick="setState('err-conflict')">에러: 저장 충돌</button>
+  <button data-s="err-save" onclick="setState('err-save')">에러: 저장 실패</button>
+  <button data-s="err-deleted" onclick="setState('err-deleted')">에러: 지워진 받는 곳</button>
+  <button data-s="err-session" onclick="setState('err-session')">에러: 세션 만료</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 상단 바 -->
+  <div class="mbar"><span class="n abs">1</span><span class="back" data-go="SCR-007-상품목록.html">←</span><h1>주문서</h1></div>
+
+  <div class="mbody">
+    <!-- [15] 재고 미확보 안내 (POL-051, 늘 보임) -->
+    <div class="banner info" style="position:relative;margin-bottom:6px">
+      <span class="n abs">15</span>담아 둔 상품은 주문하기 전까지 수량이 확보되지 않습니다.
+    </div>
+    <!-- [16] 자동 저장 표시 (「제안」) -->
+    <div class="wf-box none" style="margin-bottom:6px">
+      <span class="n">16</span>
+      <span class="wf-text sm" data-state="default tray newdest edited reorder bundle-hint confirm submitting empty-dest empty-dest-tray empty-card err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-deleted">안성3구역 주문서 · 자동 저장됨 오전 10:32 · 마지막 수정 김철수</span>
+      <span class="wf-text sm" data-state="loading err-session">안성3구역 주문서</span>
+      <span class="wf-text sm" style="color:#a33" data-state="err-save">안성3구역 주문서 · 저장 안 됨</span>
+    </div>
+
+    <!-- [2] 안내·오류 영역 -->
+    <div class="wf-box" style="min-height:44px">
+      <span class="n abs">2</span>
+      <div class="wf-text sm" data-state="default tray newdest edited bundle-hint confirm loading submitting empty-dest empty-dest-tray empty-card err-amount err-net">(문구 없음 — 실제 화면에서는 높이 0)</div>
+      <div class="banner info" style="margin:0" data-state="reorder">지난 주문을 주문서에 담았습니다. 판매가 끝난 상품 1개, 주소록에 없는 받는 곳 2곳은 빠졌습니다.</div>
+      <div class="banner info" style="margin:0" data-state="err-conflict">다른 담당자가 주문서를 바꿨습니다. 최신 내용을 불러왔습니다.</div>
+      <div class="wf-text err" data-state="err-save">저장하지 못했습니다. 연결을 확인해 주세요.</div>
+      <div class="wf-text err" data-state="err-deleted">주소록에서 지워진 받는 곳이 있습니다: 홍길동. 빼고 주문해 주세요.</div>
+      <div class="wf-text err" data-state="err-unassigned">받는 곳을 고르지 않은 수량이 있습니다: 목장 우유 10병</div>
+      <div class="wf-text err" data-state="err-noqty">수량이 정해지지 않은 상품이 있습니다: 당근</div>
+      <div class="wf-text err" data-state="err-norow">상품이 배정되지 않은 배송지가 있습니다: 이몽룡</div>
+      <div class="wf-text err" data-state="err-bundle">계란은 받는 곳마다 6줄 단위로 담아 주세요. 같은 카테고리 상품끼리 섞어 맞출 수 있습니다. 홍길동: 지금 4줄</div>
+      <div class="wf-text err" data-state="err-message">배송 메시지는 50자까지 쓸 수 있습니다.</div>
+      <div class="wf-text err" data-state="err-limit">한 주문에 상품은 20종, 배송지는 50곳까지 넣을 수 있습니다. 나머지는 새 주문으로 넣어 주세요.</div>
+      <div class="wf-text err" data-state="err-cellqty">수량은 0~9,999 사이 숫자로 입력해 주세요.</div>
+      <div class="wf-text err" data-state="err-stock">남은 수량이 부족합니다: 일반란 (남은 수량 8줄)</div>
+      <div class="wf-text err" data-state="err-closed">판매가 마감된 상품이 있습니다: 육우 국거리</div>
+      <div class="wf-text err" data-state="err-consent">동의 항목을 확인해 주세요.</div>
+      <div class="wf-text err" data-state="err-dup">같은 이름과 연락처의 수령인이 이미 있습니다.</div>
+      <div class="wf-text err" data-state="err-booklimit">수령인은 2,000명까지 저장할 수 있습니다. 쓰지 않는 수령인을 지운 뒤 추가해 주세요.</div>
+      <div class="wf-text err" data-state="err-session">로그인 시간이 지났습니다. 다시 로그인해 주세요.</div>
+      <div class="note" style="margin:6px 0 0" data-state="err-session">[확인] 후 <a href="SCR-001-로그인.html">SCR-001 로그인</a>(returnTo=/orders/new)으로 간다. 주문서는 서버에 저장돼 있어 다시 로그인하면 그대로 보인다(마지막 1초 안의 입력은 빠질 수 있다).</div>
+    </div>
+
+    <!-- [3] 받는 곳을 정하지 않은 상품 (POL-051) — 비어 있으면 숨김 -->
+    <div class="wf-box solid" data-state="tray empty-dest-tray err-noqty err-unassigned">
+      <span class="n abs">3</span>
+      <div class="wf-text"><b>받는 곳을 정하지 않은 상품</b></div>
+      <div class="wf-text sm" style="margin-bottom:4px">받는 곳 카드의 [상품 추가]에서 수량을 넣으면 여기서 빠집니다. <span class="note" style="display:inline">「제안」 문구</span></div>
+      <div class="rowl" style="display:flex;align-items:center;gap:8px;min-height:44px;position:relative">
+        <div class="errline" data-state="err-noqty"></div>
+        <span class="wf-text grow">당근 <span class="wf-text sm">9,000원/박스</span></span>
+        <span class="wf-btn sm">빼기</span>
+      </div>
+      <div class="rowl" style="display:flex;align-items:center;gap:8px;min-height:44px;position:relative;flex-wrap:wrap">
+        <div class="errline" data-state="err-unassigned"></div>
+        <span class="wf-text grow">목장 우유 <span class="wf-text sm">3,500원/병</span><br><span class="st wait">받는 곳을 고르지 않은 수량 10병</span></span>
+        <span class="wf-btn sm">빼기</span>
+      </div>
+      <div class="note" data-state="tray">당근은 상품 목록(SCR-007) [담기]로 수량 없이, 목장 우유는 상품 상세(SCR-031)에서 10병을 넣고 담은 것. 카드에 수량을 넣으면 미배정 수량에서 먼저 뺀다. [빼기]는 미배정 수량만 지우고 카드에 넣은 수량은 그대로 둔다. 같은 상품은 SCR-040 위쪽에도 나온다(POL-051).</div>
+    </div>
+
+    <!-- [4] 받는 곳 머리 — 받는 곳 1곳 이상 -->
+    <div class="wf-box none" style="margin:14px 0 10px" data-state="default tray newdest edited reorder bundle-hint confirm loading submitting empty-card err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">
+      <div class="row">
+        <span class="n">4</span>
+        <span class="wf-text grow" data-state="default tray newdest edited reorder bundle-hint confirm loading submitting empty-card err-noqty err-unassigned err-bundle err-message err-amount err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session"><b>받는 곳 2곳</b></span>
+        <span class="wf-text grow" data-state="err-norow"><b>받는 곳 3곳</b></span>
+        <span class="wf-text grow" data-state="err-limit"><b>받는 곳 50곳</b> <span class="wf-text sm">(목업은 2곳만 그림)</span></span>
+        <span class="wf-btn sm" data-state="default tray newdest edited reorder bundle-hint confirm loading submitting empty-card err-noqty err-unassigned err-norow err-bundle err-message err-amount err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session" data-go="SCR-009-수령인선택.html">받는 곳 고르기</span>
+        <span class="wf-btn sm dis" data-state="err-limit">받는 곳 고르기</span>
+      </div>
+    </div>
+
+    <!-- [5] 빈 상태: 받는 곳 없음 (POL-051 원문) -->
+    <div class="wf-box solid center" style="padding:24px 12px;margin-top:12px" data-state="empty-dest empty-dest-tray">
+      <span class="n abs">5</span>
+      <div class="ic"></div>
+      <div class="wf-text">받는 곳을 먼저 골라 주세요. 한 곳(예: 안성교회)만 골라도 됩니다.</div>
+      <div class="note" data-state="empty-dest-tray">0곳이어도 위 [3] 「받는 곳을 정하지 않은 상품」은 그대로 보인다(POL-051).</div>
+      <div style="margin-top:12px"><span class="wf-btn primary block" data-go="SCR-009-수령인선택.html">받는 곳 고르기</span></div>
+    </div>
+
+    <!-- [5] 로딩: 카드 스켈레톤 -->
+    <div style="position:relative" data-state="loading">
+      <span class="n abs">5</span>
+      <div class="mcard"><div class="sk w40"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+      <div class="mcard"><div class="sk w40"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+    </div>
+
+    <!-- [5] 빈 상태: 카드에 상품 없음 (받는 곳을 막 넣음) -->
+    <div style="position:relative" data-state="empty-card">
+      <span class="n abs">5</span>
+      <div class="mcard">
+        <div class="rowl"><b>1</b><span class="ttl grow">안성교회</span><span class="wf-btn sm" data-go="SCR-014-수령인등록.html#edit-order">수정</span><span class="wf-btn sm">빼기</span></div>
+        <div class="sub"><span class="chip">모임집</span> 안성3구역 · 031-***-4567</div>
+        <div class="sub">경기 안성시 ○○면 ○○로 56</div>
+        <div class="line"></div>
+        <div class="wf-text sm" style="padding:8px 0">이 받는 곳에 담은 상품이 없습니다. <span class="note" style="display:inline">「제안」</span></div>
+        <div style="text-align:right"><span class="wf-btn sm primary" data-go="SCR-040-상품고르기.html">상품 추가</span></div>
+      </div>
+      <div class="mcard">
+        <div class="rowl"><b>2</b><span class="ttl grow">홍길동</span><span class="wf-btn sm" data-go="SCR-014-수령인등록.html#edit-order">수정</span><span class="wf-btn sm">빼기</span></div>
+        <div class="sub"><span class="chip">개별</span> 안성3구역 · 본동 · 010-****-5678</div>
+        <div class="sub">경기 안산시 단원구 ○○로 12, 101동 101호</div>
+        <div class="line"></div>
+        <div class="wf-text sm" style="padding:8px 0">이 받는 곳에 담은 상품이 없습니다.</div>
+        <div style="text-align:right"><span class="wf-btn sm primary" data-go="SCR-040-상품고르기.html">상품 추가</span></div>
+      </div>
+    </div>
+
+    <!-- [5] 받는 곳 카드 목록 -->
+    <div style="position:relative" data-state="default tray newdest edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">
+      <span class="n abs">5</span>
+
+      <!-- 카드 1: 안성교회 (모임집) -->
+      <div class="mcard">
+        <div class="rowl"><b>1</b><span class="ttl grow">안성교회</span><span class="n">17</span><span class="wf-btn sm" data-go="SCR-014-수령인등록.html#edit-order">수정</span><span class="wf-btn sm">빼기</span></div>
+        <div class="sub"><span class="chip">모임집</span> 안성3구역 · 031-***-4567</div>
+        <div class="sub">경기 안성시 ○○면 ○○로 56</div>
+        <div class="line"></div>
+        <div class="rowl"><span class="n">6</span><span class="wf-text grow">흑돈 삼겹살</span><span class="stepper"><b>−</b><i>4</i><b>+</b></span><span class="wf-text sm">팩</span></div>
+        <div class="rowl"><span class="wf-text grow">육우 국거리 <span class="st" data-state="err-closed">판매 마감</span></span><span class="stepper"><b>−</b><i>2</i><b>+</b></span><span class="wf-text sm">팩</span></div>
+        <div class="rowl"><span class="wf-text grow">일반란</span><span class="stepper"><b>−</b><i>4</i><b>+</b></span><span class="wf-text sm">줄</span></div>
+        <div class="rowl"><span class="wf-text grow">재래란</span><span class="stepper"><b>−</b><i>2</i><b>+</b></span><span class="wf-text sm">줄</span></div>
+        <div class="feeline"><span class="n">19</span>육우·흑돼지 3kg · 박스 1개 · 배송비 9,000원</div>
+        <div class="fld" style="margin:6px 0">
+          <label><span class="n">18</span>배송 메시지(선택) <span class="cnt">0/50</span></label>
+          <span class="wf-input full">예: 경비실에 맡겨 주세요</span>
+        </div>
+        <div style="text-align:right"><span class="n">21</span><span class="wf-btn sm primary" data-go="SCR-040-상품고르기.html">상품 추가</span></div>
+      </div>
+
+      <!-- 카드 2: 홍길동 (주소록 수령인) -->
+      <div class="mcard" data-state="default tray edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-closed err-net err-conflict err-save err-deleted err-session">
+        <div class="errbox" data-state="err-bundle err-deleted"></div>
+        <div data-state="err-deleted" style="margin-bottom:4px"><span class="st urgent">주소록에서 지워진 받는 곳</span></div>
+        <div class="rowl"><b>2</b><span class="ttl grow">홍길동</span><span class="wf-btn sm" data-state="default tray edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-closed err-net err-conflict err-save err-session" data-go="SCR-014-수령인등록.html#edit-order">수정</span><span class="wf-btn sm">빼기</span></div>
+        <div class="sub"><span class="chip">개별</span> 안성3구역 · 본동 · 010-****-5678</div>
+        <div class="sub" data-state="default tray reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-closed err-net err-conflict err-save err-deleted err-session">경기 안산시 단원구 ○○로 12, 101동 101호</div>
+        <div class="sub" data-state="edited"><b>경기 안산시 상록구 ○○로 300, 202호</b></div>
+        <div class="note" data-state="edited">SCR-014에서 주소를 고쳐 저장하고 돌아온 모습(D-69). 주문에는 제출할 때 이 값이 복사된다(POL-011).</div>
+        <div class="line"></div>
+        <div class="rowl"><span class="wf-text grow">흑돈 삼겹살</span><span class="stepper"><b>−</b><i>24</i><b>+</b></span><span class="wf-text sm">팩</span></div>
+        <div class="rowl"><span class="wf-text grow">일반란</span><span class="stepper"><b>−</b><i><span data-state="default tray edited reorder confirm submitting err-noqty err-unassigned err-norow err-message err-amount err-limit err-cellqty err-stock err-closed err-net err-conflict err-save err-deleted err-session">6</span><span data-state="bundle-hint err-bundle">4</span></i><b>+</b></span><span class="wf-text sm">줄</span></div>
+        <div class="feeline">흑돼지 12kg · 박스 2개 · 배송비 16,000원</div>
+        <div class="hint" data-state="bundle-hint err-bundle"><span class="n">20</span>계란 4줄 — 6줄 단위까지 2줄 더 담아 주세요.</div>
+        <div class="fld" style="margin:6px 0;position:relative">
+          <label>배송 메시지(선택) <span class="cnt" data-state="default tray edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-amount err-limit err-cellqty err-stock err-closed err-net err-conflict err-save err-deleted err-session">9/50</span><span class="cnt" data-state="err-message">50/50</span></label>
+          <span class="wf-input full val" data-state="default tray edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-amount err-limit err-cellqty err-stock err-closed err-net err-conflict err-save err-deleted err-session">경비실에 맡겨 주세요</span>
+          <span class="wf-input full val err" data-state="err-message">경비실에 맡겨 주세요. 벨 누르지 말고 문 앞에 두시면 되고 연락은 문자로 부탁드…</span>
+        </div>
+        <div style="text-align:right"><span class="wf-btn sm primary" data-go="SCR-040-상품고르기.html">상품 추가</span></div>
+      </div>
+
+      <!-- 카드 2: 성춘향 (새 배송지) -->
+      <div class="mcard" data-state="newdest err-consent err-dup err-booklimit">
+        <div class="errbox" data-state="err-consent err-dup err-booklimit"></div>
+        <div class="rowl"><b>2</b><span class="ttl grow">성춘향</span><span class="wf-btn sm">빼기</span></div>
+        <div class="sub"><span class="chip">개별</span> 안성2구역 · 010-****-1234</div>
+        <div class="sub">경기 안산시 상록구 ○○길 34</div>
+        <div class="wf-box" style="margin:8px 0 4px;padding:8px 10px">
+          <span class="n abs">7</span>
+          <div class="row"><span class="st">새 배송지</span><span class="wf-text sm grow">주문하면 주소록에도 저장됩니다.</span><span class="wf-btn sm link" data-go="SCR-009-수령인선택.html#new">고치기</span></div>
+          <div class="row top" style="margin-top:6px;flex-wrap:nowrap">
+            <span class="check on" data-state="newdest err-dup err-booklimit"></span><span class="check" data-state="err-consent"></span>
+            <span class="wf-text sm" style="font-size:14px;color:#444">(필수) 이 수령인에게 배송을 위해 이름·주소·연락처를 와일드오차드에 제공하는 데 동의를 받았습니다.</span>
+          </div>
+          <div class="note" style="margin-top:4px">새 배송지는 아직 주소록에 없어 [수정] 대신 [고치기](SCR-009)다.</div>
+        </div>
+        <div class="rowl"><span class="wf-text grow">흑돈 삼겹살</span><span class="stepper"><b>−</b><i>24</i><b>+</b></span><span class="wf-text sm">팩</span></div>
+        <div class="rowl"><span class="wf-text grow">일반란</span><span class="stepper"><b>−</b><i>6</i><b>+</b></span><span class="wf-text sm">줄</span></div>
+        <div class="feeline">흑돼지 12kg · 박스 2개 · 배송비 16,000원</div>
+        <div class="fld" style="margin:6px 0">
+          <label>배송 메시지(선택) <span class="cnt">0/50</span></label>
+          <span class="wf-input full">예: 경비실에 맡겨 주세요</span>
+        </div>
+        <div style="text-align:right"><span class="wf-btn sm primary" data-go="SCR-040-상품고르기.html">상품 추가</span></div>
+      </div>
+
+      <!-- 카드 3: 이몽룡 (상품 없음) -->
+      <div class="mcard" data-state="err-norow">
+        <div class="errbox"></div>
+        <div class="rowl"><b>3</b><span class="ttl grow">이몽룡</span><span class="wf-btn sm" data-go="SCR-014-수령인등록.html#edit-order">수정</span><span class="wf-btn sm">빼기</span></div>
+        <div class="sub"><span class="chip">개별</span> 안성3구역 · 010-****-3456</div>
+        <div class="sub">경기 안성시 ○○동 ○○로 78</div>
+        <div class="line"></div>
+        <div class="wf-text sm" style="padding:8px 0">이 받는 곳에 담은 상품이 없습니다.</div>
+        <div style="text-align:right"><span class="wf-btn sm primary" data-go="SCR-040-상품고르기.html">상품 추가</span></div>
+      </div>
+      <div class="note">카드 [수정] → <a href="SCR-014-수령인등록.html#edit-order">SCR-014</a>(returnTo=/orders/new), [상품 추가] → <a href="SCR-040-상품고르기.html">SCR-040</a>. 768px 이상: 카드 2열(「제안」)</div>
+    </div>
+
+    <!-- [8] 상품별 합계 -->
+    <div class="wf-box solid" style="margin-top:12px" data-state="default tray newdest edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">
+      <span class="n abs">8</span>
+      <div class="wf-text"><b>상품별 합계</b></div>
+      <!-- 흑돈 삼겹살 -->
+      <div style="padding:6px 0;border-bottom:1px solid #eee">
+        <div class="wf-text" data-state="default tray newdest edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">흑돈 삼겹살 <span class="strike">15,000원</span> <b>12,000원</b>/팩</div>
+        <div class="wf-text sm" data-state="default tray newdest edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">20% 할인 · 11월 28일(토) 오후 6:00까지</div>
+        <div class="wf-text" data-state="err-amount">흑돈 삼겹살 15,000원/팩</div>
+        <div class="wf-text sm"><span data-state="default tray newdest edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">28팩 · 336,000원</span><span data-state="err-amount">28팩 · 420,000원</span> · 남은 120팩</div>
+        <div class="wf-text sm" style="font-size:14px"><span class="n">12</span>수요일 14시까지 결제하면 목요일 출고</div>
+      </div>
+      <!-- 육우 국거리 -->
+      <div style="padding:6px 0;border-bottom:1px solid #eee;position:relative">
+        <div class="errline" data-state="err-closed"></div>
+        <div class="wf-text">육우 국거리 18,000원/팩</div>
+        <div class="wf-text sm">2팩 · 36,000원 · <span data-state="default tray newdest edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">남은 40팩</span><span class="st" data-state="err-closed">판매 마감</span></div>
+        <div class="wf-text sm" style="font-size:14px">수요일 14시까지 결제하면 목요일 출고</div>
+      </div>
+      <!-- 일반란 -->
+      <div style="padding:6px 0;border-bottom:1px solid #eee;position:relative">
+        <div class="errline" data-state="err-stock"></div>
+        <div class="wf-text">일반란 9,900원/줄</div>
+        <div class="wf-text sm"><span data-state="default tray newdest edited reorder confirm submitting err-noqty err-unassigned err-norow err-message err-amount err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">10줄 · 99,000원</span><span data-state="bundle-hint err-bundle">8줄 · 79,200원</span> · <span data-state="default tray newdest edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">남은 320줄</span><b data-state="err-stock">남은 8줄</b></div>
+        <div class="wf-text sm" style="font-size:14px">월~화 결제분은 목요일 발송</div>
+      </div>
+      <!-- 재래란 -->
+      <div style="padding:6px 0">
+        <div class="wf-text">재래란 11,000원/줄</div>
+        <div class="wf-text sm">2줄 · 22,000원 · 남은 30줄</div>
+        <div class="wf-text sm" style="font-size:14px">월~화 결제분은 목요일 발송</div>
+      </div>
+    </div>
+    <!-- [8]·[9] 로딩 -->
+    <div class="wf-box solid" style="margin-top:12px" data-state="loading">
+      <span class="n abs">8</span>
+      <div class="wf-text"><b>상품별 합계</b></div>
+      <div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div>
+    </div>
+
+    <!-- [9] 금액 구성 (POL-062) -->
+    <div class="wf-box none" style="margin-top:10px" data-state="default tray newdest edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">
+      <span class="n">9</span>
+      <div class="amt"><span>상품 금액</span><span data-state="default tray newdest edited reorder confirm submitting err-noqty err-unassigned err-norow err-message err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">493,000원</span><span data-state="bundle-hint err-bundle">473,200원</span><span data-state="err-amount">577,000원</span></div>
+      <div class="amt"><span>선교비 <span class="sub">육우 3% · 흑돼지 3% · 계란 5%</span></span><span data-state="default tray newdest edited reorder confirm submitting err-noqty err-unassigned err-norow err-message err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">−17,210원</span><span data-state="bundle-hint err-bundle">−16,220원</span><span data-state="err-amount">−19,730원</span></div>
+      <div class="amt"><span>배송비</span><span>25,000원</span></div>
+      <div class="amt total"><span>입금할 금액</span><span data-state="default tray newdest edited reorder confirm submitting err-noqty err-unassigned err-norow err-message err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">500,790원</span><span data-state="bundle-hint err-bundle">481,980원</span><span data-state="err-amount">582,270원</span></div>
+      <div class="note">계란 예치금 사용·결제할 금액은 확인 창 [11]에서 보인다(POL-065).</div>
+    </div>
+
+    <!-- [22] 배송비 고정 안내 (POL-063) -->
+    <div class="wf-box none" data-state="default tray newdest edited reorder bundle-hint confirm loading submitting empty-card err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">
+      <span class="n">22</span><span class="wf-text sm" style="font-size:14px">고기 배송비는 받는 곳마다 박스 무게로 매깁니다: 4kg 이하 9,000원 · 4~8kg 8,000원 · 8~10kg 7,000원. 10kg이 넘으면 10kg 이하 박스로 나눠 박스마다 더합니다. 무료배송은 없습니다.</span>
+    </div>
+
+    <!-- [13] 결제 기한 안내 (POL-017, POL-028) -->
+    <div class="wf-box none" data-state="default tray newdest edited reorder bundle-hint confirm loading submitting empty-card err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">
+      <span class="n">13</span><span class="wf-text" style="font-size:15px">주문 후 24시간 안에 결제해 주세요.</span>
+    </div>
+
+    <!-- [14] 하단 사업자 정보 (공통, POL-043) -->
+    <div class="wf-box none" style="margin-top:24px;border-top:1px solid #ddd;padding-top:10px">
+      <span class="n">14</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="row" style="gap:12px;margin-top:4px;flex-wrap:wrap">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- [10] 아래 고정 바 -->
+  <div class="mfoot" data-state="default tray newdest edited reorder bundle-hint confirm submitting err-noqty err-unassigned err-norow err-bundle err-message err-amount err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">
+    <span class="n abs">10</span>
+    <span class="wf-text grow" style="font-size:15px">입금할 금액<br><b data-state="default tray newdest edited reorder confirm submitting err-noqty err-unassigned err-norow err-message err-limit err-cellqty err-stock err-closed err-consent err-dup err-booklimit err-net err-conflict err-save err-deleted err-session">500,790원</b><b data-state="bundle-hint err-bundle">481,980원</b><b data-state="err-amount">582,270원</b></span>
+    <span class="wf-btn primary" data-go="#confirm">주문 내용 확인</span>
+  </div>
+  <div class="mfoot" data-state="loading empty-dest empty-dest-tray empty-card">
+    <span class="n abs">10</span>
+    <span class="wf-text grow" style="font-size:15px">입금할 금액<br><b>0원</b></span>
+    <span class="wf-btn dis">주문 내용 확인</span>
+  </div>
+
+  <!-- [11] 제출 전 확인 창 -->
+  <div class="sheet-bg" data-state="confirm submitting err-amount err-net"></div>
+  <div class="sheet" style="max-height:92%;overflow:auto" data-state="confirm submitting err-amount err-net">
+    <span class="n abs">11</span>
+    <h2>주문 내용 확인</h2>
+    <div class="wf-text err" style="margin-bottom:8px" data-state="err-amount">할인 기간이나 예치금 잔액이 바뀌어 금액이 달라졌습니다. 바뀐 금액을 확인하고 다시 주문해 주세요.</div>
+    <div class="wf-text"><b>상품별 수량</b></div>
+    <div class="kv" style="font-size:14px">흑돈 삼겹살 28팩 · <span data-state="confirm submitting err-net">336,000원</span><span data-state="err-amount">420,000원</span><br><span class="wf-text sm">　수요일 14시까지 결제하면 목요일 출고</span><br>육우 국거리 2팩 · 36,000원<br><span class="wf-text sm">　수요일 14시까지 결제하면 목요일 출고</span><br>일반란 10줄 · 99,000원<br><span class="wf-text sm">　월~화 결제분은 목요일 발송</span><br>재래란 2줄 · 22,000원<br><span class="wf-text sm">　월~화 결제분은 목요일 발송</span></div>
+    <div class="line"></div>
+    <div class="wf-text"><b>받는 곳별 수량</b></div>
+    <div class="kv" style="font-size:14px">1 안성교회 — 흑돈 삼겹살 4팩, 육우 국거리 2팩, 일반란 4줄, 재래란 2줄<br><span class="wf-text sm">　박스 2개 · 배송비 9,000원</span><br>2 홍길동 — 흑돈 삼겹살 24팩, 일반란 6줄<br><span class="wf-text sm">　박스 3개 · 배송비 16,000원</span><br><span class="wf-text sm">　배송 메시지: 경비실에 맡겨 주세요</span></div>
+    <div class="note">박스 수 = 그 받는 곳의 전체 박스(무게 박스 + 계란 6줄 묶음 박스, POL-017·POL-063). 카드 [19]의 박스 수는 무게 박스만. 안성교회 = 고기 1 + 계란 1, 홍길동 = 고기 2 + 계란 1</div>
+    <div class="line"></div>
+    <div class="amt"><span>상품 금액</span><span data-state="confirm submitting err-net">493,000원</span><span data-state="err-amount">577,000원</span></div>
+    <div class="amt"><span>선교비 <span class="sub">육우 3% · 흑돼지 3% · 계란 5%</span></span><span data-state="confirm submitting err-net">−17,210원</span><span data-state="err-amount">−19,730원</span></div>
+    <div class="amt"><span>배송비</span><span>25,000원</span></div>
+    <div class="amt total"><span>입금할 금액</span><span data-state="confirm submitting err-net">500,790원</span><span data-state="err-amount">582,270원</span></div>
+    <div class="amt"><span>계란 예치금 사용</span><span>−114,950원</span></div>
+    <div class="amt pay"><span>결제할 금액</span><span data-state="confirm submitting err-net">385,840원</span><span data-state="err-amount">467,320원</span></div>
+    <div class="wf-text sm" style="margin-top:4px"><span class="n">23</span>계란 예치금 150,000원 중 114,950원을 씁니다.</div>
+    <div class="wf-text" style="margin-top:6px;font-size:15px"><b>주문 후 24시간 안에 결제해 주세요.</b></div>
+    <div class="wf-text sm" style="margin-top:6px">주문한 뒤에는 배송지를 직접 바꿀 수 없습니다.</div>
+    <div class="wf-text err" style="margin-top:6px" data-state="err-net">잠시 후 다시 시도해 주세요.</div>
+    <div class="foot">
+      <span class="wf-btn" data-state="confirm err-net err-amount" data-go="#default">고치기</span>
+      <span class="wf-btn primary" data-state="confirm err-net err-amount" data-go="SCR-010-주문완료.html">주문하기</span>
+      <span class="wf-btn dis" data-state="submitting">고치기</span>
+      <span class="wf-btn dis" data-state="submitting">주문 중…</span>
+    </div>
+  </div>
+</div>
+<!-- ===================== 데스크톱 틀 (768px 이상, D-72) ===================== -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고(왼쪽 받는 곳 카드 · 오른쪽 요약 패널 [24]) 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <div class="dbar"><span class="n abs">1</span>
+    <span class="logo">와일드오차드</span>
+    <nav class="dnav">
+      <a class="on" data-go="SCR-007-상품목록.html"><span class="ic"></span>주문하기</a>
+      <a data-go="SCR-011-내주문.html"><span class="ic"></span>내 주문</a>
+      <a data-go="SCR-013-주소록.html"><span class="ic"></span>주소록</a>
+      <a data-go="SCR-016-내정보.html"><span class="ic"></span>내 정보</a>
+    </nav>
+    <span class="who">안성3구역 · 김철수 님</span>
+  </div>
+  <div class="dbody">
+    <div class="dhead"><a class="back" data-go="SCR-007-상품목록.html">‹ 주문하기</a><h1>주문서</h1></div>
+    <!-- [15] [16] [2] 전체 폭 -->
+    <div data-state="default tray empty-dest empty-dest-tray confirm submitting err-net err-amount">
+      <div class="banner info" style="position:relative;margin-bottom:6px"><span class="n abs">15</span>담아 둔 상품은 주문하기 전까지 수량이 확보되지 않습니다.</div>
+      <div class="wf-text sm" style="margin-bottom:10px"><span class="n">16</span>안성3구역 주문서 · 자동 저장됨 오전 10:32 · 마지막 수정 김철수</div>
+      <div class="wf-box" style="min-height:36px;margin-bottom:12px"><span class="n abs">2</span><span class="wf-text sm">(문구 없음 — 실제 화면에서는 높이 0)</span></div>
+    </div>
+
+    <div class="dcols" data-state="default tray empty-dest empty-dest-tray confirm submitting err-net err-amount">
+      <!-- 왼쪽: 받는 곳 -->
+      <div>
+        <!-- [3] 받는 곳을 정하지 않은 상품 -->
+        <div class="wf-box solid" style="margin-bottom:14px" data-state="tray empty-dest-tray">
+          <span class="n abs">3</span>
+          <div class="wf-text"><b>받는 곳을 정하지 않은 상품</b> <span class="wf-text sm">받는 곳 카드의 [상품 추가]에서 수량을 넣으면 여기서 빠집니다.</span></div>
+          <table class="wf" style="width:100%;margin-top:6px">
+            <tr><td>당근</td><td>9,000원/박스</td><td></td><td style="text-align:right"><span class="wf-btn sm">빼기</span></td></tr>
+            <tr><td>목장 우유</td><td>3,500원/병</td><td><span class="st wait">받는 곳을 고르지 않은 수량 10병</span></td><td style="text-align:right"><span class="wf-btn sm">빼기</span></td></tr>
+          </table>
+        </div>
+
+        <!-- [5] 받는 곳 0곳 -->
+        <div class="wf-box solid center" style="padding:40px 12px" data-state="empty-dest empty-dest-tray">
+          <span class="n abs">5</span>
+          <div class="wf-text">받는 곳을 먼저 골라 주세요. 한 곳(예: 안성교회)만 골라도 됩니다.</div>
+          <div style="margin-top:14px"><span class="wf-btn primary" data-go="SCR-009-수령인선택.html?vp=d">받는 곳 고르기</span></div>
+        </div>
+
+        <!-- [4] 받는 곳 머리 -->
+        <div class="row" style="margin-bottom:10px" data-state="default tray confirm submitting err-net err-amount">
+          <span class="n">4</span><span class="wf-text grow"><b>받는 곳 2곳</b></span>
+          <span class="wf-btn sm" data-go="SCR-009-수령인선택.html?vp=d">받는 곳 고르기</span>
+        </div>
+
+        <!-- [5] 받는 곳 카드 2열 -->
+        <div class="dgrid2" style="position:relative" data-state="default tray confirm submitting err-net err-amount">
+          <span class="n abs">5</span>
+          <div class="mcard" style="margin:0">
+            <div class="rowl"><b>1</b><span class="ttl grow">안성교회</span><span class="n">17</span><span class="wf-btn sm" data-go="SCR-014-수령인등록.html?vp=d#edit-order">수정</span><span class="wf-btn sm">빼기</span></div>
+            <div class="sub"><span class="chip">모임집</span> 안성3구역 · 031-***-4567</div>
+            <div class="sub">경기 안성시 ○○면 ○○로 56</div>
+            <div class="line"></div>
+            <div class="rowl"><span class="n">6</span><span class="wf-text grow">흑돈 삼겹살</span><span class="stepper"><b>−</b><i>4</i><b>+</b></span><span class="wf-text sm">팩</span></div>
+            <div class="rowl"><span class="wf-text grow">육우 국거리</span><span class="stepper"><b>−</b><i>2</i><b>+</b></span><span class="wf-text sm">팩</span></div>
+            <div class="rowl"><span class="wf-text grow">일반란</span><span class="stepper"><b>−</b><i>4</i><b>+</b></span><span class="wf-text sm">줄</span></div>
+            <div class="rowl"><span class="wf-text grow">재래란</span><span class="stepper"><b>−</b><i>2</i><b>+</b></span><span class="wf-text sm">줄</span></div>
+            <div class="feeline"><span class="n">19</span>육우·흑돼지 3kg · 박스 1개 · 배송비 9,000원</div>
+            <div class="fld" style="margin:6px 0"><label><span class="n">18</span>배송 메시지(선택) <span class="cnt">0/50</span></label><span class="wf-input full">예: 경비실에 맡겨 주세요</span></div>
+            <div style="text-align:right"><span class="n">21</span><span class="wf-btn sm primary" data-go="SCR-040-상품고르기.html?vp=d">상품 추가</span></div>
+          </div>
+          <div class="mcard" style="margin:0">
+            <div class="rowl"><b>2</b><span class="ttl grow">홍길동</span><span class="wf-btn sm" data-go="SCR-014-수령인등록.html?vp=d#edit-order">수정</span><span class="wf-btn sm">빼기</span></div>
+            <div class="sub"><span class="chip">개별</span> 안성3구역 · 본동 · 010-****-5678</div>
+            <div class="sub">경기 안산시 단원구 ○○로 12, 101동 101호</div>
+            <div class="line"></div>
+            <div class="rowl"><span class="wf-text grow">흑돈 삼겹살</span><span class="stepper"><b>−</b><i>24</i><b>+</b></span><span class="wf-text sm">팩</span></div>
+            <div class="rowl"><span class="wf-text grow">일반란</span><span class="stepper"><b>−</b><i>6</i><b>+</b></span><span class="wf-text sm">줄</span></div>
+            <div class="feeline">흑돼지 12kg · 박스 2개 · 배송비 16,000원</div>
+            <div class="fld" style="margin:6px 0"><label>배송 메시지(선택) <span class="cnt">9/50</span></label><span class="wf-input full val">경비실에 맡겨 주세요</span></div>
+            <div style="text-align:right"><span class="wf-btn sm primary" data-go="SCR-040-상품고르기.html?vp=d">상품 추가</span></div>
+          </div>
+        </div>
+
+        <!-- [8] 상품별 합계 — 표 -->
+        <div class="wf-box solid" style="margin-top:16px" data-state="default tray confirm submitting err-net err-amount">
+          <span class="n abs">8</span>
+          <div class="wf-text"><b>상품별 합계</b></div>
+          <table class="wf" style="width:100%;margin-top:6px">
+            <tr><th>상품</th><th>가격</th><th>수량</th><th>금액</th><th>남은 수량</th><th>출고 안내</th></tr>
+            <tr><td>흑돈 삼겹살</td>
+              <td><span data-state="default tray confirm submitting err-net"><span class="strike">15,000원</span> <b>12,000원</b>/팩<br><span class="wf-text sm">20% 할인 · 11월 28일(토) 오후 6:00까지</span></span><span data-state="err-amount">15,000원/팩</span></td>
+              <td>28팩</td><td><span data-state="default tray confirm submitting err-net">336,000원</span><span data-state="err-amount">420,000원</span></td><td>120팩</td><td><span class="n">12</span>수요일 14시까지 결제하면 목요일 출고</td></tr>
+            <tr><td>육우 국거리</td><td>18,000원/팩</td><td>2팩</td><td>36,000원</td><td>40팩</td><td>수요일 14시까지 결제하면 목요일 출고</td></tr>
+            <tr><td>일반란</td><td>9,900원/줄</td><td>10줄</td><td>99,000원</td><td>320줄</td><td>월~화 결제분은 목요일 발송</td></tr>
+            <tr><td>재래란</td><td>11,000원/줄</td><td>2줄</td><td>22,000원</td><td>30줄</td><td>월~화 결제분은 목요일 발송</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- 오른쪽: [24] 주문 요약 패널 (sticky) — [10] 아래 고정 바를 대신함 -->
+      <div class="aside"><span class="n abs">24</span>
+        <div class="wf-text" style="margin-bottom:8px"><b>주문 요약</b></div>
+        <div data-state="default tray confirm submitting err-net err-amount">
+          <span class="n">9</span>
+          <div class="amt"><span>상품 금액</span><span data-state="default tray confirm submitting err-net">493,000원</span><span data-state="err-amount">577,000원</span></div>
+          <div class="amt"><span>선교비 <span class="sub">육우 3% · 흑돼지 3% · 계란 5%</span></span><span data-state="default tray confirm submitting err-net">−17,210원</span><span data-state="err-amount">−19,730원</span></div>
+          <div class="amt"><span>배송비</span><span>25,000원</span></div>
+          <div class="amt total"><span>입금할 금액</span><span data-state="default tray confirm submitting err-net">500,790원</span><span data-state="err-amount">582,270원</span></div>
+          <div class="note">계란 예치금 사용·결제할 금액은 [주문 내용 확인]을 누른 뒤 확인 창 [11]에 보인다(POL-065).</div>
+          <div class="wf-text sm" style="margin-top:8px;font-size:14px"><span class="n">22</span>고기 배송비는 받는 곳마다 박스 무게로 매깁니다: 4kg 이하 9,000원 · 4~8kg 8,000원 · 8~10kg 7,000원. 10kg이 넘으면 10kg 이하 박스로 나눠 박스마다 더합니다. 무료배송은 없습니다.</div>
+          <div class="wf-text" style="margin-top:8px;font-size:15px"><span class="n">13</span>주문 후 24시간 안에 결제해 주세요.</div>
+          <div style="margin-top:12px"><span class="n">10</span><span class="wf-btn primary block" data-go="#confirm">주문 내용 확인</span></div>
+        </div>
+        <div data-state="empty-dest empty-dest-tray">
+          <div class="amt total"><span>입금할 금액</span><span>0원</span></div>
+          <div style="margin-top:12px"><span class="n">10</span><span class="wf-btn dis block">주문 내용 확인</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- [14] 하단 사업자 정보 (전체 폭) -->
+    <div class="wf-box none" style="margin-top:32px;border-top:1px solid #ddd;padding-top:10px">
+      <span class="n">14</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000 · <a data-go="SCR-030-약관정책.html#terms">이용약관</a> · <a data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a data-go="SCR-030-약관정책.html#refund">배송·환불 정책</a></div>
+    </div>
+    <div class="note">768~1023px: 1단 — 받는 곳 카드 1열, [24] 요약은 본문 아래(고정 아님)로 내려가고 [10] 「입금할 금액」 + [주문 내용 확인] 아래 고정 바를 다시 쓴다(「제안」). 1024px 이상은 [24]가 화면을 따라 내려온다(sticky).</div>
+  </div>
+
+  <!-- [11] 제출 전 확인 창 → 가운데 확인 창(520px) -->
+  <div data-state="confirm submitting err-net err-amount">
+    <div class="dim-bg"></div>
+    <div class="modal" style="top:40px;max-height:calc(100% - 80px);overflow:auto"><span class="n abs">11</span>
+      <h2>주문 내용 확인</h2>
+      <div class="wf-text err" style="margin-bottom:8px" data-state="err-amount">할인 기간이나 예치금 잔액이 바뀌어 금액이 달라졌습니다. 바뀐 금액을 확인하고 다시 주문해 주세요.</div>
+      <div class="wf-text"><b>상품별 수량</b></div>
+      <div class="kv" style="font-size:14px">흑돈 삼겹살 28팩 · <span data-state="confirm submitting err-net">336,000원</span><span data-state="err-amount">420,000원</span> · 수요일 14시까지 결제하면 목요일 출고<br>육우 국거리 2팩 · 36,000원 · 수요일 14시까지 결제하면 목요일 출고<br>일반란 10줄 · 99,000원 · 월~화 결제분은 목요일 발송<br>재래란 2줄 · 22,000원 · 월~화 결제분은 목요일 발송</div>
+      <div class="line"></div>
+      <div class="wf-text"><b>받는 곳별 수량</b></div>
+      <div class="kv" style="font-size:14px">1 안성교회 — 흑돈 삼겹살 4팩, 육우 국거리 2팩, 일반란 4줄, 재래란 2줄 · 박스 2개 · 배송비 9,000원<br>2 홍길동 — 흑돈 삼겹살 24팩, 일반란 6줄 · 박스 3개 · 배송비 16,000원<br>　배송 메시지: 경비실에 맡겨 주세요</div>
+      <div class="line"></div>
+      <div class="amt"><span>상품 금액</span><span data-state="confirm submitting err-net">493,000원</span><span data-state="err-amount">577,000원</span></div>
+      <div class="amt"><span>선교비 <span class="sub">육우 3% · 흑돼지 3% · 계란 5%</span></span><span data-state="confirm submitting err-net">−17,210원</span><span data-state="err-amount">−19,730원</span></div>
+      <div class="amt"><span>배송비</span><span>25,000원</span></div>
+      <div class="amt total"><span>입금할 금액</span><span data-state="confirm submitting err-net">500,790원</span><span data-state="err-amount">582,270원</span></div>
+      <div class="amt"><span>계란 예치금 사용</span><span>−114,950원</span></div>
+      <div class="amt pay"><span>결제할 금액</span><span data-state="confirm submitting err-net">385,840원</span><span data-state="err-amount">467,320원</span></div>
+      <div class="wf-text sm"><span class="n">23</span>계란 예치금 150,000원 중 114,950원을 씁니다.</div>
+      <div class="wf-text" style="margin-top:6px;font-size:15px"><b>주문 후 24시간 안에 결제해 주세요.</b></div>
+      <div class="wf-text sm" style="margin-top:6px">주문한 뒤에는 배송지를 직접 바꿀 수 없습니다.</div>
+      <div class="wf-text err" style="margin-top:6px" data-state="err-net">잠시 후 다시 시도해 주세요.</div>
+      <div class="foot">
+        <span class="wf-btn" data-state="confirm err-net err-amount" data-go="#default">고치기</span>
+        <span class="wf-btn primary" data-state="confirm err-net err-amount" data-go="SCR-010-주문완료.html?vp=d">주문하기</span>
+        <span class="wf-btn dis" data-state="submitting">고치기</span>
+        <span class="wf-btn dis" data-state="submitting">주문 중…</span>
+      </div>
+      <div class="note">데스크톱: 가운데 확인 창(520px, 창 안에서 스크롤). Esc = [고치기], 바깥 누르기 = [고치기]. 「주문 중…」 동안에는 닫히지 않는다.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

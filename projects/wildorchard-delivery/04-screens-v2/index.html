@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>와일드오차드 배송 관리 — 화면 목록 뷰어</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; background:#e8e8e8; color:#333; }
+  header { background:#4a4a4a; color:#fff; padding:18px 24px; }
+  header h1 { font-size:19px; }
+  header .sub { font-size:13px; color:#c9c9c9; margin-top:4px; }
+  header .meta { font-size:12px; color:#a8a8a8; margin-top:8px; }
+  header a { color:#ddd; }
+  .bar { background:#fff; border-bottom:1px solid #ccc; padding:12px 24px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; position:sticky; top:0; z-index:5; }
+  .bar input { border:1px solid #999; padding:7px 10px; font-size:13px; border-radius:3px; width:260px; font-family:inherit; }
+  .bar button { font-family:inherit; font-size:13px; padding:7px 14px; border:1px solid #999; background:#f4f4f4; border-radius:3px; cursor:pointer; }
+  .bar button.on { background:#555; color:#fff; border-color:#333; font-weight:bold; }
+  .bar .count { margin-left:auto; font-size:12px; color:#777; }
+  .wrap { padding:20px 24px 60px; }
+  .grp { font-size:13px; font-weight:bold; color:#555; margin:22px 0 10px; padding-bottom:6px; border-bottom:1px solid #ccc; }
+  .grp span { font-weight:normal; color:#888; margin-left:8px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; }
+  .card { background:#fff; border:1px solid #bbb; border-radius:5px; overflow:hidden; display:flex; flex-direction:column; }
+  .card .ch { padding:12px 14px; border-bottom:1px solid #eee; }
+  .card .id { font-size:11px; color:#888; font-weight:bold; letter-spacing:.3px; }
+  .card .nm { font-size:15px; font-weight:bold; color:#222; margin-top:2px; }
+  .card .url { font-size:11px; color:#777; margin-top:4px; font-family:ui-monospace,Consolas,monospace; word-break:break-all; }
+  .card .pv { height:170px; overflow:hidden; border-bottom:1px solid #eee; background:#f4f4f4; position:relative; }
+  .card .pv iframe { border:0; transform-origin:0 0; pointer-events:none; }
+  .card .pv.m iframe { width:420px; height:900px; transform:scale(.4); margin-left:60px; }
+  .card .pv.p iframe { width:1340px; height:760px; transform:scale(.21); }
+  .card .cb { padding:10px 14px; font-size:12px; color:#666; flex:1; line-height:1.7; }
+  .card .cb b { color:#444; }
+  .card .cb .tag { display:inline-block; font-size:10px; border:1px solid #ddd; background:#f7f7f7; border-radius:3px; padding:1px 5px; margin:1px 2px 1px 0; color:#666; }
+  .card .cf { padding:10px 14px; border-top:1px solid #eee; display:flex; gap:6px; align-items:center; }
+  .card .cf a { font-size:12px; text-decoration:none; border:1px solid #999; padding:5px 11px; border-radius:3px; color:#333; background:#f4f4f4; }
+  .card .cf a:hover { background:#e4e4e4; }
+  .card .cf a.pri { background:#555; color:#fff; border-color:#333; font-weight:bold; }
+  .chip { display:inline-block; font-size:10px; font-weight:bold; padding:2px 7px; border-radius:9px; border:1px solid; margin-left:4px; }
+  .chip.draft { background:#eef1f4; color:#555; border-color:#bbb; }
+  .chip.p0 { background:#fdecec; color:#a33; border-color:#e6a9a9; }
+  .chip.r { background:#f4f4f4; color:#555; border-color:#bbb; font-weight:normal; }
+  .hidden { display:none !important; }
+  footer { padding:20px 24px 40px; font-size:12px; color:#777; line-height:1.9; }
+  footer code { background:#ddd; padding:1px 5px; border-radius:3px; }
+  footer b { color:#555; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>와일드오차드 배송 관리 서비스 (wildorchard-delivery) — 화면 목록</h1>
+  <div class="sub">46화면(SCR-001 ~ SCR-049, SCR-002·003·019 결번) · 모두 P0(PRD 3장 D-15) · 담당자·공통은 모바일·데스크톱 둘 다 지원(767px 이하 모바일, 768px 이상 데스크톱 — 목업마다 [모바일]/[데스크톱] 전환, D-72), 관리자는 PC 1280px(직원 역할은 관리자 하나, D-89) · 화면정의서(.md) + 목업(.html) 쌍</div>
+  <div class="meta">목업에 디자인 시안 A안(따뜻한 농장형) 테마 적용 — <a href="../design/index.html">시안</a> · 기준 산출물: IA v1.0 (<a href="../03-ia.md">03-ia.md</a>) · 갱신: 2026-12-03 (담당자 텔레그램 로그인 D-119 ~ D-125 — SCR-001 재작성·SCR-004 로그인 도움말·SCR-049 첫 로그인 동의 추가, 4회차 기획회의 — 결제 전 주문 고치기·송장 전 담당자 취소·계란 구독·예치금 결제 선택·물류 역할 없앰 D-83 ~ D-90, 토스 선결제·그룹 계정 D-32 ~ D-44, 상품 상세·쇼핑 편의 D-45 ~ D-49, 관리 기능 D-50 ~ D-56, 3회차 기획회의 — 선교비·할인가·예치금·배송비·배송지 먼저 주문·출고 6단계 D-59 ~ D-71)</div>
+</header>
+
+<div class="bar">
+  <input id="q" placeholder="화면명 · ID · REQ · POL 검색" oninput="applyFilter()">
+  <button class="on" data-f="all" onclick="setF('all')">전체 46</button>
+  <button data-f="common" onclick="setF('common')">공통</button>
+  <button data-f="coord" onclick="setF('coord')">담당자(반응형)</button>
+  <button data-f="admin" onclick="setF('admin')">관리자(PC)</button>
+  <button data-f="logi" onclick="setF('logi')">출고(관리자 PC)</button>
+  <button id="pvbtn" onclick="togglePv()">미리보기 켜기</button>
+  <span class="count" id="cnt"></span>
+</div>
+
+<div class="wrap">
+  <div class="grp" id="g-common">공통 <span>로그인(담당자 텔레그램 D-119)·로그인 도움말·첫 로그인 동의·직원 로그인·새 비밀번호(직원)·권한 없음·약관·정책 (반응형 틀, 직원 로그인은 PC 틀, 가입 없음 — D-35·D-50)</span></div>
+  <div class="grid" id="grid-common"></div>
+  <div class="grp" id="g-coord">담당자 <span>아래 탭: 주문하기 · 내 주문 · 주소록 · 내 정보 (D-30) · 주문서는 배송지를 먼저 고르고 배송지마다 상품 담기 (D-29, D-66) · 내 주문 「주문 | 구독」 전환으로 계란 구독·묶음 결제 (D-84)</span></div>
+  <div class="grid" id="grid-coord"></div>
+  <div class="grp" id="g-admin">관리자 <span>대시보드·주문·결제·환불·상품·판매·그룹·사용자·설정·통계·처리 기록 (PC 틀)</span></div>
+  <div class="grid" id="grid-admin"></div>
+  <div class="grp" id="g-logi">출고(관리자) <span>출고 목록 · 포장 묶음 · 박스별 품목표 · 송장 업로드 — 관리자 사이드바 메뉴, 주소 <code>/logistics/*</code> 유지 (물류 역할 없앰 D-89, 출고 6단계 D-67)</span></div>
+  <div class="grid" id="grid-logi"></div>
+</div>
+
+<footer>
+  <b>이 뷰어를 쓰는 법</b><br>
+  · <b>[목업 열기]</b>는 로파이 와이어프레임이다. 담당자·공통 화면은 <b>[모바일 목업]</b>·<b>[데스크톱 목업]</b>으로 나뉘며, 목업 위쪽 상태 바에서도 [모바일 360px]/[데스크톱 1280px]로 바꿀 수 있다(D-72). 목업 위쪽 상태 바에서 기본·로딩·빈 상태·에러와 창(확인 창·시트)을 바꿔 볼 수 있다. 버튼을 누르면 연결된 화면으로 이동한다.<br>
+  · <b>[정의서]</b>는 화면정의서(.md)다. 구성 요소 번호 <code>[n]</code>은 목업의 빨간 배지와 같다.<br>
+  · 화면을 더하거나 빼면 이 파일 아래쪽 <code>SCREENS</code> 목록도 함께 고친다(CLAUDE.md 정합성 규칙).
+</footer>
+
+<script>
+// 화면 목록 — 03-ia.md 2장과 같게 유지한다
+const SCREENS = [
+  { id:"SCR-001", nm:"로그인", f:"SCR-001-로그인", url:"/login", g:"common", fr:"m", who:"비로그인", req:"REQ-001, REQ-005, REQ-034, REQ-043, NFR-001, NFR-002", pol:"POL-001, POL-002, POL-004, POL-008, POL-033, POL-034, POL-036, POL-043, POL-052, POL-073" },
+  { id:"SCR-004", nm:"로그인 도움말", f:"SCR-004-비밀번호분실안내", url:"/login-help", g:"common", fr:"m", who:"비로그인", req:"REQ-001, REQ-006, REQ-034, NFR-001, NFR-002", pol:"POL-001, POL-034, POL-043, POL-073" },
+  { id:"SCR-005", nm:"새 비밀번호 설정(직원)", f:"SCR-005-새비밀번호설정", url:"/password/new", g:"common", fr:"m", who:"직원의 초기·임시 비밀번호 세션", req:"REQ-005, REQ-006, REQ-043, NFR-001, NFR-002", pol:"POL-001, POL-003, POL-005, POL-008, POL-033, POL-036, POL-043, POL-052" },
+  { id:"SCR-049", nm:"첫 로그인 동의", f:"SCR-049-첫로그인동의", url:"/consent", g:"common", fr:"m", who:"동의 전 담당자 세션", req:"REQ-005, NFR-001, NFR-002", pol:"POL-001, POL-036, POL-043, POL-057, POL-073" },
+  { id:"SCR-006", nm:"권한 없음", f:"SCR-006-권한없음", url:"(403)", g:"common", fr:"m", who:"로그인 사용자", req:"REQ-007, REQ-034, REQ-043, NFR-001, NFR-002", pol:"POL-001, POL-033, POL-039, POL-043, POL-052, POL-073" },
+  { id:"SCR-035", nm:"직원 로그인", f:"SCR-035-직원로그인", url:"/admin/login", g:"common", fr:"p", who:"비로그인(관리자 계정)", req:"REQ-043, REQ-005, REQ-034", pol:"POL-052, POL-001, POL-002, POL-004, POL-005, POL-008, POL-033, POL-035, POL-043, POL-073" },
+  { id:"SCR-030", nm:"약관·정책", f:"SCR-030-약관정책", url:"/policies?tab=terms|privacy|refund", g:"common", fr:"m", who:"누구나(비로그인 포함)", req:"REQ-001, REQ-034, NFR-001, NFR-002", pol:"POL-001, POL-034, POL-036, POL-043" },
+  { id:"SCR-007", nm:"상품 보기(보기 전용)", f:"SCR-007-상품목록", url:"/products", g:"coord", fr:"m", who:"담당자", req:"REQ-011, REQ-012, REQ-014, REQ-015, REQ-034, REQ-035, REQ-037, REQ-039, REQ-051, NFR-001, NFR-002", pol:"POL-001, POL-012, POL-013, POL-014, POL-017, POL-033, POL-039, POL-043, POL-044, POL-046, POL-048, POL-051, POL-061, POL-062" },
+  { id:"SCR-008", nm:"주문서(주문하기 · 첫 화면)", f:"SCR-008-주문서", url:"/orders/new", g:"coord", fr:"m", who:"담당자", req:"REQ-008, REQ-015, REQ-018, REQ-034, REQ-038, REQ-042, REQ-050, REQ-053, REQ-054, REQ-055, REQ-058, REQ-062, REQ-037, NFR-001, NFR-002", pol:"POL-001, POL-046, POL-069, POL-009, POL-011, POL-013, POL-014, POL-017, POL-018, POL-028, POL-033, POL-036, POL-037, POL-039, POL-043, POL-047, POL-051, POL-059, POL-060, POL-061, POL-062, POL-063, POL-065" },
+  { id:"SCR-009", nm:"수령인 선택", f:"SCR-009-수령인선택", url:"/orders/new#recipients", g:"coord", fr:"m", who:"담당자", req:"REQ-009, REQ-018, REQ-034, NFR-001, NFR-002", pol:"POL-001, POL-002, POL-009, POL-017, POL-033, POL-036, POL-037, POL-039, POL-043, POL-051" },
+  { id:"SCR-010", nm:"주문 완료·결제", f:"SCR-010-주문완료", url:"/orders/:id/pay", g:"coord", fr:"m", who:"담당자(자기 그룹 주문)", req:"REQ-018, REQ-022, REQ-024, REQ-031, REQ-032, REQ-034, REQ-050, REQ-053, NFR-001, NFR-002", pol:"POL-001, POL-017, POL-018, POL-027, POL-028, POL-029, POL-033, POL-039, POL-040, POL-041, POL-042, POL-043, POL-062, POL-065" },
+  { id:"SCR-011", nm:"내 주문", f:"SCR-011-내주문", url:"/orders", g:"coord", fr:"m", who:"담당자", req:"REQ-019, REQ-038, REQ-050, REQ-053, REQ-063, REQ-064, NFR-001, NFR-002", pol:"POL-019, POL-027, POL-033, POL-039, POL-043, POL-047, POL-051, POL-062, POL-065, POL-070, POL-071, POL-072" },
+  { id:"SCR-012", nm:"주문 상세", f:"SCR-012-주문상세", url:"/orders/:id, /orders/:id/edit", g:"coord", fr:"m", who:"담당자(자기 그룹 주문)", req:"REQ-017, REQ-019, REQ-020, REQ-022, REQ-023, REQ-029, REQ-031, REQ-032, REQ-035, REQ-038, REQ-040, REQ-041, REQ-050, REQ-053, REQ-055, REQ-063, REQ-064, REQ-065, NFR-001, NFR-002", pol:"POL-011, POL-013, POL-014, POL-016, POL-017, POL-019, POL-020, POL-021, POL-026, POL-027, POL-028, POL-029, POL-030, POL-033, POL-037, POL-039, POL-041, POL-042, POL-043, POL-044, POL-047, POL-049, POL-050, POL-051, POL-060, POL-061, POL-062, POL-063, POL-065, POL-070, POL-071, POL-072" },
+  { id:"SCR-013", nm:"주소록", f:"SCR-013-주소록", url:"/recipients", g:"coord", fr:"m", who:"담당자", req:"REQ-008, REQ-009, NFR-001, NFR-002", pol:"POL-009, POL-033, POL-037, POL-038, POL-039, POL-043" },
+  { id:"SCR-014", nm:"수령인 등록·수정", f:"SCR-014-수령인등록", url:"/recipients/new", g:"coord", fr:"m", who:"담당자", req:"REQ-008, REQ-058, NFR-001, NFR-002", pol:"POL-002, POL-009, POL-011, POL-033, POL-036, POL-037, POL-039, POL-043, POL-051" },
+  { id:"SCR-015", nm:"수령인 엑셀 등록", f:"SCR-015-수령인엑셀등록", url:"/recipients/upload", g:"coord", fr:"m", who:"담당자", req:"REQ-010, NFR-001, NFR-002", pol:"POL-002, POL-009, POL-010, POL-033, POL-036, POL-039, POL-043" },
+  { id:"SCR-047", nm:"구독", f:"SCR-047-구독", url:"/subscriptions", g:"coord", fr:"m", who:"담당자(자기 그룹 구독)", req:"REQ-063, REQ-064, REQ-012, REQ-019, NFR-001, NFR-002", pol:"POL-011, POL-013, POL-014, POL-019, POL-033, POL-039, POL-043, POL-060, POL-062, POL-065, POL-070, POL-071, POL-072" },
+  { id:"SCR-048", nm:"구독 묶음 결제", f:"SCR-048-구독묶음결제", url:"/subscriptions/pay, /subscriptions/pay/result", g:"coord", fr:"m", who:"담당자(자기 그룹 구독 주문)", req:"REQ-064, REQ-053, REQ-040, REQ-031, REQ-032, REQ-033, NFR-001, NFR-002", pol:"POL-019, POL-027, POL-029, POL-033, POL-039, POL-040, POL-041, POL-042, POL-043, POL-049, POL-062, POL-065, POL-071, POL-072" },
+  { id:"SCR-016", nm:"내 정보", f:"SCR-016-내정보", url:"/me", g:"coord", fr:"m", who:"로그인 사용자 전체", req:"REQ-005, REQ-006, REQ-030, REQ-033, REQ-037, REQ-047, REQ-052, REQ-053, NFR-001, NFR-002", pol:"POL-001, POL-002, POL-003, POL-005, POL-006, POL-033, POL-034, POL-037, POL-039, POL-040, POL-043, POL-046, POL-052, POL-056, POL-064, POL-065, POL-073" },
+  { id:"SCR-031", nm:"상품 상세", f:"SCR-031-상품상세", url:"/sales/:id", g:"coord", fr:"m", who:"담당자", req:"REQ-014, REQ-034, REQ-035, REQ-036, REQ-042, REQ-051, NFR-001, NFR-002", pol:"POL-001, POL-012, POL-013, POL-014, POL-017, POL-033, POL-043, POL-044, POL-045, POL-051, POL-061, POL-062" },
+  { id:"SCR-040", nm:"상품 고르기(배송지별)", f:"SCR-040-상품고르기", url:"/orders/new#products?row=:rowKey", g:"coord", fr:"m", who:"담당자", req:"REQ-018, REQ-039, REQ-051, REQ-055, REQ-058, NFR-001, NFR-002", pol:"POL-001, POL-012, POL-013, POL-014, POL-017, POL-033, POL-039, POL-043, POL-048, POL-051, POL-060, POL-061, POL-062" },
+  { id:"SCR-032", nm:"공지사항", f:"SCR-032-공지사항", url:"/notices, /notices/:id", g:"coord", fr:"m", who:"담당자", req:"REQ-034, REQ-037, NFR-001, NFR-002", pol:"POL-001, POL-033, POL-043, POL-046" },
+  { id:"SCR-034", nm:"거래명세서(인쇄용)", f:"SCR-034-거래명세서", url:"/orders/:id/statement, /payments/:id/statement", g:"coord", fr:"p", who:"담당자(자기 그룹 주문), 관리자", req:"REQ-040, REQ-050, REQ-053, REQ-064, NFR-001, NFR-002", pol:"POL-001, POL-033, POL-034, POL-039, POL-040, POL-049, POL-062, POL-065, POL-071" },
+  { id:"SCR-036", nm:"대시보드", f:"SCR-036-대시보드", url:"/admin", g:"admin", fr:"p", pr:"P0", who:"관리자", req:"REQ-044", pol:"POL-053, POL-001, POL-014, POL-029, POL-030, POL-031, POL-033, POL-035, POL-043, POL-052" },
+  { id:"SCR-017", nm:"주문 현황(전체 주문·구독 주문·환불 대기·환불 실패)", f:"SCR-017-주문현황", url:"/admin/orders?tab=all|subscription|refund-waiting|refund-failed", g:"admin", fr:"p", who:"관리자", req:"REQ-021, REQ-024, REQ-025, REQ-044, REQ-049, REQ-050, REQ-053, REQ-065", pol:"POL-001, POL-019, POL-020, POL-021, POL-028, POL-029, POL-030, POL-031, POL-033, POL-037, POL-039, POL-043, POL-052, POL-053, POL-054, POL-058, POL-062, POL-065, POL-070, POL-072" },
+  { id:"SCR-018", nm:"주문 상세(관리자)", f:"SCR-018-주문상세관리자", url:"/admin/orders/:id", g:"admin", fr:"p", who:"관리자", req:"REQ-017, REQ-020, REQ-021, REQ-023, REQ-024, REQ-040, REQ-050, REQ-053, REQ-054, REQ-055, REQ-063, REQ-064, REQ-065", pol:"POL-001, POL-002, POL-009, POL-011, POL-014, POL-016, POL-017, POL-019, POL-020, POL-021, POL-026, POL-027, POL-028, POL-029, POL-030, POL-033, POL-035, POL-037, POL-039, POL-040, POL-042, POL-043, POL-049, POL-059, POL-060, POL-062, POL-063, POL-065, POL-066, POL-070, POL-071, POL-072" },
+  { id:"SCR-020", nm:"상품 관리", f:"SCR-020-상품관리", url:"/admin/products", g:"admin", fr:"p", who:"관리자", req:"REQ-011, REQ-012, REQ-013, REQ-039, REQ-051", pol:"POL-012, POL-013, POL-014, POL-032, POL-033, POL-034, POL-043, POL-045, POL-048, POL-061, POL-063" },
+  { id:"SCR-045", nm:"판매 관리", f:"SCR-045-판매관리", url:"/admin/sales", g:"admin", fr:"p", who:"관리자", req:"REQ-061, REQ-012, REQ-063", pol:"POL-013, POL-014, POL-033, POL-043, POL-048, POL-061, POL-068, POL-070" },
+  { id:"SCR-043", nm:"재고 현황", f:"SCR-043-재고현황", url:"/admin/stock", g:"admin", fr:"p", who:"관리자", req:"REQ-060", pol:"POL-068, POL-033, POL-035" },
+  { id:"SCR-044", nm:"입고 관리", f:"SCR-044-입고관리", url:"/admin/stock/receipts", g:"admin", fr:"p", who:"관리자", req:"REQ-060", pol:"POL-068, POL-033, POL-035" },
+  { id:"SCR-021", nm:"상품 상세·등록", f:"SCR-021-상품상세", url:"/admin/products/:id", g:"admin", fr:"p", who:"관리자", req:"REQ-011, REQ-012, REQ-035, REQ-036, REQ-039, REQ-054", pol:"POL-012, POL-013, POL-014, POL-033, POL-034, POL-043, POL-044, POL-045, POL-048, POL-059, POL-063" },
+  { id:"SCR-029", nm:"판매 상세·등록", f:"SCR-029-판매상세", url:"/admin/sales/:id", g:"admin", fr:"p", who:"관리자", req:"REQ-012, REQ-013, REQ-014, REQ-016, REQ-017, REQ-051, REQ-060, REQ-061, REQ-063", pol:"POL-013, POL-014, POL-015, POL-016, POL-032, POL-033, POL-035, POL-043, POL-045, POL-048, POL-061, POL-063, POL-068, POL-069, POL-070, POL-072" },
+  { id:"SCR-022", nm:"출고 부족 처리", f:"SCR-022-출고부족처리", url:"/admin/sales/:id/shortage", g:"admin", fr:"p", who:"관리자", req:"REQ-017, REQ-050, REQ-053, REQ-055, REQ-060, REQ-065", pol:"POL-014, POL-015, POL-016, POL-018, POL-019, POL-021, POL-033, POL-035, POL-040, POL-042, POL-043, POL-060, POL-062, POL-063, POL-065, POL-068, POL-070, POL-072" },
+  { id:"SCR-023", nm:"그룹 관리", f:"SCR-023-그룹관리", url:"/admin/groups", g:"admin", fr:"p", who:"관리자", req:"REQ-002, REQ-052", pol:"POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-039, POL-043, POL-064, POL-073" },
+  { id:"SCR-028", nm:"그룹 상세", f:"SCR-028-그룹상세", url:"/admin/groups/:id", g:"admin", fr:"p", who:"관리자", req:"REQ-002, REQ-006, REQ-030, REQ-033, REQ-052", pol:"POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-039, POL-040, POL-043, POL-064, POL-065, POL-073" },
+  { id:"SCR-033", nm:"공지 관리", f:"SCR-033-공지관리", url:"/admin/notices", g:"admin", fr:"p", who:"관리자", req:"REQ-037", pol:"POL-001, POL-033, POL-035, POL-043, POL-046" },
+  { id:"SCR-039", nm:"담당자 사용 현황", f:"SCR-039-담당자사용현황", url:"/admin/users/activity", g:"admin", fr:"p", pr:"P0", who:"관리자", req:"REQ-048", pol:"POL-001, POL-005, POL-033, POL-037, POL-043, POL-057, POL-073" },
+  { id:"SCR-024", nm:"사용자 관리", f:"SCR-024-사용자관리", url:"/admin/users", g:"admin", fr:"p", who:"관리자", req:"REQ-006, REQ-007, REQ-048", pol:"POL-001, POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-043, POL-057, POL-073" },
+  { id:"SCR-025", nm:"운영 설정", f:"SCR-025-운영설정", url:"/admin/settings", g:"admin", fr:"p", who:"관리자", req:"REQ-013, REQ-023, REQ-029, REQ-034", pol:"POL-026, POL-028, POL-032, POL-033, POL-034, POL-035, POL-043, POL-045, POL-048, POL-059" },
+  { id:"SCR-046", nm:"상품 카테고리 설정", f:"SCR-046-카테고리설정", url:"/admin/settings/categories", g:"admin", fr:"p", who:"관리자", req:"REQ-039, REQ-059, REQ-062", pol:"POL-013, POL-033, POL-035, POL-043, POL-048, POL-059, POL-063, POL-069" },
+  { id:"SCR-037", nm:"운영 통계", f:"SCR-037-운영통계", url:"/admin/stats?tab=sales|products|groups|kpi", g:"admin", fr:"p", pr:"P0", who:"관리자", req:"REQ-045", pol:"POL-001, POL-016, POL-030, POL-033, POL-043, POL-054, POL-057" },
+  { id:"SCR-038", nm:"처리 기록", f:"SCR-038-처리기록", url:"/admin/audit", g:"admin", fr:"p", pr:"P0", who:"관리자", req:"REQ-046", pol:"POL-001, POL-033, POL-035, POL-043, POL-055, POL-073" },
+  { id:"SCR-026", nm:"출고 목록", f:"SCR-026-출고목록", url:"/logistics", g:"logi", fr:"p", who:"관리자", req:"REQ-026, REQ-027, REQ-028, REQ-054, REQ-056, REQ-065", pol:"POL-013, POL-018, POL-022, POL-023, POL-025, POL-029, POL-033, POL-037, POL-039, POL-043, POL-063, POL-066, POL-070, POL-072" },
+  { id:"SCR-027", nm:"송장 업로드", f:"SCR-027-송장업로드", url:"/logistics/upload", g:"logi", fr:"p", who:"관리자", req:"REQ-028, REQ-056, REQ-065", pol:"POL-019, POL-024, POL-033, POL-043, POL-066, POL-072" },
+  { id:"SCR-041", nm:"포장 묶음", f:"SCR-041-포장묶음", url:"/logistics/packings/:id", g:"logi", fr:"p", who:"관리자", req:"REQ-026, REQ-027, REQ-056, REQ-057, REQ-065", pol:"POL-022, POL-023, POL-033, POL-035, POL-037, POL-043, POL-063, POL-066, POL-067, POL-072" },
+  { id:"SCR-042", nm:"박스별 품목표(인쇄용)", f:"SCR-042-박스별품목표", url:"/logistics/packings/:id/labels", g:"logi", fr:"p", who:"관리자", req:"REQ-057, REQ-065", pol:"POL-001, POL-022, POL-033, POL-035, POL-037, POL-063, POL-067" },
+];
+let F = "all", PV = false;
+function card(s) {
+  const tags = (s.req + ", " + s.pol).split(", ").map(t => `<span class="tag">${t}</span>`).join("");
+  return `<div class="card" data-g="${s.g}" data-k="${(s.id + " " + s.nm + " " + s.req + " " + s.pol).toLowerCase()}">
+    <div class="ch"><div class="id">${s.id}<span class="chip p0">${s.pr || "P0"}</span><span class="chip draft">승인</span><span class="chip r">${s.fr === "m" ? "모바일·데스크톱" : "PC"}</span></div>
+      <div class="nm">${s.nm}</div><div class="url">${s.url}</div></div>
+    <div class="pv ${s.fr} ${PV ? "" : "hidden"}">${PV ? `<iframe loading="lazy" src="${s.f}.html"></iframe>` : ""}</div>
+    <div class="cb"><b>접근</b> ${s.who}<br>${tags}</div>
+    <div class="cf"><a class="pri" href="${s.f}.html${s.fr === "m" ? "?vp=m" : ""}">${s.fr === "m" ? "모바일 목업" : "목업 열기"}</a>${s.fr === "m" ? `<a href="${s.f}.html?vp=d">데스크톱 목업</a>` : ""}<a href="${s.f}.md">정의서</a></div>
+  </div>`;
+}
+function render() {
+  for (const g of ["common", "coord", "admin", "logi"]) {
+    document.getElementById("grid-" + g).innerHTML = SCREENS.filter(s => s.g === g).map(card).join("");
+  }
+  applyFilter();
+}
+function setF(f) { F = f; document.querySelectorAll(".bar [data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === f)); applyFilter(); }
+function togglePv() { PV = !PV; document.getElementById("pvbtn").textContent = PV ? "미리보기 끄기" : "미리보기 켜기"; render(); }
+function applyFilter() {
+  const q = document.getElementById("q").value.trim().toLowerCase(); let n = 0;
+  document.querySelectorAll(".card").forEach(c => {
+    const show = (F === "all" || c.dataset.g === F) && (!q || c.dataset.k.includes(q));
+    c.classList.toggle("hidden", !show); if (show) n++;
+  });
+  for (const g of ["common", "coord", "admin", "logi"]) {
+    const any = [...document.querySelectorAll("#grid-" + g + " .card")].some(c => !c.classList.contains("hidden"));
+    document.getElementById("g-" + g).classList.toggle("hidden", !any);
+  }
+  document.getElementById("cnt").textContent = n + "개 화면";
+}
+render();
+</script>
+</body>
+</html>

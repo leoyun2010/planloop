@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-005 새 비밀번호 설정 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-005 새 비밀번호 설정</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-005-새비밀번호설정.md">SCR-005-새비밀번호설정.md</a>
+  <div class="tags">REQ-005, REQ-006, REQ-043, NFR-001, NFR-002 · POL-001, POL-003, POL-005, POL-008, POL-033, POL-036, POL-043, POL-052 · /password/new(직원 전용, D-124 — 담당자는 비밀번호 없음 D-119, 첫 로그인 동의는 SCR-049) · 반응형 담당자 틀 — 모바일 360px(아래 탭 없음) / 데스크톱 1280px(D-72, 상단 바 사이트 이름만)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본: 첫 로그인</button>
+  <button data-s="default-consented" onclick="setState('default-consented')">기본: 동의 기록 있음</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(해당 없음)</button>
+  <button data-s="err-rule" onclick="setState('err-rule')">에러: 비밀번호 규칙</button>
+  <button data-s="err-mismatch" onclick="setState('err-mismatch')">에러: 비밀번호 불일치</button>
+  <button data-s="err-same" onclick="setState('err-same')">에러: 받은 비밀번호와 같음</button>
+  <button data-s="err-consent" onclick="setState('err-consent')">에러: 동의 누락</button>
+  <button data-s="err-redirect" onclick="setState('err-redirect')">에러: 다른 화면 접근</button>
+  <button data-s="err-session" onclick="setState('err-session')">에러: 세션 만료</button>
+  <button data-s="err-net" onclick="setState('err-net')">에러: 네트워크</button>
+  <button data-s="done" onclick="setState('done')">완료</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 상단 바 (공통) -->
+  <div class="mbar"><span class="n abs">1</span><h1>새 비밀번호 설정</h1></div>
+
+  <div class="mbody">
+    <!-- [2] 안내·오류 영역 -->
+    <div class="wf-box" style="min-height:52px">
+      <span class="n abs">2</span>
+      <div class="wf-text" style="color:#222">받은 비밀번호로 로그인했습니다. 앞으로 쓸 새 비밀번호를 정해 주세요.</div>
+      <div class="wf-text err" style="margin-top:6px" data-state="err-same">받은 비밀번호와 다른 비밀번호를 정해 주세요.</div>
+      <div class="wf-text err" style="margin-top:6px" data-state="err-consent">동의 항목을 확인해 주세요.</div>
+      <div class="wf-text err" style="margin-top:6px" data-state="err-redirect">새 비밀번호를 먼저 정해 주세요.</div>
+      <div class="wf-text err" style="margin-top:6px" data-state="err-net">잠시 후 다시 시도해 주세요.</div>
+    </div>
+
+    <!-- [3] 새 비밀번호 -->
+    <div class="fld">
+      <label class="req"><span class="n">3</span>새 비밀번호</label>
+      <div class="pw-field">
+        <span class="wf-input full" data-state="default default-consented empty err-same err-redirect">새 비밀번호</span>
+        <span class="wf-input full val" data-state="loading err-mismatch err-consent err-session err-net done">●●●●●●●●</span>
+        <span class="wf-input full err" data-state="err-rule">새 비밀번호</span>
+        <span class="pw-eye" role="button" tabindex="0" aria-label="비밀번호 보기" title="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>
+      </div>
+      <div class="wf-text sm" style="margin-top:4px">8~64자, 영문과 숫자를 각각 1자 이상 넣고 공백 없이 정해 주세요.</div>
+      <div class="wf-text err" style="margin-top:4px" data-state="err-rule">비밀번호는 8자 이상, 영문과 숫자를 함께 넣어 주세요.</div>
+    </div>
+
+    <!-- [4] 새 비밀번호 확인 -->
+    <div class="fld">
+      <label class="req"><span class="n">4</span>새 비밀번호 확인</label>
+      <div class="pw-field">
+        <span class="wf-input full" data-state="default default-consented empty err-rule err-same err-redirect">새 비밀번호 확인</span>
+        <span class="wf-input full val" data-state="loading err-consent err-session err-net done">●●●●●●●●</span>
+        <span class="wf-input full err" data-state="err-mismatch">새 비밀번호 확인</span>
+        <span class="pw-eye" role="button" tabindex="0" aria-label="비밀번호 보기" title="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>
+      </div>
+      <div class="wf-text err" style="margin-top:4px" data-state="err-mismatch">비밀번호가 서로 다릅니다. 다시 입력해 주세요.</div>
+    </div>
+
+    <!-- [5] 본인 동의 체크 (첫 로그인만, POL-036) -->
+    <div class="wf-box" style="margin-top:12px" data-state="default empty loading err-rule err-mismatch err-same err-consent err-redirect err-session err-net done">
+      <span class="n abs">5</span>
+      <div class="row top">
+        <span class="check" data-state="default empty err-rule err-mismatch err-same err-redirect"></span>
+        <span class="check on" data-state="loading err-session err-net done"></span>
+        <span class="check" style="border-color:#c33" data-state="err-consent"></span>
+        <span class="wf-text" style="font-size:15px">(필수) 주문·배송·결제 알림 처리를 위해 이름·휴대폰번호·소속 그룹을 수집·이용하는 데 동의합니다.
+          <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">자세히 보기</span></span>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px" data-state="default-consented"><span class="n">5</span>이미 본인 동의 기록이 있는 계정(임시 비밀번호 등)은 [5]를 숨긴다 (POL-036 예외)</div>
+
+    <!-- [6] 저장 버튼 -->
+    <div class="wf-box none" style="margin-top:18px">
+      <span class="n">6</span>
+      <span class="wf-btn primary block" style="margin-top:6px" data-state="err-net" data-go="#done">새 비밀번호 저장</span>
+      <span class="wf-btn dis block" style="margin-top:6px" data-state="default default-consented empty err-rule err-mismatch err-same err-consent err-redirect">새 비밀번호 저장</span>
+      <span class="wf-btn dis block" style="margin-top:6px" data-state="loading err-session done">저장 중…</span>
+      <div class="wf-text sm" style="margin-top:6px" data-state="default default-consented empty">두 칸 입력 + 동의 체크(보일 때)면 활성 → <a href="#done" onclick="setState('done');return false">저장 성공</a></div>
+    </div>
+
+    <!-- [7] 로그아웃 -->
+    <div class="wf-box none" style="margin-top:6px">
+      <span class="n">7</span><span class="wf-btn link" data-go="SCR-035-직원로그인.html">로그아웃</span> <span class="wf-text sm">→ <a href="SCR-035-직원로그인.html">SCR-035 직원 로그인</a> (POL-052)</span>
+    </div>
+
+    <div class="note" style="margin-top:14px" data-state="err-session">401 → 「로그인 시간이 지났습니다. 다시 로그인해 주세요.」 후 <a href="SCR-035-직원로그인.html#err-expired">SCR-035</a></div>
+    <div class="note" style="margin-top:14px" data-state="done">관리자 첫 화면 → <a href="SCR-036-대시보드.html">SCR-036 대시보드</a></div>
+
+    <!-- [8] 하단 사업자 정보 (공통, POL-043) -->
+    <div class="wf-box none" style="margin-top:28px;border-top:1px solid #ddd;padding-top:10px">
+      <span class="n">8</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="foot-links row" style="gap:12px;margin-top:4px;flex-wrap:wrap">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 완료 토스트 -->
+  <div class="toast" data-state="done">비밀번호를 바꾸었습니다.</div>
+</div>
+
+<!-- ===== 데스크톱 배치 (768px 이상, D-72) — 정의서 2-1장. 상단 바는 사이트 이름만(직원 전용, POL-005), 폼 560px 가운데 1단 ===== -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <!-- [9] 상단 바(데스크톱) — 사이트 이름만(새 비밀번호 전에는 다른 화면으로 갈 수 없음, POL-005) -->
+  <div class="dbar"><span class="n abs">9</span>
+    <span class="logo">와일드오차드</span>
+  </div>
+  <div class="dbody">
+    <div class="dnarrow">
+      <!-- [1] 본문 제목 (뒤로 없음) -->
+      <div class="dhead"><span class="n abs">1</span><h1>새 비밀번호 설정</h1></div>
+      <div data-state="default">
+        <!-- [2] 안내·오류 영역 -->
+        <div class="wf-box" style="min-height:52px">
+          <span class="n abs">2</span>
+          <div class="wf-text" style="color:#222">받은 비밀번호로 로그인했습니다. 앞으로 쓸 새 비밀번호를 정해 주세요.</div>
+        </div>
+        <!-- [3] 새 비밀번호 -->
+        <div class="fld">
+          <label class="req"><span class="n">3</span>새 비밀번호</label>
+          <div class="pw-field">
+            <span class="wf-input full">새 비밀번호</span>
+            <span class="pw-eye" role="button" tabindex="0" aria-label="비밀번호 보기" title="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>
+          </div>
+          <div class="wf-text sm" style="margin-top:4px">8~64자, 영문과 숫자를 각각 1자 이상 넣고 공백 없이 정해 주세요.</div>
+        </div>
+        <!-- [4] 새 비밀번호 확인 -->
+        <div class="fld">
+          <label class="req"><span class="n">4</span>새 비밀번호 확인</label>
+          <div class="pw-field">
+            <span class="wf-input full">새 비밀번호 확인</span>
+            <span class="pw-eye" role="button" tabindex="0" aria-label="비밀번호 보기" title="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>
+          </div>
+        </div>
+        <!-- [5] 본인 동의 체크 (첫 로그인만, POL-036) -->
+        <div class="wf-box" style="margin-top:12px">
+          <span class="n abs">5</span>
+          <div class="row top" style="flex-wrap:nowrap">
+            <span class="check" style="width:24px;height:24px"></span>
+            <span class="wf-text" style="font-size:15px">(필수) 주문·배송·결제 알림 처리를 위해 이름·휴대폰번호·소속 그룹을 수집·이용하는 데 동의합니다.
+              <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">자세히 보기</span></span>
+          </div>
+        </div>
+        <!-- [6] 저장 버튼 (단 폭 100%) -->
+        <div class="wf-box none" style="margin-top:18px">
+          <span class="n">6</span>
+          <span class="wf-btn dis" style="display:block;width:100%;min-height:48px;margin-top:6px">새 비밀번호 저장</span>
+          <div class="wf-text sm" style="margin-top:6px">두 칸 입력 + 동의 체크(보일 때)면 활성 → <a href="#done" onclick="setState('done');return false">저장 성공</a></div>
+        </div>
+        <!-- [7] 로그아웃 -->
+        <div class="wf-box none" style="margin-top:6px">
+          <span class="n">7</span><span class="wf-btn link" data-go="SCR-035-직원로그인.html">로그아웃</span> <span class="wf-text sm">→ <a href="SCR-035-직원로그인.html">SCR-035 직원 로그인</a> (POL-052)</span>
+        </div>
+        <div class="note" style="margin-top:14px">Tab 순서: [3] → [눈 아이콘] → [4] → [눈 아이콘] → [5] 체크 → [자세히 보기] → [6] → [7] → [8] 링크. [3]·[4]에서 Enter = [새 비밀번호 저장]. 처음 열면 커서 [3](「제안」)</div>
+      </div>
+    </div>
+
+    <!-- [8] 하단 사업자 정보 (공통, POL-043) — 데스크톱은 본문 맨 아래 전체 폭 -->
+    <div class="wf-box none" style="margin-top:40px;border-top:1px solid #ddd;padding-top:12px">
+      <span class="n">8</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="foot-links row" style="gap:12px;margin-top:4px">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

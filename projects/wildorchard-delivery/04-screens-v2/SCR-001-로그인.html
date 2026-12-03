@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-001 로그인 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-001 로그인</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-001-로그인.md">SCR-001-로그인.md</a>
+  <div class="tags">REQ-001, REQ-005, REQ-034, REQ-043, NFR-001, NFR-002 · POL-001, POL-002, POL-004, POL-008, POL-033, POL-034, POL-036, POL-043, POL-052, POL-073 · /login(담당자 전용, 텔레그램 로그인 D-119) · 반응형 담당자 틀 — 모바일 360px / 데스크톱 1280px(D-72, 상단 바 사이트 이름만)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본(모바일 — 유지 켬)</button>
+  <button data-s="default-pc" onclick="setState('default-pc')">기본(PC — 유지 끔)</button>
+  <button data-s="loading" onclick="setState('loading')">로딩(텔레그램으로 이동 중)</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(해당 없음)</button>
+  <button data-s="err-unreg" onclick="setState('err-unreg')">에러: 등록되지 않은 번호</button>
+  <button data-s="err-phone" onclick="setState('err-phone')">에러: 번호 제공 거부</button>
+  <button data-s="err-linked" onclick="setState('err-linked')">에러: 다른 텔레그램 계정에 연결됨</button>
+  <button data-s="err-taken" onclick="setState('err-taken')">에러: 번호가 다른 담당자 계정에 등록됨</button>
+  <button data-s="err-auth" onclick="setState('err-auth')">에러: 시간 지남·인증 실패</button>
+  <button data-s="err-staff" onclick="setState('err-staff')">에러: 직원 번호</button>
+  <button data-s="err-disabled" onclick="setState('err-disabled')">에러: 사용 중지</button>
+  <button data-s="err-expired" onclick="setState('err-expired')">에러: 세션 만료</button>
+  <button data-s="err-offline" onclick="setState('err-offline')">에러: 오프라인</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <div class="mbody" style="padding-top:40px">
+    <!-- [1] 서비스 이름 -->
+    <div class="wf-box none login-brand" style="margin-bottom:22px">
+      <span class="n abs">1</span><div class="lb-name">와일드오차드 배송 관리</div>
+      <div class="lb-sub">지역 먹거리 담당자 주문 서비스</div>
+    </div>
+
+    <!-- [2] 안내 문구 (D-119) -->
+    <div class="wf-box none" style="margin-bottom:10px">
+      <span class="n">2</span><span class="wf-text" style="font-size:16px;color:#222">텔레그램 계정으로 로그인합니다.</span>
+    </div>
+
+    <!-- [5] 오류 영역 — 버튼 위 (POL-073) -->
+    <div class="wf-box" style="min-height:52px">
+      <span class="n abs">5</span>
+      <div class="wf-text sm" data-state="default default-pc empty loading">(문구 없음)</div>
+      <div class="wf-text err" data-state="err-unreg">등록되지 않은 휴대폰번호입니다.</div>
+      <div class="wf-text err" data-state="err-phone">휴대폰번호 제공에 동의해야 로그인할 수 있습니다. 다시 시도해 주세요.</div>
+      <div class="wf-text err" data-state="err-linked">이 휴대폰번호는 다른 텔레그램 계정에 연결되어 있습니다. 관리자에게 문의해 주세요.</div>
+      <div class="wf-text err" data-state="err-taken">텔레그램의 휴대폰번호가 다른 계정에 등록되어 있습니다. 관리자에게 문의해 주세요.</div>
+      <div class="note" data-state="err-taken">바뀐 번호를 다른 담당자 계정이 쓸 때만. 직원 계정만 쓰는 번호면 번호가 갱신되고 로그인된다 (D-126, spec-review #12)</div>
+      <div class="wf-text err" data-state="err-auth">로그인 시간이 지났습니다. 다시 시도해 주세요.</div>
+      <div class="note" data-state="err-auth">위는 TG_STATE_EXPIRED(state 없음·10분 지남·쿠키 tg_state와 다름 — 다른 브라우저로 옮긴 콜백 포함). 로그인 시작·토큰 교환·JWKS 조회 실패, ID 토큰 검증 실패, id가 양의 정수가 아님(TG_AUTH_FAILED)이면 아래 문구 (spec-review #2·#20·#31)</div>
+      <div class="wf-text err" data-state="err-auth">텔레그램 로그인에 실패했습니다. 잠시 뒤 다시 시도해 주세요.</div>
+      <div class="wf-text err" data-state="err-staff">직원 계정은 직원 로그인 화면에서 로그인해 주세요. <a href="SCR-035-직원로그인.html">직원 로그인으로</a></div>
+      <div class="wf-text err" data-state="err-disabled">사용이 중지된 계정입니다. 관리자에게 문의해 주세요.</div>
+      <div class="note" data-state="err-disabled">/login?error=ACCOUNT_DISABLED (HTTP 302, POL-008, spec-review #19)</div>
+      <div class="wf-text err" data-state="err-expired">로그인 시간이 지났습니다. 다시 로그인해 주세요.</div>
+      <div class="wf-text err" data-state="err-offline">인터넷에 연결되어 있지 않습니다. 연결을 확인한 뒤 다시 눌러 주세요.</div>
+      <div class="note" data-state="err-offline">[3]을 누를 때 navigator.onLine === false — 시작 주소로 이동하지 않음, [3] 활성 그대로 (D-134)</div>
+    </div>
+
+    <!-- [3] 텔레그램으로 로그인 (폭 100%, 높이 56px 이상) -->
+    <div class="wf-box none" style="margin:14px 0 10px">
+      <span class="n">3</span>
+      <span class="wf-btn primary block" style="margin-top:6px;min-height:56px;font-size:17px" data-state="default default-pc empty err-unreg err-phone err-linked err-taken err-auth err-staff err-disabled err-expired err-offline" data-go="#loading">텔레그램으로 로그인</span>
+      <span class="wf-btn dis block" style="margin-top:6px;min-height:56px;font-size:17px" data-state="loading">텔레그램으로 이동하고 있습니다…</span>
+      <div class="wf-text sm" style="margin-top:6px">→ GET /api/auth/telegram/start?remember=1|0&amp;returnTo= → 텔레그램 인증 → 성공: 첫 로그인 <a href="SCR-049-첫로그인동의.html">SCR-049 동의</a> · 그 밖 <a href="SCR-008-주문서.html">SCR-008 주문하기</a> (POL-073)</div>
+      <div class="note" data-state="err-unreg err-phone err-linked err-taken err-auth err-staff err-disabled err-expired err-offline">에러 상태에서도 [3]은 활성 — 다시 누를 때마다 새 state로 처음부터 (spec-review #31)</div>
+    </div>
+
+    <!-- [4] 이 기기에서 로그인 유지 (D-121) -->
+    <div class="wf-box none" style="margin-bottom:14px">
+      <span class="n">4</span>
+      <div class="row" style="min-height:44px">
+        <span class="check on" data-state="default empty loading err-unreg err-phone err-linked err-taken err-auth err-staff err-disabled err-expired err-offline"></span>
+        <span class="check" data-state="default-pc"></span>
+        <span class="wf-text" style="font-size:15px">이 기기에서 로그인 유지</span>
+      </div>
+      <div class="note" data-state="default">휴대폰(User-Agent에 Mobi)은 기본 켬 → 30일. 끔 → 만료 시각 없는 세션 쿠키 + 서버 만료 12시간. 브라우저가 세션 복원을 켜 두면 닫았다 열어도 남을 수 있고, 이때도 12시간이 지나면 끝난다 (D-121, spec-review #15)</div>
+      <div class="note" data-state="default-pc">PC(User-Agent에 Mobi 없음) 기본값 끔 — 공용 PC 보호 (D-121)</div>
+    </div>
+
+    <!-- [6] 로그인 도움말 링크 -->
+    <div class="wf-box none" style="margin-bottom:10px">
+      <span class="n">6</span><span class="wf-btn link" data-go="SCR-004-비밀번호분실안내.html">로그인이 안 되나요?</span>
+    </div>
+
+    <!-- [7] 계정 등록 안내 (「제안」 문구) -->
+    <div class="wf-box none">
+      <span class="n">7</span><span class="wf-text sm">계정이 없으신가요? 관리자나 같은 그룹 담당자에게 등록을 요청해 주세요.</span>
+    </div>
+
+    <!-- [8] 하단 사업자 정보 (공통, POL-043) -->
+    <div class="wf-box none" style="margin-top:28px;border-top:1px solid #ddd;padding-top:10px">
+      <span class="n">8</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777" data-state="default default-pc loading err-unreg err-phone err-linked err-taken err-auth err-staff err-disabled err-expired err-offline">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="foot-links row" style="gap:12px;margin-top:4px;flex-wrap:wrap">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+      <div class="note" data-state="empty" style="margin-top:4px">사업자 정보가 모두 비면 문구 줄은 숨기고 링크 3개만 보인다(POL-043)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 데스크톱 배치 (768px 이상, D-72) — 정의서 2-1장. 비로그인: 상단 바는 사이트 이름만, 폼 560px 가운데 1단 ===== -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본(PC)」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <!-- [9] 상단 바(데스크톱) — 비로그인이라 메뉴·이름 없음 -->
+  <div class="dbar"><span class="n abs">9</span>
+    <span class="logo">와일드오차드</span><!-- 세션이 없으면 누를 수 없음 (03-ia.md 4장) -->
+  </div>
+  <div class="dbody">
+    <div class="dnarrow" style="padding-top:32px" data-state="default default-pc">
+      <!-- [1] 서비스 이름 -->
+      <div class="wf-box none login-brand" style="margin-bottom:22px">
+        <span class="n abs">1</span><div class="lb-name">와일드오차드 배송 관리</div>
+        <div class="lb-sub">지역 먹거리 담당자 주문 서비스</div>
+      </div>
+      <!-- [2] 안내 문구 -->
+      <div class="wf-box none" style="margin-bottom:10px">
+        <span class="n">2</span><span class="wf-text" style="font-size:16px;color:#222">텔레그램 계정으로 로그인합니다.</span>
+      </div>
+      <!-- [5] 오류 영역 -->
+      <div class="wf-box" style="min-height:52px">
+        <span class="n abs">5</span>
+        <div class="wf-text sm">(문구 없음)</div>
+      </div>
+      <!-- [3] 텔레그램으로 로그인 (폼 폭 100%, 높이 56px 이상) -->
+      <div class="wf-box none" style="margin:14px 0 10px">
+        <span class="n">3</span>
+        <span class="wf-btn primary" style="display:block;width:100%;min-height:56px;margin-top:6px;font-size:17px" data-go="#loading">텔레그램으로 로그인</span>
+        <div class="wf-text sm" style="margin-top:6px">성공 → 첫 로그인 <a href="SCR-049-첫로그인동의.html">SCR-049</a> · 그 밖 <a href="SCR-008-주문서.html">SCR-008 주문하기</a> (모바일과 같음)</div>
+      </div>
+      <!-- [4] 이 기기에서 로그인 유지 — PC 기본값 끔 (D-121) -->
+      <div class="wf-box none" style="margin-bottom:14px">
+        <span class="n">4</span>
+        <div class="row" style="min-height:44px"><span class="check"></span><span class="wf-text" style="font-size:15px">이 기기에서 로그인 유지</span></div>
+      </div>
+      <!-- [6] 로그인 도움말 링크 -->
+      <div class="wf-box none" style="margin-bottom:10px">
+        <span class="n">6</span><span class="wf-btn link" data-go="SCR-004-비밀번호분실안내.html">로그인이 안 되나요?</span>
+      </div>
+      <!-- [7] 계정 등록 안내 (「제안」 문구) -->
+      <div class="wf-box none">
+        <span class="n">7</span><span class="wf-text sm">계정이 없으신가요? 관리자나 같은 그룹 담당자에게 등록을 요청해 주세요.</span>
+      </div>
+      <div class="note" style="margin-top:14px">Tab 순서: [9] 사이트 이름 → [3] → [4] → [6] → [8] 링크. [3]에서 Enter = 누름, [4]에서 Space = 켜고 끄기. 처음 열면 포커스 [3](「제안」)</div>
+    </div>
+
+    <!-- [8] 하단 사업자 정보 (공통, POL-043) — 데스크톱은 본문 맨 아래 전체 폭 -->
+    <div class="wf-box none" style="margin-top:40px;border-top:1px solid #ddd;padding-top:12px">
+      <span class="n">8</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777" data-state="default default-pc loading err-unreg err-phone err-linked err-taken err-auth err-staff err-disabled err-expired err-offline">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="foot-links row" style="gap:12px;margin-top:4px">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

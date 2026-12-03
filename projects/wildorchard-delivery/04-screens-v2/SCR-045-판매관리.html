@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-045 판매 관리 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  /* 페이지당 건수 선택 상자(25/50/100, 기본 50 — 정책서 0장 D-73) */
+  .list-count .pg-size { min-width: 0; width: 88px; box-sizing: border-box; font-weight: 700; }
+  table.wf tr[data-go] { cursor: pointer; }
+  table.wf tr[data-go]:hover td { background: var(--a-green-lt); }
+  .disc { display: block; margin-top: 3px; font-size: 12px; color: var(--a-ink2); }
+  .disc .st { font-size: 11px; }
+  .fchip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid var(--a-green); color: var(--a-green); border-radius: 999px; padding: 0 6px 0 12px; height: 30px; font-weight: 700; font-size: 13px; }
+  .fchip .cx { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; }
+  .fchip .cx svg { width: 14px; height: 14px; }
+  .fchip .cx:hover { background: var(--a-green-lt); }
+  .pick-list { max-height: 360px; overflow: auto; margin-top: 8px; }
+  .pick-list table.wf td { vertical-align: middle; }
+  .modal .pick-search { display: flex; gap: 8px; align-items: center; }
+  .modal .pick-search .wf-input { flex: 1; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-045 판매 관리</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-045-판매관리.md">SCR-045-판매관리.md</a>
+  <div class="tags">REQ-061, REQ-012, REQ-063 · POL-013, POL-014, POL-033, POL-043, POL-048, POL-061, POL-068, POL-070 · /admin/sales · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="filter-status" onclick="setState('filter-status')">상태로 거름(판매중)</button>
+  <button data-s="filter-kind" onclick="setState('filter-kind')">판매 종류로 거름(구독)</button>
+  <button data-s="by-product" onclick="setState('by-product')">한 상품의 판매(?product=감자)</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(판매 없음)</button>
+  <button data-s="empty-filter" onclick="setState('empty-filter')">빈 상태(조건에 맞는 판매 없음)</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="pick" onclick="setState('pick')">창: 상품 고르기</button>
+  <button data-s="pick-search" onclick="setState('pick-search')">창: 상품 고르기 — 검색</button>
+  <button data-s="pick-none" onclick="setState('pick-none')">창: 상품 고르기 — 찾는 상품 없음</button>
+  <button data-s="pick-live" onclick="setState('pick-live')">에러: 준비·판매중 판매가 있는 상품</button>
+  <button data-s="pick-err" onclick="setState('pick-err')">에러: 상품 목록 조회 실패</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a class="on" href="SCR-045-판매관리.html">판매 관리</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a href="SCR-043-재고현황.html">재고 현황</a>
+    <a href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><h1>판매 관리</h1><span class="spacer"></span>
+      <span class="wf-text sm">판매 = 상품 하나의 오픈 회차 · 상품 정보는 <a href="SCR-020-상품관리.html">[상품 관리]</a>, 재고는 <a href="SCR-043-재고현황.html">[재고 현황]</a>에서</span></div>
+
+    <!-- [3] 검색 필터 -->
+    <div class="filterbar"><span class="n abs">3</span>
+      <span data-state="by-product"><span class="fchip">상품: 감자 <span class="cx" data-go="#default" title="상품 거르기 풀기" aria-label="상품 거르기 풀기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></span></span></span>
+      상태 <span class="wf-input wf-sel val" data-state="default loading empty err-load pick pick-search pick-none pick-live pick-err by-product">전체</span><span class="wf-input wf-sel val" data-state="filter-status empty-filter">판매중</span>
+      판매 종류 <span class="wf-input wf-sel val" data-state="default loading empty err-load pick pick-search pick-none pick-live pick-err filter-status by-product empty-filter">전체</span><span class="wf-input wf-sel val" data-state="filter-kind">구독</span>
+      카테고리 <span class="wf-input wf-sel val" data-state="default loading empty err-load pick pick-search pick-none pick-live pick-err filter-status by-product filter-kind">전체</span><span class="wf-input wf-sel val" data-state="empty-filter">우유</span>
+      <span class="wf-input" style="min-width:220px" data-state="default loading empty err-load pick pick-search pick-none pick-live pick-err filter-status by-product empty-filter filter-kind">상품명 검색</span>
+      <span class="wf-btn">검색</span>
+      <span class="wf-btn" data-go="#default">필터 초기화</span>
+    </div>
+
+    <div class="wf-box none">
+      <!-- [4] 목록 머리 줄: 건수 · 페이지당 건수 ……… [새 판매] -->
+      <div class="list-head" style="position:relative"><span class="n abs">4</span>
+        <span class="lh-left"><span class="list-count">
+          <b data-state="default pick pick-search pick-none pick-live pick-err">총 7건</b><b data-state="filter-status">총 3건</b><b data-state="by-product">총 2건</b><b data-state="filter-kind">총 1건</b><b data-state="empty empty-filter">총 0건</b><b data-state="loading err-load">총 …건</b>
+          <span class="dot">·</span><b>페이지당</b>&nbsp;<span class="wf-input wf-sel val pg-size">50건</span>
+        </span></span>
+        <span class="lh-right" data-state="default filter-status by-product pick pick-search pick-none pick-live pick-err empty-filter filter-kind"><span class="wf-btn btn-new" data-go="#pick">새 판매</span></span>
+      </div>
+
+      <!-- [5] 판매 표 -->
+      <div style="position:relative"><span class="n abs">5</span>
+      <table class="wf" data-count="off" data-state="default filter-status by-product pick pick-search pick-none pick-live pick-err filter-kind">
+        <thead>
+          <tr><th>판매</th><th>카테고리</th><th>상태</th><th class="num">단가</th><th class="num">판매 수량</th><th class="num">남은 수량</th><th>판매 마감 일시</th><th>오픈 일시</th></tr>
+        </thead>
+        <tbody>
+          <tr data-state="default pick pick-search pick-none pick-live pick-err filter-status filter-kind" data-go="SCR-029-판매상세.html#sub-open"><td><b>유정란 구독 — 금요일 수령 11/30 오픈 판매</b> <span class="chip">구독</span><div class="wf-text sm">2026년 12월 · 금요일 수령</div></td><td>계란</td><td><span class="st ok">판매중</span></td><td class="num">9,900원</td><td class="num">1,500</td><td class="num">1,200</td><td>12월 3일(목) 오후 2:00</td><td>11월 30일(월) 오전 10:00</td></tr>
+          <tr data-state="default pick pick-search pick-none pick-live pick-err filter-status" data-go="SCR-029-판매상세.html#default"><td><b>유정란 11/24 오픈 판매</b></td><td>계란</td><td><span class="st ok">판매중</span> <span class="st">품절</span></td><td class="num">12,000원</td><td class="num">500</td><td class="num">0</td><td>—</td><td>11월 24일(화) 오전 10:00</td></tr>
+          <tr data-state="default pick pick-search pick-none pick-live pick-err filter-status" data-go="SCR-029-판매상세.html#default"><td><b>육우 불고기 11/23 오픈 판매</b></td><td>육우</td><td><span class="st ok">판매중</span></td><td class="num">10,000원<span class="disc"><span class="st ok">할인 중</span> 8,000원</span></td><td class="num">200</td><td class="num">120</td><td>12월 6일(일) 오후 11:59</td><td>11월 23일(월) 오전 10:00</td></tr>
+          <tr data-state="default pick pick-search pick-none pick-live pick-err" data-go="SCR-029-판매상세.html#empty"><td><b>흑돈 삼겹살 준비 중 판매</b></td><td>흑돼지</td><td><span class="st">준비</span></td><td class="num">15,000원<span class="disc"><span class="st">할인 예정</span> 12,000원</span></td><td class="num">200</td><td class="num">200</td><td>—</td><td>—</td></tr>
+          <tr data-state="default pick pick-search pick-none pick-live pick-err" data-go="SCR-029-판매상세.html#err-open"><td><b>당근 준비 중 판매</b></td><td>채소</td><td><span class="st">준비</span></td><td class="num">25,000원</td><td class="num">300</td><td class="num">300</td><td>—</td><td>—</td></tr>
+          <tr data-state="default pick pick-search pick-none pick-live pick-err by-product" data-go="SCR-029-판매상세.html#closed"><td><b>감자 11/16 오픈 판매</b></td><td>채소</td><td><span class="st cancel" style="text-decoration:none">마감</span></td><td class="num">20,000원<span class="disc"><span class="st cancel" style="text-decoration:none">할인 끝남</span></span></td><td class="num">150</td><td class="num">0</td><td>11월 22일(일) 오후 11:59</td><td>11월 16일(월) 오전 9:00</td></tr>
+          <tr data-state="default pick pick-search pick-none pick-live pick-err by-product" data-go="SCR-029-판매상세.html#closed"><td><b>감자 11/09 오픈 판매</b></td><td>채소</td><td><span class="st cancel" style="text-decoration:none">마감</span></td><td class="num">20,000원</td><td class="num">100</td><td class="num">0</td><td>—</td><td>11월 9일(월) 오전 9:30</td></tr>
+        </tbody>
+      </table>
+      <div data-state="loading"><div class="sk w80"></div><div class="sk"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+      <div class="center" data-state="empty"><div class="ic"></div>등록된 판매가 없습니다.<div style="margin-top:10px"><span class="wf-btn btn-new" data-go="#pick">새 판매</span></div></div>
+      <div class="center" data-state="empty-filter"><div class="ic"></div>조건에 맞는 판매가 없습니다.</div>
+      <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><br><span class="wf-btn" data-go="#default">다시 시도</span></div>
+      </div>
+
+      <!-- [6] 페이지 이동 -->
+      <div class="pager" data-state="default filter-status by-product pick pick-search pick-none pick-live pick-err filter-kind"><span class="n abs">6</span>
+        <span><span class="wf-btn pg-nav dis">‹ 이전</span><span class="pg-num on">1</span><span class="wf-btn pg-nav dis">다음 ›</span></span>
+      </div>
+      <div class="wf-text sm pager-note" data-state="default filter-status by-product pick pick-search pick-none pick-live pick-err filter-kind">정렬: 상태(판매중 → 준비 → 마감) 다음 오픈 최근순(준비는 등록 최근순) · 판매 표기 「{상품명} {MM/DD} 오픈 판매」, 준비는 「{상품명} 준비 중 판매」 · 구독 판매는 「구독」 칩 + 아래 줄 「{YYYY}년 {M}월 · {수령 요일} 수령」 · 품절 = 판매중이면서 남은 수량 0 · 단가 아래 할인 라벨·할인가(POL-061) · 행을 누르면 SCR-029 판매 상세</div>
+    </div>
+
+    <!-- [8] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">8</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+
+  <div class="dim-bg" data-state="pick pick-search pick-none pick-live pick-err"></div>
+
+  <!-- [7] 상품 고르기 창 -->
+  <div class="modal wide" data-state="pick pick-search pick-none pick-live pick-err"><span class="n abs">7</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>새 판매 — 상품 고르기</h2>
+    <div class="wf-text sm" style="margin-bottom:8px">판매를 만들 상품을 고릅니다. 한 상품에는 준비 중이거나 판매 중인 판매를 1개만 둘 수 있습니다.</div>
+    <div class="pick-search">
+      <span class="wf-input" data-state="pick pick-live pick-err">상품명 검색</span><span class="wf-input val" data-state="pick-search">당</span><span class="wf-input val" data-state="pick-none">사과</span>
+    </div>
+    <div class="pick-list" data-state="pick pick-search pick-live">
+      <table class="wf" data-count="off">
+        <tr><th>상품명</th><th>카테고리</th><th>단위</th><th class="num">배정 가능 재고</th><th>지금 판매</th><th></th></tr>
+            <tr data-state="pick pick-live"><td><b>감자</b></td><td>채소</td><td>박스</td><td class="num"><b>0박스</b> <span class="st urgent">재고 없음</span></td><td>—</td><td><span class="wf-btn sm" data-go="SCR-029-판매상세.html#new">고르기</span></td></tr>
+            <tr data-state="pick pick-live"><td><b>목장 우유</b></td><td>우유</td><td>병</td><td class="num"><b>50병</b></td><td>—</td><td><span class="wf-btn sm" data-go="SCR-029-판매상세.html#new">고르기</span></td></tr>
+            <tr data-state="pick pick-live"><td><b>육우 불고기</b></td><td>육우</td><td>팩</td><td class="num"><b>40팩</b></td><td><span class="st ok">판매중</span></td><td><span class="wf-btn sm" data-go="#pick-live">고르기</span></td></tr>
+            <tr data-state="pick"><td><b>흑돈 삼겹살</b></td><td>흑돼지</td><td>팩</td><td class="num"><b>100팩</b></td><td><span class="st">준비</span></td><td><span class="wf-btn sm" data-go="#pick-live">고르기</span></td></tr>
+            <tr data-state="pick-live" class="hl"><td><b>흑돈 삼겹살</b></td><td>흑돼지</td><td>팩</td><td class="num"><b>100팩</b></td><td><span class="st">준비</span></td><td><span class="wf-btn sm" data-go="#pick-live">고르기</span></td></tr>
+            <tr data-state="pick pick-live"><td><b>유정란 구독 — 토요일 수령</b></td><td>계란</td><td>줄</td><td class="num"><b>1,800줄</b></td><td>—</td><td><span class="wf-btn sm" data-go="SCR-029-판매상세.html#sub-new">고르기</span></td></tr>
+            <tr data-state="pick pick-live"><td><b>유정란 구독 — 금요일 수령</b></td><td>계란</td><td>줄</td><td class="num"><b>200줄</b></td><td><span class="st ok">판매중</span> <span class="st">구독</span></td><td><span class="wf-btn sm" data-go="SCR-029-판매상세.html#sub-new">고르기</span></td></tr>
+            <tr data-state="pick pick-live"><td><b>유정란</b></td><td>계란</td><td>줄</td><td class="num"><b>20줄</b></td><td><span class="st ok">판매중</span></td><td><span class="wf-btn sm" data-go="#pick-live">고르기</span></td></tr>
+            <tr data-state="pick pick-live pick-search"><td><b>당근</b></td><td>채소</td><td>박스</td><td class="num"><b>20박스</b></td><td><span class="st">준비</span></td><td><span class="wf-btn sm" data-go="#pick-live">고르기</span></td></tr>
+      </table>
+    </div>
+    <div class="wf-text err" data-state="pick-live" style="margin-top:8px">이 상품에는 준비 중이거나 판매 중인 판매가 이미 있습니다. 그 판매를 마감한 뒤 새로 열어 주세요. <span class="wf-btn sm" data-go="SCR-029-판매상세.html#empty">그 판매 보기</span></div>
+    <div class="center" data-state="pick-none" style="padding:24px 0">조건에 맞는 상품이 없습니다.</div>
+    <div class="center" data-state="pick-err" style="padding:24px 0"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><br><span class="wf-btn" data-go="#pick">다시 시도</span></div>
+    <div class="wf-text sm" style="margin-top:8px">정렬: 준비·판매중 판매가 없는 상품 먼저 → 카테고리 순서 → 상품명 · [고르기] → SCR-029 새 판매 등록(<code>/admin/sales/new?product={id}</code>)</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span></div>
+  </div>
+</div>
+</body>
+</html>

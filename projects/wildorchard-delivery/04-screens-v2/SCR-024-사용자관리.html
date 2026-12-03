@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-024 사용자 관리 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-024 사용자 관리</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-024-사용자관리.md">SCR-024-사용자관리.md</a>
+  <div class="tags">REQ-006, REQ-007, REQ-048 · POL-001, POL-002, POL-005, POL-006, POL-008, POL-033, POL-035, POL-043, POL-057, POL-073 · /admin/users · PC 틀(1280px) · 직원 역할은 관리자 하나(D-89)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty-search" onclick="setState('empty-search')">빈 상태: 검색 결과 없음</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="row-sel" onclick="setState('row-sel')">행 선택됨</button>
+  <button data-s="act-open" onclick="setState('act-open')">작업 메뉴 열림</button>
+  <button data-s="staff-add" onclick="setState('staff-add')">창: 직원 등록</button>
+  <button data-s="err-staff-dup" onclick="setState('err-staff-dup')">에러: 직원 등록 번호 중복</button>
+  <button data-s="err-staff-input" onclick="setState('err-staff-input')">에러: 직원 등록 입력</button>
+  <button data-s="staff-added" onclick="setState('staff-added')">창: 초기 비밀번호(직원)</button>
+  <button data-s="disable-confirm" onclick="setState('disable-confirm')">창: 사용 중지</button>
+  <button data-s="temp-confirm" onclick="setState('temp-confirm')">창: 임시 비밀번호 확인</button>
+  <button data-s="temp-result" onclick="setState('temp-result')">창: 임시 비밀번호 결과</button>
+  <button data-s="unlink-confirm" onclick="setState('unlink-confirm')">창: 텔레그램 연결 해제 확인</button>
+  <button data-s="unlink-memo" onclick="setState('unlink-memo')">창: 확인 메모 입력</button>
+  <button data-s="unlinked" onclick="setState('unlinked')">완료: 텔레그램 연결 해제</button>
+  <button data-s="err-status" onclick="setState('err-status')">에러: 상태 바꿀 수 없음</button>
+  <button data-s="err-self" onclick="setState('err-self')">에러: 자기 계정</button>
+  <button data-s="err-full" onclick="setState('err-full')">에러: 그룹 10명</button>
+  <button data-s="saved" onclick="setState('saved')">처리 완료</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <div class="side-label">판매</div>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-045-판매관리.html">판매 관리</a>
+    <a href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">재고</div>
+    <a href="SCR-043-재고현황.html">재고 현황</a>
+    <a href="SCR-044-입고관리.html">입고 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a class="on" href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="side-label">설정</div>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <a href="SCR-046-카테고리설정.html">상품 카테고리 설정</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><h1>사용자 관리</h1><span class="spacer"></span></div>
+
+    <div class="banner" data-state="err-status"><span class="wf-text err">이 계정 상태에서는 바꿀 수 없습니다.</span></div>
+    <div class="banner" data-state="err-self"><span class="wf-text err">자기 계정의 상태는 바꿀 수 없습니다. 다른 관리자에게 요청해 주세요.</span></div>
+    <div class="banner" data-state="err-full"><span class="wf-text err">한 그룹에는 담당자를 10명까지 둘 수 있습니다. 쓰지 않는 담당자의 사용 중지를 관리자에게 요청해 주세요.</span></div>
+
+    <!-- [3] 필터바 -->
+    <div class="filterbar"><span class="n abs">3</span>
+      <span data-state="default row-sel act-open staff-add err-staff-dup err-staff-input staff-added disable-confirm role temp-confirm temp-result unlink-confirm unlinked err-status err-self err-full saved loading err-load unlink-memo"><span class="wf-input">이름·휴대폰번호 검색</span></span>
+      <span data-state="empty-search"><span class="wf-input val">010-0000</span></span>
+      <span class="wf-input wf-sel">역할: 전체</span><span class="wf-input wf-sel">상태: 전체</span><span class="wf-input wf-sel">그룹: 전체</span>
+    </div>
+
+    <!-- [4] 사용자 표(첫 열 라디오, 한 줄만) · [5] 「작업」 메뉴 (D-82, design-rules 4-7) -->
+    <div class="wf-box solid" style="padding:8px"><span class="n abs">4</span>
+      <div data-state="default row-sel act-open staff-add err-staff-dup err-staff-input staff-added disable-confirm role temp-confirm temp-result unlink-confirm unlinked err-status err-self err-full saved unlink-memo">
+        <!-- 고른 줄 없음: 「작업」 비활성 -->
+        <div data-state="default staff-add err-staff-dup err-staff-input staff-added err-self saved unlinked">
+          <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span style="position:relative"><span class="n abs">5</span><span class="act-menu" data-for="users"><span class="wf-btn act-btn">작업</span><span class="act-list"><span class="act-item danger" data-act="사용 중지" data-go="#disable-confirm">사용 중지</span><span class="act-item" data-act="다시 사용" data-go="#saved">다시 사용</span><span class="act-item" data-act="임시 비밀번호 발급" data-go="#temp-confirm">임시 비밀번호 발급</span><span class="act-item" data-act="텔레그램 연결 해제" data-go="#unlink-confirm">텔레그램 연결 해제</span><span class="act-sep"></span><span class="act-item" data-act="그룹에서 관리" data-go="SCR-028-그룹상세.html">그룹에서 관리</span></span></span></span> <span style="position:relative"><span class="n abs">14</span><span class="wf-btn" data-go="SCR-039-담당자사용현황.html">담당자 사용 현황 보기</span></span> <span class="wf-btn btn-new" data-go="#staff-add">직원 등록</span></span></div>
+          <table class="wf pick" id="users" data-total="62" data-per="50">
+            <tr><th class="sel"></th><th>이름</th><th>휴대폰번호</th><th>역할</th><th>그룹</th><th>상태</th><th>비밀번호</th><th>텔레그램</th><th>등록일시</th></tr>
+            <tr data-acts=""><td class="sel"><span class="radio"></span></td><td>김관리 (나)<div class="wf-text sm" style="max-width:260px">자기 계정의 상태는 바꿀 수 없습니다. 다른 관리자에게 요청해 주세요.<br>자기 비밀번호는 [내 정보]에서 바꿔 주세요.</div></td><td>010-9999-0000</td><td>관리자</td><td>—</td><td><span class="st ok">사용</span></td><td>—</td><td>—</td><td>11월 20일(금)</td></tr>
+            <tr data-acts="사용 중지|임시 비밀번호 발급"><td class="sel"><span class="radio"></span></td><td>이직원</td><td>010-7777-8888</td><td>관리자</td><td>—</td><td><span class="st ok">사용</span></td><td>첫 로그인 전 · 11월 27일(금) 오후 3:00까지</td><td>—</td><td>11월 20일(금)</td></tr>
+            <tr class="dim" data-acts="다시 사용"><td class="sel"><span class="radio"></span></td><td>조○○</td><td>010-6666-1234</td><td>관리자</td><td>—</td><td><span class="st cancel" style="text-decoration:none">사용 중지</span></td><td>—</td><td>—</td><td>11월 20일(금)</td></tr>
+            <tr data-acts="사용 중지|텔레그램 연결 해제|그룹에서 관리"><td class="sel"><span class="radio"></span></td><td>홍길동</td><td>010-2222-3333</td><td>담당자</td><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안성1구역</span></td><td><span class="st ok">사용</span></td><td>—</td><td>연결</td><td>11월 20일(금)</td></tr>
+            <tr class="dim" data-acts="다시 사용|그룹에서 관리"><td class="sel"><span class="radio"></span></td><td>최○○</td><td>010-7777-1111</td><td>담당자</td><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안성1구역</span></td><td><span class="st cancel" style="text-decoration:none">사용 중지</span></td><td>—</td><td>—</td><td>11월 20일(금)</td></tr>
+          </table>
+        </div>
+        <!-- 줄을 고름(메뉴 닫힘): 행 선택됨·임시 비밀번호 = 이직원, 사용 중지·상태 바꿀 수 없음·텔레그램 연결 해제 = 홍길동, 그룹 10명 = 최○○ -->
+        <div data-state="row-sel role temp-confirm temp-result disable-confirm unlink-confirm err-status err-full unlink-memo">
+          <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span style="position:relative"><span class="n abs">5</span><span class="act-menu" data-for="users-sel"><span class="wf-btn act-btn">작업</span><span class="act-list"><span class="act-item danger" data-act="사용 중지" data-go="#disable-confirm">사용 중지</span><span class="act-item" data-act="다시 사용" data-go="#saved">다시 사용</span><span class="act-item" data-act="임시 비밀번호 발급" data-go="#temp-confirm">임시 비밀번호 발급</span><span class="act-item" data-act="텔레그램 연결 해제" data-go="#unlink-confirm">텔레그램 연결 해제</span><span class="act-sep"></span><span class="act-item" data-act="그룹에서 관리" data-go="SCR-028-그룹상세.html">그룹에서 관리</span></span></span></span> <span style="position:relative"><span class="n abs">14</span><span class="wf-btn" data-go="SCR-039-담당자사용현황.html">담당자 사용 현황 보기</span></span> <span class="wf-btn btn-new" data-go="#staff-add">직원 등록</span></span></div>
+          <table class="wf pick" id="users-sel" data-total="62" data-per="50">
+            <tr><th class="sel"></th><th>이름</th><th>휴대폰번호</th><th>역할</th><th>그룹</th><th>상태</th><th>비밀번호</th><th>텔레그램</th><th>등록일시</th></tr>
+            <tr data-acts=""><td class="sel"><span class="radio"></span></td><td>김관리 (나)<div class="wf-text sm" style="max-width:260px">자기 계정의 상태는 바꿀 수 없습니다. 다른 관리자에게 요청해 주세요.<br>자기 비밀번호는 [내 정보]에서 바꿔 주세요.</div></td><td>010-9999-0000</td><td>관리자</td><td>—</td><td><span class="st ok">사용</span></td><td>—</td><td>—</td><td>11월 20일(금)</td></tr>
+            <tr class="sel-on" data-state="row-sel temp-confirm temp-result" data-acts="사용 중지|임시 비밀번호 발급"><td class="sel"><span class="radio on"></span></td><td>이직원</td><td>010-7777-8888</td><td>관리자</td><td>—</td><td><span class="st ok">사용</span></td><td>첫 로그인 전 · 11월 27일(금) 오후 3:00까지</td><td>—</td><td>11월 20일(금)</td></tr>
+            <tr data-state="disable-confirm unlink-confirm err-status err-full unlink-memo" data-acts="사용 중지|임시 비밀번호 발급"><td class="sel"><span class="radio"></span></td><td>이직원</td><td>010-7777-8888</td><td>관리자</td><td>—</td><td><span class="st ok">사용</span></td><td>첫 로그인 전 · 11월 27일(금) 오후 3:00까지</td><td>—</td><td>11월 20일(금)</td></tr>
+            <tr class="dim" data-acts="다시 사용"><td class="sel"><span class="radio"></span></td><td>조○○</td><td>010-6666-1234</td><td>관리자</td><td>—</td><td><span class="st cancel" style="text-decoration:none">사용 중지</span></td><td>—</td><td>—</td><td>11월 20일(금)</td></tr>
+            <tr class="sel-on" data-state="disable-confirm unlink-confirm err-status unlink-memo" data-acts="사용 중지|텔레그램 연결 해제|그룹에서 관리"><td class="sel"><span class="radio on"></span></td><td>홍길동</td><td>010-2222-3333</td><td>담당자</td><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안성1구역</span></td><td><span class="st ok">사용</span></td><td>—</td><td>연결</td><td>11월 20일(금)</td></tr>
+            <tr data-state="row-sel role temp-confirm temp-result err-full" data-acts="사용 중지|텔레그램 연결 해제|그룹에서 관리"><td class="sel"><span class="radio"></span></td><td>홍길동</td><td>010-2222-3333</td><td>담당자</td><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안성1구역</span></td><td><span class="st ok">사용</span></td><td>—</td><td>연결</td><td>11월 20일(금)</td></tr>
+            <tr class="dim sel-on" data-state="err-full" data-acts="다시 사용|그룹에서 관리"><td class="sel"><span class="radio on"></span></td><td>최○○</td><td>010-7777-1111</td><td>담당자</td><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안성1구역</span></td><td><span class="st cancel" style="text-decoration:none">사용 중지</span></td><td>—</td><td>—</td><td>11월 20일(금)</td></tr>
+            <tr class="dim" data-state="row-sel role temp-confirm temp-result disable-confirm unlink-confirm err-status unlink-memo" data-acts="다시 사용|그룹에서 관리"><td class="sel"><span class="radio"></span></td><td>최○○</td><td>010-7777-1111</td><td>담당자</td><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안성1구역</span></td><td><span class="st cancel" style="text-decoration:none">사용 중지</span></td><td>—</td><td>—</td><td>11월 20일(금)</td></tr>
+          </table>
+        </div>
+        <!-- 「작업」 메뉴 열림: 이직원(직원·사용)를 고름 → 다시 사용·그룹에서 관리는 흐리게 -->
+        <div data-state="act-open">
+          <div class="list-head"><span class="lh-left"></span><span class="lh-right"><span style="position:relative"><span class="n abs">5</span><span class="act-menu open" data-for="users-open"><span class="wf-btn act-btn">작업</span><span class="act-list"><span class="act-item danger" data-act="사용 중지" data-go="#disable-confirm">사용 중지</span><span class="act-item" data-act="다시 사용" data-go="#saved">다시 사용</span><span class="act-item" data-act="임시 비밀번호 발급" data-go="#temp-confirm">임시 비밀번호 발급</span><span class="act-item" data-act="텔레그램 연결 해제" data-go="#unlink-confirm">텔레그램 연결 해제</span><span class="act-sep"></span><span class="act-item" data-act="그룹에서 관리" data-go="SCR-028-그룹상세.html">그룹에서 관리</span></span></span></span> <span style="position:relative"><span class="n abs">14</span><span class="wf-btn" data-go="SCR-039-담당자사용현황.html">담당자 사용 현황 보기</span></span> <span class="wf-btn btn-new" data-go="#staff-add">직원 등록</span></span></div>
+          <table class="wf pick" id="users-open" data-total="62" data-per="50">
+            <tr><th class="sel"></th><th>이름</th><th>휴대폰번호</th><th>역할</th><th>그룹</th><th>상태</th><th>비밀번호</th><th>텔레그램</th><th>등록일시</th></tr>
+            <tr data-acts=""><td class="sel"><span class="radio"></span></td><td>김관리 (나)<div class="wf-text sm" style="max-width:260px">자기 계정의 상태는 바꿀 수 없습니다. 다른 관리자에게 요청해 주세요.<br>자기 비밀번호는 [내 정보]에서 바꿔 주세요.</div></td><td>010-9999-0000</td><td>관리자</td><td>—</td><td><span class="st ok">사용</span></td><td>—</td><td>—</td><td>11월 20일(금)</td></tr>
+            <tr class="sel-on" data-acts="사용 중지|임시 비밀번호 발급"><td class="sel"><span class="radio on"></span></td><td>이직원</td><td>010-7777-8888</td><td>관리자</td><td>—</td><td><span class="st ok">사용</span></td><td>첫 로그인 전 · 11월 27일(금) 오후 3:00까지</td><td>—</td><td>11월 20일(금)</td></tr>
+            <tr class="dim" data-acts="다시 사용"><td class="sel"><span class="radio"></span></td><td>조○○</td><td>010-6666-1234</td><td>관리자</td><td>—</td><td><span class="st cancel" style="text-decoration:none">사용 중지</span></td><td>—</td><td>—</td><td>11월 20일(금)</td></tr>
+            <tr data-acts="사용 중지|텔레그램 연결 해제|그룹에서 관리"><td class="sel"><span class="radio"></span></td><td>홍길동</td><td>010-2222-3333</td><td>담당자</td><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안성1구역</span></td><td><span class="st ok">사용</span></td><td>—</td><td>연결</td><td>11월 20일(금)</td></tr>
+            <tr class="dim" data-acts="다시 사용|그룹에서 관리"><td class="sel"><span class="radio"></span></td><td>최○○</td><td>010-7777-1111</td><td>담당자</td><td><span class="wf-btn link" data-go="SCR-028-그룹상세.html">안성1구역</span></td><td><span class="st cancel" style="text-decoration:none">사용 중지</span></td><td>—</td><td>—</td><td>11월 20일(금)</td></tr>
+          </table>
+        </div>
+        <div class="pager"><span class="wf-btn pg-nav dis">‹ 이전</span><span class="pg-num on">1</span><span class="pg-num">2</span><span class="wf-btn pg-nav">다음 ›</span></div>
+        <div class="wf-text sm pager-note">등록일시 내림차순 · 휴대폰번호는 가리지 않음(POL-037 예외) · 비밀번호 열은 직원만(담당자는 비밀번호 없음 「—」, D-119·D-124) · 텔레그램 열은 담당자만 「연결」/「—」(직원 「—」) · 「텔레그램 연결 해제」는 텔레그램이 연결된 담당자 줄만, 「임시 비밀번호 발급」은 직원 줄만(POL-005, POL-073)</div>
+      </div>
+      <div data-state="loading"><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div><div class="sk w80"></div><div class="sk w40"></div></div>
+      <div class="center" data-state="empty-search"><div class="ic"></div>조건에 맞는 사용자가 없습니다.</div>
+      <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><br><span class="wf-btn" data-go="#default">다시 시도</span></div>
+    </div>
+
+    <!-- [13] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">13</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+
+  <div class="dim-bg" data-state="staff-add err-staff-dup err-staff-input staff-added disable-confirm role temp-confirm temp-result unlink-confirm unlink-memo"></div>
+
+  <!-- [6] 직원 등록 창 -->
+  <div class="modal" data-state="staff-add err-staff-dup err-staff-input"><span class="n abs">6</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>직원 등록</h2>
+    <div class="fld"><label class="req">이름</label>
+      <div data-state="staff-add err-staff-dup"><span class="wf-input full val">이직원</span></div>
+      <div data-state="err-staff-input"><span class="wf-input full err">이름</span><div class="wf-text err">이름을 입력해 주세요.</div></div></div>
+    <div class="fld"><label class="req">휴대폰번호</label>
+      <div data-state="staff-add err-staff-input"><span class="wf-input full val">010-7777-8888</span></div>
+      <div data-state="err-staff-dup"><span class="wf-input full val err">010-2222-3333</span><div class="wf-text err">이미 등록된 휴대폰번호입니다: 박출고 (관리자)</div></div></div>
+    <div class="wf-text sm">직원은 관리자로 등록됩니다. 담당자는 그룹 관리에서 등록합니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="#staff-added">등록</span></div>
+  </div>
+
+  <!-- [7] 초기 비밀번호 결과 창 -->
+  <div class="modal" data-state="staff-added"><span class="n abs">7</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>직원 등록 완료</h2>
+    <div class="wf-text">이직원 님의 초기 비밀번호: <b style="font-family:monospace;font-size:20px">m3xq9rak7p</b> — 이 화면을 닫으면 다시 볼 수 없습니다. 11월 27일(금) 오후 3:00까지 첫 로그인을 하도록 전해 주세요.</div>
+    <div class="foot"><span class="wf-btn">복사</span><span class="wf-btn primary" data-go="#saved">닫기</span></div>
+  </div>
+
+  <!-- [8] 사용 중지 확인 창 -->
+  <div class="modal" data-state="disable-confirm"><span class="n abs">8</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>사용 중지</h2>
+    <div class="wf-text">홍길동님의 사용을 중지할까요? 바로 로그아웃되고 다시 로그인할 수 없습니다. 이 담당자가 낸 결제대기 주문은 같은 그룹의 다른 담당자가 결제하거나 결제 기한이 지나면 자동 취소됩니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn danger-fill" data-go="#saved">사용 중지</span></div>
+  </div>
+
+  <!-- [9] 역할 변경 창: D-89로 없앰(번호 결번) — 직원 역할은 관리자 하나 -->
+
+  <!-- [10] 임시 비밀번호 발급 확인 창 -->
+  <div class="modal" data-state="temp-confirm"><span class="n abs">10</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>임시 비밀번호 발급</h2>
+    <div class="wf-text">이직원(010-7777-8888)님에게 임시 비밀번호를 발급할까요? 지금 비밀번호는 바로 쓸 수 없게 되고, 로그인된 기기에서 모두 로그아웃됩니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="#temp-result">발급</span></div>
+  </div>
+
+  <!-- [11] 임시 비밀번호 결과 창 -->
+  <div class="modal" data-state="temp-result"><span class="n abs">11</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>임시 비밀번호 발급</h2>
+    <div class="wf-text">임시 비밀번호: <b style="font-family:monospace;font-size:20px">k7mp3xq9ra</b> — 이 화면을 닫으면 다시 볼 수 없습니다. 11월 25일(수) 오후 3:20까지 쓸 수 있습니다.</div>
+    <div class="foot"><span class="wf-btn">복사</span><span class="wf-btn primary" data-go="#default">닫기</span></div>
+  </div>
+
+  <!-- [15] 텔레그램 연결 해제 확인 창 (담당자, POL-073, D-123) -->
+  <div class="modal" data-state="unlink-confirm unlink-memo"><span class="n abs">15</span><span class="x-close" data-go="#default" title="닫기" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+    <h2>텔레그램 연결 해제</h2>
+    <div class="wf-text">홍길동 님의 텔레그램 연결을 해제할까요? 모든 기기에서 로그아웃되고, 다음에 텔레그램으로 로그인할 때 등록된 휴대폰번호(010-2222-3333)로 다시 연결됩니다.</div>
+    <div class="fld" style="margin-top:10px"><label class="req">확인 메모</label>
+      <span class="wf-input full" data-state="unlink-confirm">본인 확인 방법 (예: 같은 그룹 담당자에게 확인)</span>
+      <span class="wf-input full val" data-state="unlink-memo">같은 그룹 박민수 담당자에게 전화로 확인</span></div>
+    <div class="note">확인 메모 필수, 1~200자(「제안값」) — 비어 있으면 [해제] 비활성. 본인 확인 방법은 관리자 재량(D-129). API를 직접 부르며 메모가 비면 HTTP 400 MEMO_REQUIRED 「확인 메모를 입력해 주세요.」</div>
+    <div class="note">DELETE /api/admin/members/{id}/telegram, 본문 { "memo": "…" } → 텔레그램 사용자 ID·텔레그램 이름·알림 채팅 ID 삭제, 그 담당자의 모든 세션 끝냄, 처리 기록 TELEGRAM_UNLINKED(관리자 ID·확인 메모)</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn dis" data-state="unlink-confirm">해제</span><span class="wf-btn primary" data-state="unlink-memo" data-go="#unlinked">해제</span></div>
+  </div>
+
+  <!-- [12] 토스트 -->
+  <div class="toast" data-state="saved"><span class="n abs">12</span>저장되었습니다</div>
+  <div class="toast" data-state="unlinked"><span class="n abs">12</span>텔레그램 연결을 해제했습니다.</div>
+</div>
+</body>
+</html>

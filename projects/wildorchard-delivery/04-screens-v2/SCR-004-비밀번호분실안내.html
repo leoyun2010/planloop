@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-004 로그인 도움말 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-004 로그인 도움말</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-004-비밀번호분실안내.md">SCR-004-비밀번호분실안내.md</a>
+  <div class="tags">REQ-001, REQ-006, REQ-034, NFR-001, NFR-002 · POL-001, POL-034, POL-043, POL-073 · /login-help(D-119) · 반응형 담당자 틀 — 모바일 360px(아래 탭 없음) / 데스크톱 1280px(D-72, 상단 바 사이트 이름만)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태: 관리자 연락처 미설정</button>
+  <button data-s="err-net" onclick="setState('err-net')">에러: 연락처 불러오기 실패</button>
+</div>
+
+<div class="mob" data-vp="m">
+  <!-- [1] 모바일 상단 바 (공통) -->
+  <div class="mbar"><span class="n abs">1</span><span class="back" data-go="SCR-001-로그인.html">←</span><h1>로그인 도움말</h1></div>
+
+  <div class="mbody">
+    <!-- [2] 도움말 항목 ①②③ (D-119, D-120, D-123) -->
+    <div class="wf-box" style="margin:6px 0 16px">
+      <span class="n abs">2</span>
+      <div class="wf-text" style="font-size:16px;font-weight:bold;color:#222">① 텔레그램이 없으면</div>
+      <div class="wf-text" style="font-size:15px;margin-top:2px">휴대폰의 앱 스토어(Play 스토어·App Store)에서 ‘텔레그램’을 설치하고 이 휴대폰번호로 가입해 주세요.</div>
+      <div class="wf-text" style="font-size:16px;font-weight:bold;color:#222;margin-top:12px">② 「등록되지 않은 휴대폰번호입니다.」가 보이면</div>
+      <div class="wf-text" style="font-size:15px;margin-top:2px">텔레그램에 가입한 휴대폰번호가 관리자에게 알려 준 번호와 같은지 확인해 주세요. 다르면 관리자에게 알려 주세요.</div>
+      <div class="wf-text" style="font-size:16px;font-weight:bold;color:#222;margin-top:12px">③ 휴대폰을 바꾸었거나 잃어버렸으면</div>
+      <div class="wf-text" style="font-size:15px;margin-top:2px">같은 텔레그램 계정으로 로그인하면 그대로 쓸 수 있습니다. 텔레그램 계정도 쓸 수 없으면 관리자에게 연락해 주세요.</div>
+    </div>
+
+    <!-- [3] 관리자 연락처 -->
+    <div class="wf-box solid" data-state="default loading err-net">
+      <span class="n abs">3</span>
+      <div class="wf-text" style="font-size:15px;font-weight:bold;color:#444">관리자 연락처</div>
+      <div data-state="default"><span class="wf-text" style="font-size:18px;font-weight:bold;color:#222">010-0000-0000</span></div>
+      <div data-state="loading"><div class="sk w60" style="height:20px"></div></div>
+      <div data-state="err-net" style="margin-top:4px">
+        <div class="wf-text err">잠시 후 다시 시도해 주세요.</div>
+        <span class="wf-btn sm" style="margin-top:6px" data-go="#default">다시 불러오기</span>
+      </div>
+    </div>
+    <div class="note" data-state="empty"><span class="n">3</span>관리자 연락처가 비면 [3] 상자를 숨긴다 — 정책 없음, 확인 필요</div>
+    <div class="note" style="margin-top:8px" data-state="default">관리자는 SCR-028·SCR-024·SCR-039에서 [텔레그램 연결 해제](필요하면 「이름·번호 고치기」) → 담당자가 새 텔레그램 계정으로 로그인하면 등록 번호와 맞을 때 다시 연결 (D-123)</div>
+
+    <!-- [5] 로그인으로 -->
+    <div class="wf-box none" style="margin-top:20px">
+      <span class="n">5</span>
+      <span class="wf-btn primary block" style="margin-top:6px" data-go="SCR-001-로그인.html">로그인으로</span>
+    </div>
+
+    <!-- [6] 하단 사업자 정보 (공통, POL-043) -->
+    <div class="wf-box none" style="margin-top:28px;border-top:1px solid #ddd;padding-top:10px">
+      <span class="n">6</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="foot-links row" style="gap:12px;margin-top:4px;flex-wrap:wrap">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 데스크톱 배치 (768px 이상, D-72) — 정의서 2-1장. 비로그인: 상단 바는 사이트 이름만, 본문 560px 가운데 1단 ===== -->
+<div class="dsk" data-vp="d">
+  <div class="vp-fallback">이 상태의 데스크톱 화면은 따로 그리지 않았다. 배치는 「기본」과 같고 내용은 모바일 상태와 같다 — 정의서 2-1장 참고.</div>
+  <!-- [7] 상단 바(데스크톱) — 비로그인이라 메뉴·이름 없음 -->
+  <div class="dbar"><span class="n abs">7</span>
+    <span class="logo">와일드오차드</span><!-- 세션이 없으면 누를 수 없음 (03-ia.md 4장) -->
+  </div>
+  <div class="dbody">
+    <div class="dnarrow">
+      <!-- [1] 본문 제목·뒤로 (모바일 상단 바 [←] 대신) -->
+      <div class="dhead"><span class="n abs">1</span><a class="back" data-go="SCR-001-로그인.html">‹ 로그인</a><h1>로그인 도움말</h1></div>
+      <div data-state="default">
+        <!-- [2] 도움말 항목 -->
+        <div class="wf-box" style="margin:6px 0 16px">
+          <span class="n abs">2</span>
+          <div class="wf-text" style="font-size:16px;font-weight:bold;color:#222">① 텔레그램이 없으면</div>
+          <div class="wf-text" style="font-size:15px;margin-top:2px">휴대폰의 앱 스토어(Play 스토어·App Store)에서 ‘텔레그램’을 설치하고 이 휴대폰번호로 가입해 주세요.</div>
+          <div class="wf-text" style="font-size:16px;font-weight:bold;color:#222;margin-top:12px">② 「등록되지 않은 휴대폰번호입니다.」가 보이면</div>
+          <div class="wf-text" style="font-size:15px;margin-top:2px">텔레그램에 가입한 휴대폰번호가 관리자에게 알려 준 번호와 같은지 확인해 주세요. 다르면 관리자에게 알려 주세요.</div>
+          <div class="wf-text" style="font-size:16px;font-weight:bold;color:#222;margin-top:12px">③ 휴대폰을 바꾸었거나 잃어버렸으면</div>
+          <div class="wf-text" style="font-size:15px;margin-top:2px">같은 텔레그램 계정으로 로그인하면 그대로 쓸 수 있습니다. 텔레그램 계정도 쓸 수 없으면 관리자에게 연락해 주세요.</div>
+        </div>
+        <!-- [3] 관리자 연락처 -->
+        <div class="wf-box solid">
+          <span class="n abs">3</span>
+          <div class="wf-text" style="font-size:15px;font-weight:bold;color:#444">관리자 연락처</div>
+          <span class="wf-text" style="font-size:18px;font-weight:bold;color:#222">010-0000-0000</span>
+        </div>
+        <!-- [5] 로그인으로 (단 폭 100%) -->
+        <div class="wf-box none" style="margin-top:20px">
+          <span class="n">5</span>
+          <span class="wf-btn primary" style="display:block;width:100%;min-height:48px;margin-top:6px" data-go="SCR-001-로그인.html">로그인으로</span>
+        </div>
+        <div class="note" style="margin-top:14px">Tab 순서: [7] 사이트 이름 → [1] ‹ 로그인 → [5] → [6] 링크</div>
+      </div>
+    </div>
+
+    <!-- [6] 하단 사업자 정보 (공통, POL-043) — 데스크톱은 본문 맨 아래 전체 폭 -->
+    <div class="wf-box none" style="margin-top:40px;border-top:1px solid #ddd;padding-top:12px">
+      <span class="n">6</span>
+      <div class="wf-text sm" style="font-size:13px;color:#777">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000</div>
+      <div class="foot-links row" style="gap:12px;margin-top:4px">
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#terms">이용약관</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#privacy">개인정보처리방침</span>
+        <span class="wf-btn link" data-go="SCR-030-약관정책.html#refund">배송·환불 정책</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

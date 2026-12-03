@@ -1,0 +1,141 @@
+/* ============================================================
+   wildorchard-delivery — 디자인 시안 A안(따뜻한 농장형) 테마
+   _wf.css 위에 덧씌운다. 이 파일의 <link> 한 줄을 빼면 로파이 와이어프레임으로 돌아간다.
+   근거: design/concept-a-농장형.html, design/lazyweb-레퍼런스-보고서.md (D-31)
+   그대로 두는 것: 문서 정보 배너(.wf-meta), 상태 바(.pinbar), 주석 번호(.n), 노트(.note) — 기획 도구이므로 디자인 대상이 아니다.
+   아이콘은 Lucide(_wf-theme.js)만 쓴다. 이모지는 쓰지 않는다.
+   ============================================================ */
+:root {
+  --a-canvas: #f3efe6; --a-surface: #fffdf8; --a-ink: #1f2a1f; --a-ink2: #4a5446; --a-muted: #7a8274;
+  --a-line: #e3dccd; --a-line2: #c9c0ac;
+  --a-green: #1f5a3a; --a-green-dk: #16432b; --a-green-md: #1f6b43; --a-green-lt: #e8f0e3; --a-cream: #f5f1e6;
+  --a-sand: #efe8d8; --a-brown: #6b5530; --a-yellow: #ffe25a; --a-red: #b3261e;
+  --a-serif: "Noto Serif KR", serif;
+}
+body { font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--a-canvas); color: var(--a-ink); -webkit-font-smoothing: antialiased; }
+
+/* ---------- 틀 ---------- */
+.mob { border: 1px solid var(--a-line); border-radius: 36px; background: var(--a-surface); box-shadow: 0 12px 40px rgba(31, 42, 31, .12); }
+.mob .mbar { background: var(--a-green-dk); border-bottom: 0; color: var(--a-cream); height: 60px; }
+.mob .mbar h1 { color: var(--a-cream); font-family: var(--a-serif); font-size: 19px; }
+.mob .mbar .back { background: transparent; border: 1.5px solid rgba(245, 241, 230, .45); color: var(--a-cream); border-radius: 10px; }
+.mob .mbody { background: var(--a-surface); }
+.mtabs { background: #fbf8f1; border-top: 1px solid var(--a-line); }
+.mtabs a { color: var(--a-muted); }
+.mtabs a .ic, .mtabs a svg { width: 24px; height: 24px; border: 0; background: none; border-radius: 0; color: inherit; stroke-width: 2; }
+.mtabs a.on { color: var(--a-green); }
+.mtabs a.on .ic { background: none; }
+.mfoot { background: var(--a-surface); border-top: 1px solid var(--a-line); }
+
+.pc { background: var(--a-surface); border: 1px solid var(--a-line); border-radius: 14px; overflow: hidden; box-shadow: 0 12px 40px rgba(31, 42, 31, .08); }
+.gnb { background: var(--a-green-dk); color: var(--a-cream); border-right: 0; }
+.gnb .brand { border-bottom-color: rgba(245, 241, 230, .2); }
+.gnb .brand b { color: var(--a-cream); font-family: var(--a-serif); font-size: 15px; }
+.gnb .brand span { color: rgba(245, 241, 230, .7); }
+.gnb a { color: rgba(245, 241, 230, .88); display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 7px 9px; }
+.gnb a.on { background: rgba(255, 255, 255, .14); color: #fff; }
+.gnb a svg { width: 16px; height: 16px; flex: none; }
+.gnb .side-label { color: rgba(245, 241, 230, .55); }
+.gnb .me { color: rgba(245, 241, 230, .75); }
+.gnb .wf-btn { background: transparent; color: var(--a-cream); border-color: rgba(245, 241, 230, .5); }
+.pagehead h1 { font-family: var(--a-serif); font-size: 22px; color: var(--a-ink); }
+
+/* ---------- 상자·카드 ---------- */
+.wf-box { border: 1px solid var(--a-line); background: var(--a-surface); border-radius: 12px; }
+.wf-box.solid { border-color: var(--a-line2); }
+.wf-box.none { border: 0; background: none; border-radius: 0; }
+.mcard { border: 1px solid var(--a-line); border-radius: 14px; background: var(--a-surface); box-shadow: 0 1px 2px rgba(31, 42, 31, .04); }
+.mcard .ttl { font-family: var(--a-serif); color: var(--a-ink); }
+.mcard .sub { color: var(--a-muted); }
+.wf-text { color: var(--a-ink2); }
+.wf-text.big { font-family: var(--a-serif); color: var(--a-green-dk); }
+.wf-text.sm { color: var(--a-muted); }
+.wf-text.ok { color: var(--a-green); }
+.wf-text.err { color: var(--a-red); display: block; }
+.wf-text.err::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: 5px; vertical-align: -0.15em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' x2='12' y1='8' y2='12'/%3E%3Cline x1='12' x2='12.01' y1='16' y2='16'/%3E%3C/svg%3E") center/contain no-repeat; }
+.banner { background: #fdecea; color: #8c1d18; border: 1px solid #f2c4bf; border-radius: 10px; }
+.banner.info { background: var(--a-green-lt); color: #1f4a30; border-color: #cfe0c6; }
+.banner svg { width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin-right: 4px; }
+.kv b { color: var(--a-ink); }
+.line { border-top-color: var(--a-line); }
+.sk { background: #ece5d6; }
+.center { color: var(--a-muted); }
+.center .ic { border: 0; background: var(--a-sand); }
+
+/* ---------- 버튼·입력 ---------- */
+.wf-btn { border: 2px solid var(--a-green); background: var(--a-surface); color: var(--a-green); font-weight: 600; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.wf-btn.primary { background: var(--a-green); border-color: var(--a-green); color: #fff; }
+.wf-btn.dis { background: #ece7dc; border-color: #ece7dc; color: #a49d8d; }
+.wf-btn.danger { border-color: var(--a-red); color: var(--a-red); background: var(--a-surface); }
+.wf-btn.link { border: 0; background: none; color: var(--a-green); text-decoration: underline; text-underline-offset: 3px; }
+.wf-btn svg { width: 1.05em; height: 1.05em; flex: none; }
+.mob .wf-btn { border-radius: 12px; }
+.wf-input { border: 1.5px solid var(--a-line2); background: #fff; color: #a8a191; border-radius: 10px; }
+.wf-input.val { color: var(--a-ink); }
+.wf-input.err { border-color: var(--a-red); border-width: 2px; }
+.wf-sel::after { content: ""; display: inline-block; width: .9em; height: .9em; margin-left: 4px; vertical-align: -0.1em; background: var(--a-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat; }
+.fld label { color: var(--a-ink); }
+.check { border: 1.5px solid var(--a-line2); border-radius: 5px; background: #fff; }
+.check.on { background: var(--a-green); border-color: var(--a-green); }
+.radio { border: 1.5px solid var(--a-line2); }
+.radio.on { background: var(--a-green); border-color: var(--a-green); }
+.stepper { border: 1.5px solid var(--a-line2); border-radius: 10px; background: #fff; }
+.stepper b { background: #fff; color: var(--a-green); font-weight: 700; }
+.stepper i { border-color: var(--a-line); color: var(--a-ink); font-weight: 700; }
+.stepper.dis b { color: #c9c0ac; }
+.drop { border: 2px dashed var(--a-line2); background: #fbf8f1; color: var(--a-muted); border-radius: 12px; }
+
+/* ---------- 탭·칩·상태 라벨 ---------- */
+.tabs { border-bottom: 1px solid var(--a-line); }
+.tabs div { border: 0; border-bottom: 2px solid transparent; background: none; color: var(--a-ink2); margin-bottom: -1px; }
+.tabs div.on { border-color: var(--a-green); color: var(--a-ink); background: none; text-decoration: none; }
+.chip { background: var(--a-sand); color: var(--a-brown); border-color: var(--a-sand); font-weight: 600; }
+.filterbar { background: #fbf8f1; border: 1px solid var(--a-line); border-radius: 12px; }
+.st { border-radius: 999px; border: 0; padding: 2px 9px; }
+.st.wait { background: #fdf0c9; color: #8a5a00; border: 0; }
+.st.ok { background: #dcebdd; color: var(--a-green); }
+.st.part { background: #e9e4f5; color: #5b4a8a; }
+.st.done { background: var(--a-green); color: #fff; }
+.st.cancel { background: #efebe3; color: #8c8578; }
+.st.urgent { background: #fdecea; color: var(--a-red); border: 0; }
+
+/* ---------- 표·창 ---------- */
+table.wf { border-collapse: separate; border-spacing: 0; border: 1px solid var(--a-line); border-radius: 10px; overflow: hidden; background: var(--a-surface); }
+table.wf th { background: #f7f2e7; color: var(--a-muted); font-weight: 600; border: 0; border-bottom: 1px solid var(--a-line); }
+table.wf td { border: 0; border-bottom: 1px solid var(--a-line); }
+table.wf tr:last-child td { border-bottom: 0; }
+table.wf tr.hl td { background: #fdf3e7; }
+table.wf tr.sel td { background: #f1f6ee; }
+.pager { color: var(--a-muted); }
+.dim-bg, .sheet-bg { background: rgba(22, 67, 43, .35); }
+.modal { border: 0; border-radius: 16px; box-shadow: 0 20px 60px rgba(31, 42, 31, .25); background: var(--a-surface); }
+.modal h2, .sheet h2 { font-family: var(--a-serif); color: var(--a-ink); }
+.sheet { border-top: 0; border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(31, 42, 31, .18); background: var(--a-surface); }
+.toast { background: var(--a-ink); border-radius: 10px; }
+
+/* 본문 안에서 바꿔 넣은 Lucide 아이콘 */
+.lu { width: 1.05em; height: 1.05em; vertical-align: -0.17em; stroke-width: 2.2; }
+.gnb .brand .brand-lu { width: 22px; height: 22px; display: block; margin-bottom: 4px; color: var(--a-cream); }
+/* 둥근 틀 모서리에 주석 번호가 잘리지 않게 안쪽으로 옮긴다 */
+.mob > .mbar > .n.abs, .mob > .mtabs > .n.abs, .mob > .mfoot > .n.abs, .mob > .mbody > .n.abs { top: 4px; left: 6px; }
+.pc > .gnb > .n.abs { top: 4px; left: 4px; }
+
+/* 데스크톱 틀 (D-72) */
+.dsk { background: var(--a-surface); border: 1px solid var(--a-line); border-radius: 14px; overflow: hidden; box-shadow: 0 12px 40px rgba(31, 42, 31, .08); }
+.dsk .dbar { background: var(--a-green-dk); border-bottom: 0; color: var(--a-cream); }
+.dsk .dbar .logo { color: var(--a-cream); font-family: var(--a-serif); }
+.dsk .dnav a { color: rgba(245, 241, 230, .8); }
+.dsk .dnav a .ic { border-color: rgba(245, 241, 230, .6); background: transparent; }
+.dsk .dnav a.on { color: var(--a-cream); }
+.dsk .dbar .who { color: rgba(245, 241, 230, .8); }
+.dsk .dhead h1 { font-family: var(--a-serif); color: var(--a-ink); }
+.dsk .dbody { background: var(--a-surface); }
+.dcols > .aside { background: var(--a-sand); border-color: var(--a-line2); border-radius: 12px; }
+.dsk .dfoot { background: var(--a-cream); border-top: 1px solid var(--a-line2); }
+.dsk .dmodal { border: 1px solid var(--a-line2); border-radius: 16px; box-shadow: 0 16px 48px rgba(31, 42, 31, .18); }
+.dsk .wf-btn { border-radius: 10px; }
+.dsk > .dbar > .n.abs, .dsk > .dfoot > .n.abs { top: 4px; left: 6px; }

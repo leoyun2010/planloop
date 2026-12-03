@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-022 출고 부족 처리 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-022 출고 부족 처리</strong> · v0.6 · 상태: 초안 · 정의서: <a href="SCR-022-출고부족처리.md">SCR-022-출고부족처리.md</a>
+  <div class="tags">REQ-017, REQ-050, REQ-053, REQ-055 · POL-014, POL-015, POL-016, POL-018, POL-019, POL-021, POL-033, POL-035, POL-040, POL-042, POL-043, POL-060, POL-062, POL-063, POL-065 · /admin/sales/:id/shortage · PC 틀(1280px)</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본: 미리보기</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태: 부족분 없음</button>
+  <button data-s="err-load" onclick="setState('err-load')">에러: 조회 실패</button>
+  <button data-s="err-qty" onclick="setState('err-qty')">에러: 출고 가능 수량 형식</button>
+  <button data-s="err-reason" onclick="setState('err-reason')">에러: 사유 없음</button>
+  <button data-s="err-rowsum" onclick="setState('err-rowsum')">에러: 배송지별 합 불일치</button>
+  <button data-s="err-unshipped" onclick="setState('err-unshipped')">에러: 발송 수량 때문에 부족</button>
+  <button data-s="err-stale" onclick="setState('err-stale')">에러: 미리보기 뒤 주문 바뀜</button>
+  <button data-s="confirm" onclick="setState('confirm')">창: 부족 처리 확정</button>
+  <button data-s="done" onclick="setState('done')">확정 완료</button>
+  <button data-s="done-fail" onclick="setState('done-fail')">확정 완료: 카드 취소 일부 실패</button>
+</div>
+
+<div class="pc">
+  <!-- [1] 사이드바 (공통 — 03-ia.md 4장) -->
+  <div class="gnb"><span class="n abs">1</span>
+    <div class="brand"><b>와일드오차드 배송 관리</b><span>관리자</span></div>
+    <a href="SCR-036-대시보드.html">대시보드</a>
+    <a href="SCR-017-주문현황.html">주문 현황</a>
+    <a href="SCR-019-결제환불현황.html">결제·환불 현황</a>
+    <a class="on" href="SCR-020-상품관리.html">상품 관리</a>
+    <div class="side-label">출고</div>
+    <a href="SCR-026-출고목록.html">출고 목록</a>
+    <a href="SCR-027-송장업로드.html">송장 업로드</a>
+    <div class="side-label">관리</div>
+    <a href="SCR-023-그룹관리.html">그룹 관리</a>
+    <a href="SCR-024-사용자관리.html">사용자 관리</a>
+    <a href="SCR-039-담당자사용현황.html">담당자 사용 현황</a>
+    <a href="SCR-033-공지관리.html">공지 관리</a>
+    <a href="SCR-025-운영설정.html">운영 설정</a>
+    <div class="side-label">분석</div>
+    <a href="SCR-037-운영통계.html">운영 통계</a>
+    <a href="SCR-038-처리기록.html">처리 기록</a>
+    <div class="spacer"></div>
+    <div class="me">김관리 · 관리자</div>
+    <a href="SCR-016-내정보.html">내 정보</a>
+    <span class="wf-btn sm" data-go="SCR-035-직원로그인.html">로그아웃</span>
+  </div>
+
+  <div class="main">
+    <!-- [2] 페이지 머리 -->
+    <div class="pagehead"><span class="n abs">2</span><span class="wf-btn sm" data-go="SCR-029-판매상세.html">← 판매 상세</span> <h1 style="display:inline">출고 부족 처리 — 유정란</h1></div>
+
+    <div class="center" data-state="err-load"><div class="wf-text err">잠시 후 다시 시도해 주세요.</div><div style="margin-top:10px"><span class="wf-btn" data-go="#default">다시 시도</span> <span class="wf-btn" data-go="SCR-029-판매상세.html">← 판매 상세</span></div></div>
+
+    <!-- [3] 진입 안내 -->
+    <div class="banner" data-state="default err-qty err-reason err-rowsum err-stale confirm err-unshipped"><span class="n abs">3</span><span class="wf-text err">이미 주문된 수량(500줄)보다 적습니다. 줄어들 주문을 확인해 주세요.</span></div>
+
+    <!-- [4] 판매 수량 요약 -->
+    <div class="wf-box" style="padding:8px 12px" data-state="default err-qty err-reason err-rowsum err-stale confirm empty err-unshipped loading done done-fail"><span class="n abs">4</span>
+      <span data-state="default err-qty err-reason err-rowsum err-stale confirm empty err-unshipped">단가 12,000원 · 지금 판매 수량 500줄 · 주문 수량 500줄(결제대기 60 · 결제완료 440) · 송장 등록(발송) 24줄</span>
+      <span data-state="done done-fail">단가 12,000원 · 지금 판매 수량 400줄 · 주문 수량 400줄(결제대기 0 · 결제완료 400) · 송장 등록(발송) 24줄</span>
+      <span data-state="loading"><span class="sk w60"></span></span>
+    </div>
+
+    <!-- [5] 출고 가능 수량·사유 -->
+    <div class="wf-box solid" data-state="default err-qty err-reason err-rowsum err-stale confirm empty err-unshipped loading"><span class="n abs">5</span>
+      <div class="row">
+        <div class="fld"><label class="req">출고 가능 수량</label>
+          <span data-state="default err-reason err-rowsum err-stale confirm loading"><span class="wf-input val">400</span></span>
+          <span data-state="empty"><span class="wf-input val">500</span></span>
+          <span data-state="err-unshipped"><span class="wf-input val">10</span></span>
+          <span data-state="err-qty"><span class="wf-input val err">-5</span></span> 줄
+          <div class="wf-text err" data-state="err-qty">판매 수량은 0 이상 정수로 입력해 주세요.</div>
+          <div class="wf-text err" data-state="err-unshipped">이미 발송된 수량을 빼면 14줄 모자랍니다. 출고 가능 수량을 다시 확인해 주세요.</div>
+        </div>
+        <div class="fld grow"><label class="req">사유 <span class="cnt" data-state="default err-qty err-rowsum err-stale confirm empty err-unshipped loading">18/100</span><span class="cnt" data-state="err-reason">0/100</span></label>
+          <span data-state="default err-qty err-rowsum err-stale confirm empty err-unshipped loading"><span class="wf-input full val">제주 출고 가능 수량 400줄 확인</span></span>
+          <span data-state="err-reason"><span class="wf-input full err">사유</span></span>
+          <div class="wf-text err" data-state="err-reason">판매 수량을 바꾸는 사유를 적어 주세요.</div>
+        </div>
+        <span class="wf-btn" data-go="#default">미리보기 다시 계산</span>
+      </div>
+    </div>
+
+    <div class="banner" data-state="err-stale"><span class="wf-text err">미리보기 이후 주문이 바뀌었습니다. 다시 확인해 주세요.</span> <span class="wf-text sm">(자동으로 다시 계산함)</span></div>
+
+    <!-- [6] 부족분 요약 -->
+    <div class="wf-box" style="padding:8px 12px" data-state="default err-qty err-reason err-rowsum err-stale confirm empty err-unshipped"><span class="n abs">6</span>
+      <span data-state="default err-qty err-reason err-rowsum err-stale confirm"><b>부족분 100줄</b> (주문 500 − 출고 가능 400) · 줄어들 주문 4건(결제대기 2 · 결제완료 2) · 취소될 주문 1건 · 카드 즉시 부분 취소 1건 20,800원 · 가상계좌 환불대기 1건 205,200원 · 계란 예치금 반환 1건 230,000원</span>
+      <span data-state="empty">부족분 0줄</span>
+      <span data-state="err-unshipped">부족분 490줄 · 줄일 수 있는 수량 476줄(송장 등록 24줄 제외)</span>
+    </div>
+
+    <!-- [7] 미리보기 표 · [8] 배송지별 줄일 수량 -->
+    <div class="wf-box solid" style="padding:8px" data-state="default err-qty err-reason err-rowsum err-stale confirm empty loading"><span class="n abs">7</span>
+      <table class="wf" data-state="default err-qty err-reason err-rowsum err-stale confirm">
+        <tr><th>순서</th><th>주문번호</th><th>그룹·주문자</th><th>상태</th><th>결제수단</th><th>기준 일시</th><th class="num">현재</th><th class="num">줄어들</th><th class="num">바뀐 금액</th><th class="num">환불 금액</th><th class="num">예치금 반환</th><th>환불 방법</th><th>결과</th></tr>
+        <tr><td>1</td><td><span class="wf-btn link" data-go="SCR-018-주문상세관리자.html">261111-0031</span></td><td>안성1구역·박○○</td><td><span class="st wait">결제대기</span> 결제 전</td><td>—</td><td>접수 11월 11일(수) 오후 3:20</td><td class="num">24</td><td class="num">24</td><td class="num">30,000원<br><span class="wf-text sm">(303,600원에서)</span></td><td class="num">—</td><td class="num">—</td><td>결제 전 — 환불 없음</td><td>줄 빠짐</td></tr>
+        <tr><td>2</td><td><span class="wf-btn link" data-go="SCR-018-주문상세관리자.html">261111-0027</span></td><td>안산2구역·이○○</td><td><span class="st wait">결제대기</span> 가상계좌 입금 대기</td><td>—</td><td>접수 11월 11일(수) 오후 1:40</td><td class="num">36</td><td class="num">36</td><td class="num">0원<br><span class="wf-text sm">(410,400원에서)</span></td><td class="num">—</td><td class="num">—</td><td>결제 전 — 환불 없음</td><td>주문 취소(재고 부족 취소) · 가상계좌 발급 취소</td></tr>
+        <tr><td>3</td><td><span class="wf-btn link" data-go="SCR-018-주문상세관리자.html">261110-0014</span></td><td>안산1구역·최○○</td><td><span class="st ok">결제완료</span></td><td>가상계좌</td><td>결제 11월 11일(수) 오후 2:10</td><td class="num">18</td><td class="num">18</td><td class="num">90,000원<br><span class="wf-text sm">(295,200원에서)</span></td><td class="num">205,200원</td><td class="num">—</td><td>가상계좌 환불(계좌 필요)</td><td>줄 빠짐</td></tr>
+        <tr><td>4</td><td><span class="wf-btn link" data-go="SCR-018-주문상세관리자.html#cancel-confirm-deposit">261110-0012</span></td><td>안산3구역·김철수</td><td><span class="st part">일부 발송</span></td><td>카드<br><span class="wf-text sm">(예치금 800,000원 사용)</span></td><td>결제 11월 11일(수) 오전 9:05</td><td class="num">72<br><span class="wf-text sm">(발송 24)</span></td><td class="num">22</td><td class="num">675,000원<br><span class="wf-text sm">(925,800원에서)</span></td><td class="num">250,800원</td><td class="num">230,000원</td><td>예치금 반환 + 카드 취소</td><td>수량 감소</td></tr>
+        <tr><td></td><td colspan="12">
+          <div style="position:relative"><span class="n">8</span><b>배송지별 줄일 수량</b>
+            <span data-state="default err-stale confirm err-qty err-reason">(합 22/22줄)</span><span data-state="err-rowsum">(합 28/22줄)</span>
+            <table class="wf">
+              <tr><th>박스 번호</th><th>수령인</th><th class="num">현재</th><th>송장</th><th>줄일 수량</th></tr>
+              <tr><td>261110-0012-03</td><td>안산 모임집</td><td class="num">24줄</td><td>송장 없음</td><td><span class="wf-input xs val">22</span></td></tr>
+              <tr><td>261110-0012-02</td><td>최○○</td><td class="num">24줄</td><td>송장 없음</td><td><span data-state="default err-stale confirm err-qty err-reason"><span class="wf-input xs val">0</span></span><span data-state="err-rowsum"><span class="wf-input xs val err">6</span></span></td></tr>
+              <tr><td>261110-0012-01</td><td>김○○</td><td class="num">24줄</td><td>송장 등록</td><td>0 (줄일 수 없음)</td></tr>
+            </table>
+            <div class="wf-text err" data-state="err-rowsum">261110-0012: 배송지별로 줄일 수량의 합계를 맞춰 주세요. (필요 22줄 · 지금 28줄)</div>
+            <div class="wf-text sm" data-state="default err-stale confirm err-qty err-reason">이 안대로면 안산 모임집의 계란이 2줄로 줄어 6줄 단위가 아니게 됩니다(막지 않음, 확정 창에 경고 — POL-060)</div>
+          </div></td></tr>
+      </table>
+      <div class="center" data-state="empty"><div class="ic"></div>부족분이 없어 줄어드는 주문이 없습니다. [판매 수량 변경]을 누르면 판매 수량만 500줄로 바뀝니다.</div>
+      <div data-state="loading"><div class="sk w80"></div><div class="sk w80"></div><div class="sk w60"></div></div>
+      <div class="wf-text sm" data-state="default err-qty err-reason err-rowsum err-stale confirm">순서: ① 결제대기 접수 늦은 순 → ② 결제 완료 주문 결제 완료 시각 늦은 순 (D-38, POL-016) · 바뀐 금액 = 감소 뒤 입금할 금액(선교비 반영, 배송비는 늘지 않음) · 환불 금액 = 금액 재계산 차액, 그중 예치금 반환 몫을 먼저 돌려주고 나머지를 PG로 환불, 결제대기 주문도 쓴 예치금 몫은 돌려줌(POL-016·POL-062·POL-065) · 주문번호를 누르면 SCR-018 새 탭</div>
+    </div>
+
+    <!-- [9] 담당자에게 보이는 문구 -->
+    <div class="wf-box" data-state="default err-qty err-reason err-rowsum err-stale confirm"><span class="n abs">9</span>
+      <b>담당자에게 보이는 문구 (SCR-012 주문 상세 · 텔레그램 알림도 감)</b>
+      <div class="kv">261111-0031 「제주 출고 수량이 모자라 주문 수량이 줄었습니다. 취소된 수량: 유정란 24줄 · 바뀐 결제 금액 30,000원 — 다시 결제해 주세요.」</div>
+      <div class="kv">261111-0027 「제주 출고 수량이 모자라 주문이 취소되었습니다. 취소된 수량: 유정란 36줄 · 결제 전이라 환불할 금액은 없습니다. 필요하면 다시 주문해 주세요. 받은 가상계좌는 취소되었습니다.」</div>
+      <div class="kv">261110-0014 「제주 출고 수량이 모자라 주문 수량이 줄었습니다. 취소된 수량: 유정란 18줄 · 환불 금액 205,200원 — 환불 받을 계좌를 관리자에게 알려 주세요.」</div>
+      <div class="kv">261110-0012 「제주 출고 수량이 모자라 주문 수량이 줄었습니다. 취소된 수량: 유정란 22줄 · 계란 예치금 230,000원은 예치금으로 돌려드렸습니다. · 카드 결제 20,800원이 취소되었습니다.」</div>
+    </div>
+
+    <!-- [10] 확정 버튼 -->
+    <div class="foot" style="position:relative" data-state="default err-qty err-reason err-rowsum err-stale confirm empty err-unshipped loading"><span class="n">10</span>
+      <span class="wf-btn" data-go="SCR-029-판매상세.html">취소</span>
+      <span data-state="default err-stale confirm"><span class="wf-btn primary" data-go="#confirm">부족 처리 확정</span></span>
+      <span data-state="err-qty err-reason err-rowsum err-unshipped loading"><span class="wf-btn primary dis">부족 처리 확정</span></span>
+      <span data-state="empty"><span class="wf-btn primary" data-go="SCR-029-판매상세.html#saved">판매 수량 변경</span></span>
+    </div>
+
+    <!-- [12] 결과 요약 -->
+    <div class="wf-box solid" data-state="done done-fail"><span class="n abs">12</span>
+      <div data-state="done"><b>부족 처리를 마쳤습니다.</b></div>
+      <div data-state="done-fail"><span class="wf-text err">부족 처리를 마쳤습니다. 카드 취소 0건 완료, 1건 실패 — 실패한 건은 결제·환불 현황의 [환불 실패]에서 다시 시도해 주세요.</span></div>
+      <div class="kv">판매 수량 500줄 → 400줄 (판매 수량 이력에 「부족 처리」로 기록)</div>
+      <div class="kv">줄어든 주문 4건: 수량 감소 3건 · 주문 취소(재고 부족 취소) 1건</div>
+      <div class="kv">결제 금액이 바뀐 결제대기 주문 1건(가상계좌 발급 취소 1건)</div>
+      <div class="kv" data-state="done">카드 취소 완료 1건 20,800원</div>
+      <div class="kv" data-state="done-fail">카드 취소 완료 0건 0원 · 환불 실패 1건 20,800원</div>
+      <div class="kv">가상계좌 환불대기 1건 205,200원</div>
+      <div class="kv">계란 예치금 반환 1건 230,000원</div>
+      <div class="foot"><span class="wf-btn" data-go="SCR-019-결제환불현황.html">결제·환불 현황 보기</span><span class="wf-btn primary" data-go="SCR-029-판매상세.html">판매 상세로</span></div>
+    </div>
+
+    <!-- [13] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">13</span>
+      {상호} · 대표 {대표자} · 사업자등록번호 {번호} · 통신판매업 신고 {번호} · {주소} · 고객센터 {전화}<br>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+    </div>
+  </div>
+
+  <div class="dim-bg" data-state="confirm"></div>
+  <!-- [11] 부족 처리 확정 창 -->
+  <div class="modal" data-state="confirm"><span class="n abs">11</span>
+    <h2>부족 처리 확정</h2>
+    <div class="wf-text">4건의 주문 수량을 줄입니다. 카드 결제 1건은 바로 부분 취소되고, 가상계좌 결제 1건은 환불 계좌를 받아 환불해야 합니다.</div>
+    <div class="wf-text" style="margin-top:6px">계란 예치금 반환 1건 · 230,000원</div>
+    <div class="wf-text err" style="margin-top:6px">안산 모임집의 계란이 2줄로 줄어 6줄 단위가 아니게 됩니다.</div>
+    <div class="foot"><span class="wf-btn" data-go="#default">취소</span><span class="wf-btn primary" data-go="#done">부족 처리 확정</span></div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCR-035 직원 로그인 — 와이어프레임</title>
+<link rel="stylesheet" href="_wf.css">
+<!-- 디자인 시안 A안 테마 (D-31): 아래 4줄을 지우면 로파이 와이어프레임으로 돌아간다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<link rel="stylesheet" href="_wf-theme-a.css">
+<script src="_wf-theme.js" defer></script>
+<script src="_wf.js" defer></script>
+<style>
+  .loginbox { width:400px; margin:70px auto 40px; border:1px solid #bbb; border-radius:10px; padding:22px 24px; background:#fff; position:relative; }
+</style>
+</head>
+<body>
+<!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
+<div class="wf-meta">
+  <strong>SCR-035 직원 로그인</strong> · v1.0 · 상태: 승인 · 정의서: <a href="SCR-035-직원로그인.md">SCR-035-직원로그인.md</a>
+  <div class="tags">REQ-043, REQ-005, REQ-034 · POL-052, POL-001, POL-002, POL-004, POL-005, POL-008, POL-033, POL-035, POL-043, POL-073 · /admin/login(관리자 전용) · PC 틀(1280px), 사이드바 없음</div>
+</div>
+<div class="pinbar">
+  상태:
+  <button data-s="default" onclick="setState('default')">기본</button>
+  <button data-s="loading" onclick="setState('loading')">로딩</button>
+  <button data-s="empty" onclick="setState('empty')">빈 상태(해당 없음)</button>
+  <button data-s="err-fail" onclick="setState('err-fail')">에러: 로그인 실패</button>
+  <button data-s="err-lock" onclick="setState('err-lock')">에러: 잠금</button>
+  <button data-s="err-expired" onclick="setState('err-expired')">에러: 세션 만료</button>
+  <button data-s="err-issued" onclick="setState('err-issued')">에러: 받은 비밀번호 만료</button>
+  <button data-s="err-disabled" onclick="setState('err-disabled')">에러: 사용 중지</button>
+  <button data-s="err-net" onclick="setState('err-net')">에러: 네트워크</button>
+</div>
+
+<div class="pc" style="padding-left:0">
+  <div class="main">
+    <div class="loginbox">
+      <!-- [1] 서비스 이름 -->
+      <div class="wf-box none login-brand" style="margin-bottom:18px">
+        <span class="n abs">1</span><div class="lb-name">와일드오차드 배송 관리</div>
+        <div class="lb-sub">직원 로그인</div>
+      </div>
+
+      <!-- [2] 안내·오류 영역 -->
+      <div class="wf-box" style="min-height:46px">
+        <span class="n abs">2</span>
+        <div class="wf-text sm" data-state="default empty loading">(문구 없음)</div>
+        <div class="wf-text err" data-state="err-fail">휴대폰번호 또는 비밀번호가 맞지 않습니다.</div>
+        <div class="wf-text err" data-state="err-lock">로그인을 5번 잘못 시도해서 오후 3:40까지 로그인할 수 없습니다. 비밀번호가 기억나지 않으면 관리자에게 문의해 주세요.</div>
+        <div class="wf-text err" data-state="err-expired">로그인 시간이 지났습니다. 다시 로그인해 주세요.</div>
+        <div class="wf-text err" data-state="err-issued">받은 비밀번호의 유효 시간이 지났습니다. 관리자에게 다시 요청해 주세요.</div>
+        <div class="wf-text err" data-state="err-disabled">사용이 중지된 계정입니다. 관리자에게 문의해 주세요.</div>
+        <div class="wf-text err" data-state="err-net">잠시 후 다시 시도해 주세요.</div>
+      </div>
+
+      <!-- [3] 휴대폰번호 -->
+      <div class="fld">
+        <label><span class="n">3</span>휴대폰번호</label>
+        <span class="wf-input full" data-state="default empty">010-0000-0000</span>
+        <span class="wf-input full val" data-state="loading err-fail err-lock err-expired err-issued err-disabled err-net">010-2000-1111</span>
+      </div>
+
+      <!-- [4] 비밀번호 -->
+      <div class="fld">
+        <label><span class="n">4</span>비밀번호</label>
+        <div class="pw-field">
+          <span class="wf-input full" data-state="default empty err-fail err-expired err-issued err-disabled">비밀번호</span>
+          <span class="wf-input full val" data-state="loading err-lock err-net">●●●●●●●●</span>
+          <span class="pw-eye" role="button" tabindex="0" aria-label="비밀번호 보기" title="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span>
+        </div>
+      </div>
+
+      <!-- [5] 로그인 버튼 -->
+      <div class="wf-box none" style="margin:16px 0 12px">
+        <span class="n">5</span>
+        <span class="wf-btn primary block" style="margin-top:6px" data-state="default empty err-fail err-expired err-issued err-disabled err-net" data-go="SCR-036-대시보드.html">로그인</span>
+        <span class="wf-btn dis block" style="margin-top:6px" data-state="loading">로그인 중…</span>
+        <span class="wf-btn dis block" style="margin-top:6px" data-state="err-lock">로그인</span>
+        <div class="wf-text sm" style="margin-top:6px">성공 → <a href="SCR-036-대시보드.html">SCR-036 대시보드</a>(직원은 관리자뿐, D-89) · 초기·임시 비밀번호 <a href="SCR-005-새비밀번호설정.html">SCR-005</a> · 직원 계정이 없는 번호(담당자 계정만 있는 번호 포함)는 <a href="#err-fail">로그인 실패</a>와 같음(계정 종류 숨김, D-119, D-126, POL-052) · 담당자 도메인 세션과 서로 영향 없음(D-128)</div>
+      </div>
+
+      <!-- [6] 비밀번호 분실 안내 -->
+      <div class="wf-box none">
+        <span class="n">6</span><span class="wf-text sm">비밀번호가 기억나지 않으면 다른 관리자에게 임시 비밀번호 발급을 요청해 주세요.</span>
+      </div>
+
+      <!-- [8] 담당자 로그인 안내 (고정, POL-052, D-119) -->
+      <div class="wf-box none" style="margin-top:10px">
+        <span class="n">8</span><span class="wf-text sm">담당자는 담당자 로그인 화면에서 텔레그램으로 로그인합니다.</span>
+        <span class="wf-btn link" data-go="SCR-001-로그인.html">담당자 로그인으로</span>
+      </div>
+    </div>
+
+    <!-- [7] 하단 사업자 정보 (공통 — 03-ia.md 4장, POL-043) -->
+    <div class="wf-text sm" style="margin-top:28px;padding-top:10px;border-top:1px solid #d8d2c4;position:relative;color:#777;font-size:13px"><span class="n abs">7</span>
+      <span data-state="default loading err-fail err-lock err-expired err-issued err-disabled err-net">와일드오차드 · 대표 ○○○ · 사업자등록번호 000-00-00000 · 통신판매업 신고 제0000-제주○○-0000호 · 제주특별자치도 ○○○ · 고객센터 064-000-0000<br></span>
+      <a href="SCR-030-약관정책.html#terms">이용약관</a> · <a href="SCR-030-약관정책.html#privacy">개인정보처리방침</a> · <a href="SCR-030-약관정책.html#refund">배송·환불 정책</a>
+      <div class="note" data-state="empty" style="margin-top:4px">사업자 정보가 모두 비면 문구 줄은 숨기고 링크 3개만 보인다(POL-043)</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
