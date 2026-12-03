@@ -9,7 +9,7 @@ description: 새 웹앱 프로젝트의 기획을 시작한다. 인터뷰를 통
 
 1. 사용자에게 프로젝트명(영문 폴더명으로 쓸 짧은 이름)을 확인한다.
 2. `projects/<프로젝트명>/` 아래에 다음 구조를 만든다:
-   - `minutes/`, `changes/open/`, `changes/merged/`, `04-screens/` 디렉터리
+   - `minutes/`, `changes/open/`, `changes/merged/`, `04-screens/`, `reviews/` 디렉터리
    - `CHANGELOG.md` (헤더만: `# CHANGELOG — <프로젝트명>` + 표 헤더 `| 일자 | 버전 | 문서 | 변경 내용 | CR |`)
 3. 브리프 작성에 필요한 정보를 인터뷰한다. **회의록·녹취 전사가 이미 있으면 인터뷰 대신 `/minutes`로 결정사항을 추출해 입력으로 쓴다.**
    인터뷰 시 한 번에 전부 묻지 말고 AskUserQuestion으로 핵심부터:
