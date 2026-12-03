@@ -536,6 +536,35 @@ def check_language(p: Project) -> list[Result]:
         res.append(Result("「수 있다」 용법", WARN if loose else PASS,
                           f"굵지 않은 「수 있다」 {len(loose)}곳 — 허용이면 **할 수 있다**, 가능성이면 「~인 경우가 있다」" if loose else "모두 허용 키워드로 사용",
                           loose[:MAX_EXAMPLES]))
+        # 허용 키워드 꼴: 「**누를 수 있다**」처럼 「**할 수 있다**」가 아닌 굵은 꼴 (spec-review 2026-12-03 작성규칙적용 B-15)
+        odd = scan(applied, re.compile(r"\*\*(?!할 수 있다\*\*)[^*\n]{0,20}수 있다\*\*"))
+        res.append(Result("허용 키워드 꼴", WARN if odd else PASS,
+                          f"{len(odd)}곳 — 「~**할 수 있다**」 꼴로 (예: 「**누를 수 있다**」 → 「선택**할 수 있다**」)" if odd else "모두 「**할 수 있다**」",
+                          odd[:MAX_EXAMPLES]))
+        # 한 문장에 수준 키워드 둘 이상 (작성 규칙 문장 2, 같은 리뷰 P-3·R-17·A-16·A-19·B-10)
+        multi = []
+        for d in applied:
+            code = in_hist = False
+            for i, l in enumerate(d.lines, 1):
+                if l.strip().startswith("```"):
+                    code = not code
+                    continue
+                if re.match(r"^#{1,6}\s", l):
+                    in_hist = bool(re.search(r"변경\s?이력|읽는 법", l))
+                if code or in_hist or re.match(r"^\|\s*v\d+\.\d+\s*\|", l):
+                    continue
+                plain = re.sub(r"「[^」]*」|`[^`]*`", "", l)
+                plain = re.sub(r"\*\*(반드시|절대|권장)\*\*\s*[·/,]\s*", "", plain)  # 키워드를 나열한 설명(「**반드시**·**절대**…」)
+                for cell in plain.split("|"):
+                    # 「**할 수 있다**」로 끝나는 문장은 분리할 때 「다**」가 잘려 키워드를 놓치므로 표지로 바꿔 센다
+                    cell = cell.replace("**할 수 있다**", "⟦MAY⟧다")
+                    # 문장 끝: 「다」 뒤 괄호 근거(「…한다(D-12, POL-001).」)를 지나 마침표
+                    for sent in re.split(r"다(?:\*\*)?(?:\s*\([^()]*(?:\([^()]*\)[^()]*)*\))*\s*\.(?:\s+|$)|다(?:\*\*)?\s*$", cell):
+                        if len(KEYWORD_ANY_RE.findall(sent)) + sent.count("⟦MAY⟧") >= 2:
+                            multi.append(f"{rel(d, i)} {sent.strip()[:70]}")
+                            break
+        res.append(Result("한 문장 키워드 둘", WARN if multi else PASS,
+                          f"{len(multi)}줄 — 요구 하나에 문장 하나로 나눈다" if multi else "없음", multi[:MAX_EXAMPLES]))
 
     # 금지어
     if not p.prd:
