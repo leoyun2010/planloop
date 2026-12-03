@@ -191,12 +191,24 @@ class Project:
         self.pol = load(path / "02-policy.md")
         self.ia = load(path / "03-ia.md")
         self.tc = load(path / "05-qa-tc.md")
-        sdir = path / "04-screens"
+        sdir = self._screen_dir_from_ia(path)
         self.screen_dir = sdir if sdir.is_dir() else None
         self.screen_mds = sorted(sdir.glob("SCR-*.md")) if self.screen_dir else []
         self.screen_htmls = sorted(sdir.glob("SCR-*.html")) if self.screen_dir else []
         self.screens = [d for d in (load(p) for p in self.screen_mds) if d]
         self.main_docs = [d for d in (self.brief, self.prd, self.pol, self.ia, self.tc) if d] + self.screens
+
+    def _screen_dir_from_ia(self, path: Path) -> Path:
+        """화면정의서 폴더: 03-ia.md 화면 목록 링크가 가장 많이 가리키는 `04-screens*/` (예: 04-screens-v2). 없으면 04-screens."""
+        counts: dict[str, int] = {}
+        if self.ia:
+            for line in self.ia.lines:
+                for m in re.finditer(r"\((04-screens[^/)\s]*)/SCR-", line):
+                    counts[m.group(1)] = counts.get(m.group(1), 0) + 1
+        for name in sorted(counts, key=counts.get, reverse=True):
+            if (path / name).is_dir():
+                return path / name
+        return path / "04-screens"
 
     # ---------- ID 정의 ----------
     def defined(self) -> dict[str, set[str]]:
@@ -391,7 +403,7 @@ def check_policy(p: Project) -> list[Result]:
 
 def check_screens(p: Project) -> list[Result]:
     if not p.screen_dir:
-        return [Result("화면 검사", SKIP, "04-screens/ 없음")]
+        return [Result("화면 검사", SKIP, "화면정의서 폴더(04-screens/) 없음")]
     res = []
     md_stems = {x.stem for x in p.screen_mds}
     # SCR-002-이름.mobile.html 같은 변형 목업은 기본 화면(SCR-002-이름)에 속한다
@@ -403,7 +415,7 @@ def check_screens(p: Project) -> list[Result]:
 
     idx = p.screen_dir / "index.html"
     if not idx.is_file():
-        res.append(Result("index.html 등재", FAIL, "04-screens/index.html 없음"))
+        res.append(Result("index.html 등재", FAIL, f"{p.screen_dir.name}/index.html 없음"))
     else:
         itext = idx.read_text(encoding="utf-8", errors="replace")
         missing = sorted(s for s in md_stems | html_stems if s.split("-", 2)[0] + "-" + s.split("-", 2)[1] not in itext)
@@ -582,7 +594,56 @@ def check_misc(p: Project) -> list[Result]:
     return res
 
 
-CHECKS = [check_refs, check_prd, check_policy, check_screens, check_tc, check_versions, check_language, check_misc]
+def state_sets(p: Project) -> dict[str, set[str]]:
+    """PRD 「용어」 표에서 이름이 「… 상태」인 행의 `값` 모음 (예: 주문 상태 → {결제대기, 결제완료, …})."""
+    out: dict[str, set[str]] = {}
+    if not p.prd:
+        return out
+    for line in glossary_lines(p.prd):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0].endswith("상태"):
+            vals = set(re.findall(r"`([^`]+)`", " ".join(cells[1:])))
+            if len(vals) >= 2:
+                out[cells[0]] = vals
+    return out
+
+
+def check_state_lists(p: Project) -> list[Result]:
+    """의사코드의 상태 목록(배열)에서 빠진 상태가 의도인지 — 새 상태를 만들고 목록에 넣지 않는 실수(spec-review 2026-12-03 #2·#5)를 잡는다.
+    빠진 상태 이름을 같은 줄 주석(// …)에 적으면 의도로 본다. 상태 전이 표(`상태: [...]`)의 값은 검사하지 않는다."""
+    sets = state_sets(p)
+    if not p.pol or not sets:
+        return [Result("의사코드 상태 목록", SKIP, "정책서 또는 PRD 「용어」 표의 「… 상태」 행이 없음")]
+    in_code, hits, checked = False, [], 0
+    for i, line in enumerate(p.pol.lines, 1):
+        if line.strip().startswith("```"):
+            in_code = not in_code
+            continue
+        if not in_code:
+            continue
+        code, _, comment = line.partition("//")
+        for m in re.finditer(r"\[((?:\s*\"[^\"]+\"\s*,?)+)\]", code):
+            items = re.findall(r"\"([^\"]+)\"", m.group(1))
+            if len(items) < 2:
+                continue
+            key = re.search(r"\"?([\w가-힣 ]+)\"?\s*:\s*$", code[:m.start()])   # 상태 전이 표의 키(따옴표 있어도 됨)
+            for name, vals in sets.items():
+                if not set(items) <= vals:
+                    continue
+                if key and key.group(1).strip() in vals:
+                    continue                                  # 상태 전이 표
+                checked += 1
+                missing = sorted(v for v in vals - set(items) if v not in comment)
+                if missing:
+                    hits.append(f"{rel(p.pol, i)} {name} 목록에 없음: {', '.join(missing)} — 의도면 같은 줄 주석에 「제외: …」")
+    if not checked:
+        return [Result("의사코드 상태 목록", SKIP, "상태 값만으로 된 배열이 없음")]
+    return [Result("의사코드 상태 목록", WARN if hits else PASS,
+                   f"{len(hits)}/{checked}개 목록에 설명 없는 빠진 상태" if hits else f"상태 목록 {checked}개 — 빠진 상태는 모두 주석에 있음",
+                   hits[:MAX_EXAMPLES])]
+
+
+CHECKS = [check_refs, check_prd, check_policy, check_state_lists, check_screens, check_tc, check_versions, check_language, check_misc]
 
 
 def lint(path: Path, brief: bool) -> int:
