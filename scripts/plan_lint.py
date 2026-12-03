@@ -643,6 +643,63 @@ def check_state_lists(p: Project) -> list[Result]:
                    hits[:MAX_EXAMPLES])]
 
 
+NEG_RE = re.compile(r"(않는다|않습니다|없다|못한다)[.)(」 ,]|(않는다|없다|못한다)\s*$")
+
+
+def check_requirement_sentences(p: Project) -> list[Result]:
+    """작성 규칙 적용 문서의 요구 문장 — PRD 인수 조건의 수준 키워드, 정책 위반·예외의 부정 평서문(규칙 3), NFR 표 「수준」 열(규칙 4).
+    부정 평서문은 휴리스틱이다: 「가입 화면은 없다」 같은 설명도 잡힌다 — 사람이 판단한다."""
+    res = []
+    prd = p.prd if p.prd and p.prd.rules_applied else None
+    if not prd:
+        res.append(Result("인수 조건 수준 키워드", SKIP, "작성 규칙 행이 있는 PRD 없음"))
+    else:
+        ac = [(i, l) for i, l in enumerate(prd.lines, 1) if CHECKBOX_RE.match(l)]
+        bad = [f"{rel(prd, i)} {l.strip()[:80]}" for i, l in ac if not KEYWORD_ANY_RE.search(l)]
+        res.append(Result("인수 조건 수준 키워드", WARN if bad else PASS,
+                          f"{len(bad)}/{len(ac)}줄에 굵은 키워드 없음" if bad else f"인수 조건 {len(ac)}줄 모두 키워드", bad[:MAX_EXAMPLES]))
+        header, rows = table_rows(prd.lines, "요구사항", "기준")
+        ci_lv, ci_rq = col(header, "수준"), col(header, "요구사항")
+        if not rows:
+            res.append(Result("NFR 「수준」 열", SKIP, "NFR 표(요구사항·기준 열) 없음"))
+        elif ci_lv is None:
+            res.append(Result("NFR 「수준」 열", WARN, "NFR 표에 「수준」 열이 없음 (CLAUDE.md 요구의 수준 4)"))
+        else:
+            bad = []
+            for r in rows:
+                lv = r[ci_lv].upper().strip(" *") if len(r) > ci_lv else ""
+                txt = r[ci_rq] if ci_rq is not None and len(r) > ci_rq else ""
+                if lv not in KEYWORDS:
+                    bad.append(f"{r[0]} 「수준」 값 「{lv}」")
+                elif KEYWORDS[lv] not in txt:
+                    bad.append(f"{r[0]} 「수준」 {lv} ↔ 요구사항 문장 키워드 불일치")
+            res.append(Result("NFR 「수준」 열", WARN if bad else PASS, f"{len(bad)}행" if bad else f"NFR {len(rows)}행 일치", bad[:MAX_EXAMPLES]))
+    pol = p.pol if p.pol and p.pol.rules_applied else None
+    if not pol:
+        res.append(Result("부정 평서문 (정책 위반·예외)", SKIP, "작성 규칙 행이 있는 정책서 없음"))
+    else:
+        hits = []
+        for sid, ln, lines in sections(pol, "POL"):
+            mode, code = None, False
+            for k, l in enumerate(lines):
+                if l.strip().startswith("```"):
+                    code = not code
+                    continue
+                m = re.match(r"^- \*\*(규칙|적용 시점|위반|예외|관련|검증)", l)
+                if m:
+                    mode = m.group(1)
+                if code or mode not in ("위반", "예외"):
+                    continue
+                plain = re.sub(r"「[^」]*」|`[^`]*`", "", l)
+                for sent in re.split(r"(?<=[.다])\s+", plain):
+                    if NEG_RE.search(sent) and not KEYWORD_ANY_RE.search(sent):
+                        hits.append(f"`{sid}` {rel(pol, ln + k)} {sent.strip()[:70]}")
+                        break
+        res.append(Result("부정 평서문 (정책 위반·예외)", WARN if hits else PASS,
+                          f"{len(hits)}줄 — 금지면 **절대** ~해서는 안 된다, 설명이면 그대로" if hits else "없음", hits[:MAX_EXAMPLES]))
+    return res
+
+
 SUPERSEDED_RE = re.compile(r"→\s*(?:[^|]*?\s)?(D-\d+)[^|]*?로 바뀜")
 OLD_PHRASE_RE = re.compile(r"옛 표현\s*[:：]\s*((?:「[^」]+」\s*[,·]?\s*)+)")
 HISTORY_LINE_RE = re.compile(r"^\s*(\|\s*v\d+\.\d+\s*\||[-*]\s*\*\*변경\*\*\s*:|[-*]\s*\[[ xX]\])")
@@ -682,7 +739,7 @@ def check_superseded(p: Project) -> list[Result]:
                    hits[:MAX_EXAMPLES * 3])]
 
 
-CHECKS = [check_refs, check_prd, check_policy, check_state_lists, check_superseded, check_screens, check_tc, check_versions, check_language, check_misc]
+CHECKS = [check_refs, check_prd, check_policy, check_state_lists, check_superseded, check_requirement_sentences, check_screens, check_tc, check_versions, check_language, check_misc]
 
 
 def lint(path: Path, brief: bool) -> int:
