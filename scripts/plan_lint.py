@@ -41,6 +41,7 @@ RULES_ROW_RE = re.compile(r"^\|\s*작성 규칙\s*\|.*RFC\s*2119")
 
 KEYWORDS = {"MUST NOT": "**절대**", "MUST": "**반드시**", "SHOULD": "**권장**", "MAY": "**할 수 있다**"}
 KEYWORD_ANY_RE = re.compile(r"\*\*(반드시|절대|권장|할 수 있다)\*\*")
+DESC_MARK_RE = re.compile(r"<!--\s*설명\b[^>]*-->")  # 범위를 알려 주는 부정문 — 요구가 아니라 설명 (예: D-141)
 VAGUE_WORDS = ["빠르게", "신속하게", "깔끔하게", "적절히", "적절한", "원활하게", "원활한", "충분히", "편리하게", "직관적"]
 
 MAX_EXAMPLES = 8
@@ -707,7 +708,7 @@ def check_requirement_sentences(p: Project) -> list[Result]:
     if not pol:
         res.append(Result("부정 평서문 (정책 위반·예외)", SKIP, "작성 규칙 행이 있는 정책서 없음"))
     else:
-        hits = []
+        hits, marked = [], 0
         for sid, ln, lines in sections(pol, "POL"):
             mode, code = None, False
             for k, l in enumerate(lines):
@@ -719,13 +720,18 @@ def check_requirement_sentences(p: Project) -> list[Result]:
                     mode = m.group(1)
                 if code or mode not in ("위반", "예외"):
                     continue
+                if DESC_MARK_RE.search(l):  # 사람이 범위 설명으로 판정한 줄 (CLAUDE.md 요구의 수준 3)
+                    marked += 1
+                    continue
                 plain = re.sub(r"「[^」]*」|`[^`]*`", "", l)
                 for sent in re.split(r"(?<=[.다])\s+", plain):
                     if NEG_RE.search(sent) and not KEYWORD_ANY_RE.search(sent):
                         hits.append(f"`{sid}` {rel(pol, ln + k)} {sent.strip()[:70]}")
                         break
+        note = f" (설명 표시 {marked}줄 제외)" if marked else ""
         res.append(Result("부정 평서문 (정책 위반·예외)", WARN if hits else PASS,
-                          f"{len(hits)}줄 — 금지면 **절대** ~해서는 안 된다, 설명이면 그대로" if hits else "없음", hits[:MAX_EXAMPLES]))
+                          (f"{len(hits)}줄 — 금지면 **절대** ~해서는 안 된다, 설명이면 줄 끝에 `<!-- 설명 -->`" if hits else "없음") + note,
+                          hits[:MAX_EXAMPLES]))
     return res
 
 
