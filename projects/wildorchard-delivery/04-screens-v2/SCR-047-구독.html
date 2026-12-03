@@ -15,7 +15,7 @@
   /* [2] 주문·구독 전환 (SCR-011과 같은 모양) */
   .vsw { display:flex; border:1.5px solid #2f6b3a; border-radius:10px; overflow:hidden; margin:8px 0 12px; position:relative; }
   .vsw a, .vsw span.o { flex:1; text-align:center; min-height:44px; line-height:44px; font-size:15px; color:#2f6b3a; text-decoration:none; cursor:pointer; }
-  .vsw .on { background:#2f6b3a; color:#fff; font-weight:700; }
+  .vsw .on, .vsw span.o.on { background:#2f6b3a; color:#fff; font-weight:700; }   /* span.o 글자색(초록)이 이기지 않게 — 고른 칸은 흰 글자 */
   .dsk .vsw { display:inline-flex; width:240px; margin:0 0 0 16px; vertical-align:middle; }
   /* [3] 구독 고르기 칩 */
   .sub-chips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
@@ -44,12 +44,14 @@
   table.wf.grid td, table.wf.grid th { vertical-align:middle; }
   table.wf.grid th .s { display:block; font-weight:400; font-size:12px; color:#777; }
   table.wf.grid td.past, table.wf.grid th.past { background:#f3f1ec; color:#9a917e; }
+  /* 배송지 빼기 X — 줄 맨 오른쪽 열 */
+  table.wf.grid th.rm, table.wf.grid td.rm { width:56px; text-align:right; padding-left:4px; }
 </style>
 </head>
 <body>
 <!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
 <div class="wf-meta">
-  <strong>SCR-047 구독</strong> · v0.2 · 상태: 초안 · 정의서: <a href="SCR-047-구독.md">SCR-047-구독.md</a>
+  <strong>SCR-047 구독</strong> · v0.3 · 상태: 초안 · 정의서: <a href="SCR-047-구독.md">SCR-047-구독.md</a>
   <div class="tags">REQ-063, REQ-064, REQ-012, REQ-019, NFR-001, NFR-002 · POL-011, POL-013, POL-014, POL-019, POL-033, POL-039, POL-043, POL-060, POL-062, POL-065, POL-070, POL-071, POL-072 · /subscriptions · 반응형 담당자 틀(360px 기준) · 아래 탭 있음(내 주문)</div>
 </div>
 <div class="pinbar">
@@ -327,20 +329,20 @@
         <div style="position:relative" data-state="default apply-confirm"><span class="n abs">6</span>
           <div class="row" style="margin-bottom:8px"><span class="wf-text grow"><b>배송지 2곳</b></span><span class="wf-btn sm" data-go="SCR-009-수령인선택.html?vp=d">배송지 추가</span></div>
           <table class="wf grid">
-            <tr><th>배송지</th><th><span class="n">5</span>1주차<span class="s">12월 4일(금) 수령</span><span class="s">12월 3일(목) 출고</span></th><th>2주차<span class="s">12월 11일(금) 수령</span><span class="s">12월 10일(목) 출고</span></th><th>3주차<span class="s">12월 18일(금) 수령</span><span class="s">12월 17일(목) 출고</span></th><th>4주차<span class="s">12월 25일(금) 수령</span><span class="s">12월 24일(목) 출고</span></th></tr>
-            <tr><td><b>안성교회</b> <span class="chip">모임집</span> <span class="wf-btn sm" data-go="#dest-remove" title="빼기">✕</span></td>
+            <tr><th>배송지</th><th><span class="n">5</span>1주차<span class="s">12월 4일(금) 수령</span><span class="s">12월 3일(목) 출고</span></th><th>2주차<span class="s">12월 11일(금) 수령</span><span class="s">12월 10일(목) 출고</span></th><th>3주차<span class="s">12월 18일(금) 수령</span><span class="s">12월 17일(목) 출고</span></th><th>4주차<span class="s">12월 25일(금) 수령</span><span class="s">12월 24일(목) 출고</span></th><th class="rm" aria-label="빼기"></th></tr>
+            <tr><td><b>안성교회</b> <span class="chip">모임집</span></td>
               <td><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">12</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span></td>
               <td><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">12</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span></td>
               <td><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">6</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span></td>
-              <td><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">12</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span></td></tr>
-            <tr><td><b>홍길동</b> <span class="chip">개별</span> <span class="wf-btn sm" data-go="#dest-remove" title="빼기">✕</span></td>
+              <td><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">12</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span></td><td class="rm"><span class="wf-btn sm" data-go="#dest-remove" title="빼기">✕</span></td></tr>
+            <tr><td><b>홍길동</b> <span class="chip">개별</span></td>
               <td><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">6</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span></td>
               <td><span class="qstep"><span class="q-btn q-minus dis" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">0</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span></td>
               <td><span class="qstep"><span class="q-btn q-minus" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">6</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span></td>
-              <td><span class="qstep"><span class="q-btn q-minus dis" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">0</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span></td></tr>
-            <tr><td><b>주차 합계</b></td><td><b>18줄</b></td><td><b>12줄</b></td><td><b>12줄</b></td><td><b>12줄</b></td></tr>
+              <td><span class="qstep"><span class="q-btn q-minus dis" role="button" aria-label="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg></span><span class="q-n">0</span><span class="q-btn q-plus" role="button" aria-label="더하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span></td><td class="rm"><span class="wf-btn sm" data-go="#dest-remove" title="빼기">✕</span></td></tr>
+            <tr><td><b>주차 합계</b></td><td><b>18줄</b></td><td><b>12줄</b></td><td><b>12줄</b></td><td><b>12줄</b></td><td class="rm"></td></tr>
           </table>
-          <div class="note" style="margin-top:4px">줄 = 배송지, 열 = 주차. 지난 주차 열은 회색 + 머리에 「지난 주차」, 칸은 「지난 주차」. 5주차 판매는 열 5개(768 ~ 1023px는 표만 가로 스크롤, 「제안값」)</div>
+          <div class="note" style="margin-top:4px">줄 = 배송지, 열 = 주차, 맨 오른쪽 열 = 배송지 빼기 X(머리 칸 비움). 지난 주차 열은 회색 + 머리에 「지난 주차」, 칸은 「지난 주차」. 5주차 판매는 열 5개(768 ~ 1023px는 표만 가로 스크롤, 「제안값」)</div>
         </div>
 
         <!-- [12] 주차별 주문 표 -->

@@ -15,7 +15,7 @@
   /* [11] 주문·구독 전환 (SCR-047 [2]와 같은 모양, D-84) */
   .vsw { display:flex; border:1.5px solid #2f6b3a; border-radius:10px; overflow:hidden; margin:8px 0 12px; position:relative; }
   .vsw a, .vsw span.o { flex:1; text-align:center; min-height:44px; line-height:44px; font-size:15px; color:#2f6b3a; text-decoration:none; cursor:pointer; }
-  .vsw .on { background:#2f6b3a; color:#fff; font-weight:700; }
+  .vsw .on, .vsw span.o.on { background:#2f6b3a; color:#fff; font-weight:700; }   /* span.o 글자색(초록)이 이기지 않게 — 고른 칸은 흰 글자 */
   .dsk .vsw { display:inline-flex; width:240px; margin:0 0 0 16px; vertical-align:middle; }
   .unpaid-t { color:#c0392b; }
 </style>
@@ -23,7 +23,7 @@
 <body>
 <!-- 문서 정보: 화면정의서(.md)와 항상 동기화할 것 -->
 <div class="wf-meta">
-  <strong>SCR-011 내 주문</strong> · v0.8 · 상태: 초안 · 정의서: <a href="SCR-011-내주문.md">SCR-011-내주문.md</a>
+  <strong>SCR-011 내 주문</strong> · v0.9 · 상태: 초안 · 정의서: <a href="SCR-011-내주문.md">SCR-011-내주문.md</a>
   <div class="tags">REQ-019, REQ-038, REQ-050, REQ-053, REQ-063, REQ-064, NFR-001, NFR-002 · POL-019, POL-027, POL-033, POL-039, POL-043, POL-047, POL-051, POL-062, POL-065, POL-070, POL-071, POL-072 · /orders · 반응형 담당자 틀(360px 기준) · 아래 탭 있음</div>
 </div>
 <div class="pinbar">
