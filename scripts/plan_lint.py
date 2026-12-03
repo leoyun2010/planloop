@@ -643,7 +643,46 @@ def check_state_lists(p: Project) -> list[Result]:
                    hits[:MAX_EXAMPLES])]
 
 
-CHECKS = [check_refs, check_prd, check_policy, check_state_lists, check_screens, check_tc, check_versions, check_language, check_misc]
+SUPERSEDED_RE = re.compile(r"→\s*(?:[^|]*?\s)?(D-\d+)[^|]*?로 바뀜")
+OLD_PHRASE_RE = re.compile(r"옛 표현\s*[:：]\s*((?:「[^」]+」\s*[,·]?\s*)+)")
+HISTORY_LINE_RE = re.compile(r"^\s*(\|\s*v\d+\.\d+\s*\||[-*]\s*\*\*변경\*\*\s*:|[-*]\s*\[[ xX]\])")
+
+
+def check_superseded(p: Project) -> list[Result]:
+    """바뀐 결정의 옛 표현이 산출물에 남았는지 — 결정을 바꾸고 일부 문서만 고치는 실수(spec-review 2026-12-03 #10 ~ #12·#16·#28)를 잡는다.
+    minutes/ 결정 표에서 「→ D-yy로 바뀜」이 붙은 행의 「옛 표현: 「…」, 「…」」를 읽고, 산출물(.md·.html)에서 그 표현을 찾는다.
+    변경 이력 행, TC 「변경」 줄, 체크리스트 줄, 바꾼 결정(D-yy)을 함께 적은 줄(바뀐 사실을 설명하는 줄)은 세지 않는다."""
+    mdir = p.path / "minutes"
+    rows = []
+    for f in sorted(mdir.glob("*.md")) if mdir.is_dir() else []:
+        for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+            if re.match(r"^\|\s*\**D-\d+", line) and "로 바뀜" in line:
+                rows.append(line)
+    if not rows:
+        return [Result("바뀐 결정의 옛 표현", SKIP, "minutes/ 결정 표에 「→ D-xx로 바뀜」 행이 없음")]
+    targets: list[Doc] = list(p.main_docs) + [d for d in (load(h) for h in p.screen_htmls) if d]
+    hits, registered = [], 0
+    for row in rows:
+        new_ids = set(SUPERSEDED_RE.findall(row))
+        old_id = re.match(r"^\|\s*\**(D-\d+)", row).group(1)
+        phrases = [ph for m in OLD_PHRASE_RE.finditer(row) for ph in re.findall(r"「([^」]+)」", m.group(1))]
+        if not phrases:
+            continue
+        registered += 1
+        for ph in phrases:
+            for d in targets:
+                for i, l in enumerate(d.lines, 1):
+                    if ph not in l or HISTORY_LINE_RE.match(l) or any(n in l for n in new_ids):
+                        continue
+                    hits.append(f"「{ph}」({old_id} → {', '.join(sorted(new_ids))}) — {rel(d, i)}")
+    if not registered:
+        return [Result("바뀐 결정의 옛 표현", SKIP, f"바뀐 결정 {len(rows)}행에 「옛 표현: 「…」」 표기가 없음")]
+    return [Result("바뀐 결정의 옛 표현", WARN if hits else PASS,
+                   f"{len(hits)}곳에 옛 표현이 남음" if hits else f"옛 표현을 적은 바뀐 결정 {registered}/{len(rows)}행 — 남은 곳 없음",
+                   hits[:MAX_EXAMPLES * 3])]
+
+
+CHECKS = [check_refs, check_prd, check_policy, check_state_lists, check_superseded, check_screens, check_tc, check_versions, check_language, check_misc]
 
 
 def lint(path: Path, brief: bool) -> int:
